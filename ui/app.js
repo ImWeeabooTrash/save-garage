@@ -27175,7 +27175,7 @@
       const now = !f.records ? 'No records of it in this save yet: it hasn’t come up, so there is nothing to reset.'
         : `Records in this save: ${nf.format(f.records)}. Never ending: ${nf.format(f.never)}. Running out on their own: ${nf.format(f.timed)}. Free: ${nf.format(f.free)}.`;
       const ctl = !f.canReset ? (f.records ? `<span class="note">${esc('Nothing to reset: it can come back on its own.')}</span>` : '')
-        : !exp ? ''
+        : !exp ? `<span class="note">${esc('Turn on Experimental at the top of this tab.')}</span>`
         : `<label class="toggle"><input type="checkbox" role="switch" data-act="enc-pick" data-family="${esc(f.id)}" ${on ? 'checked' : ''}><span class="track" aria-hidden="true"></span> ${esc('Reset the cooldowns that never end')}</label>`
           + (on ? `<span class="note">${esc('Will be reset. Save edits to apply it.')}</span>` : '');
       const lines = [`FamilyNames ${parseInt(f.id, 16)} (0x${f.id}, ${f.script})`,
