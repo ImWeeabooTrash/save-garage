@@ -376,7 +376,7 @@
     save_barber_look_face: 'This character wears another character’s look from NPC swap, and the Barber can’t tell which part of it is the hair, so the hair is left as it is.',
     // Character looks (charlooks.py)
     save_looks_layout: 'This character’s look records in this save aren’t stored the way the game writes them, so their look is left as it is.',
-    save_no_look: 'None of this character’s look records in this save holds a face yet. Play past the prologue, save, and try again.',
+    save_no_look: 'This save holds no face for this character. If this happened right after a character or NPC swap that looked invisible in the game, the game itself removed the stored face when it saved. A brand new save, from before you get past the prologue, can also have no face yet.',
     save_no_npc_look: 'Wear it now is only for a character with an NPC look on. Pick the look in NPC swap first, or save it.',   // 1.60.0 (npcdress.py)
     save_npc_only: 'A piece only NPCs wear can’t be worn this way. The NPC’s own clothes go on through the look’s clothes option in NPC swap.',
     // 1.64.0 (npcdress.py, GitHub #497): force on, but the piece is part of a look (a drawn face, hair or overlay), not clothes, so it can't be worn as clothes even with the option; any real clothes in the same outfit still go on
@@ -11276,6 +11276,28 @@
   const bsLink = (who, c, on) => `<div class="callout info bs-link"><span>${esc('The body sliders and body codes have their own section now.')}</span>
       <button type="button" class="btn small primary" data-act="ns-body" data-who="${who}">${ic('sliders')}<span>${esc('Body sliders')}</span>${ic('chevron-right', 1)}</button>${Object.keys(c?.shape || {}).length
         ? `<button type="button" class="btn small quiet" data-act="cl-sl-clear" data-all="save" data-who="${who}" ${on ? '' : 'disabled'}>${esc('Take every slider out of the save')}</button>` : ''}</div>`;
+  // 1.67.0 (nolook-167; Discord, invisible post-swap autosaves): when a character or NPC swap looks invisible in the
+  // game, the game rewrites the character's look record on its next autosave and strips the head, so charlooks reads no
+  // face and c.problem === 'no_look'. The old guidance ("play past the prologue") is false for that case and was driving
+  // people to downgrade, and the three looks panels dead-ended on it. So the no_look card now tells the truth and points
+  // to the one guaranteed recovery: an earlier download or backup from before the swap (Earlier downloads on the
+  // Download step). No auto-rebuild, the game-stripped record can't be rebuilt safely; the invisible render itself is
+  // console/render-cache bound and still needs a console A/B.
+  const CL_NO_LOOK_TITLE = {lucia: 'Lucia’s face isn’t stored in this save', jason: 'Jason’s face isn’t stored in this save'};
+  const CL_NO_LOOK_FIX = 'The reliable fix is to restore one of your earlier downloads or backups from before the swap. Open Earlier downloads on the Download step, pick a save from before it happened and send that one back: it still has the character’s face. If this is instead a new save from before you get past the prologue, play past the prologue, save in the game and download again. Save Garage can’t rebuild a face the game has already removed, and restoring an older save won’t make an invisible swap show in the game, which is the console’s own display.';
+  const CL_PROBLEM_FIX = 'Load a save the game wrote after the prologue, then try again.';
+  // the problem card for the three looks panels (Character looks, NPC swap, Body sliders): the save's own message under
+  // "What is wrong", and under "How to fix it" either the honest no_look recovery with an Earlier downloads button (when
+  // the Download step is open), or the plain prologue line for every other looks problem.
+  function clProblemCard(who, c) {
+    const noLook = c?.problem === 'no_look', dl = noLook && available('download', S.state || {});
+    return wd3Problem({
+      title: noLook ? CL_NO_LOOK_TITLE[who] : (who === 'jason' ? 'Jason’s look can’t be changed in this save' : 'Lucia’s look can’t be changed in this save'),
+      what: esc(ERR['save_' + (c?.problem || 'looks_layout')] || ERR.save_looks_layout),
+      fix: esc(noLook ? CL_NO_LOOK_FIX : CL_PROBLEM_FIX),
+      acts: dl ? `<button type="button" class="btn small primary" data-act="pb-go" data-go="${esc(JSON.stringify({view: 'download', open: 'dlEarlier'}))}">${ic('restore')}<span>${esc('Earlier downloads')}</span></button>` : ''})
+      + (c?.detail ? `<p class="note" data-no-i18n>${esc(c.problem + ': ' + c.detail)}</p>` : '');
+  }
   function wdCharLooksStage(s, who) {
     const R = S.items[s.file]?.charLooks, c = R?.characters?.[who];
     const head = `<div class="section-head"><h3 id="cl-h-${who}">${esc('Character looks')}</h3></div>`;
@@ -11284,9 +11306,7 @@
     const how = clHowFold(R, who);
     const body = `<section class="group bb-sec cl-sec" aria-labelledby="cl-h-${who}">${head}`;
     if (!R || !c) return body + intro + `<div class="callout">${esc('Character looks can’t read this save.')}</div></section>`;
-    if (c.problem) return body + intro + how + wd3Problem({title: who === 'jason' ? 'Jason’s look can’t be changed in this save' : 'Lucia’s look can’t be changed in this save',
-      what: esc(ERR['save_' + c.problem] || ERR.save_looks_layout), fix: esc('Load a save the game wrote after the prologue, then try again.')})
-      + (c.detail ? `<p class="note" data-no-i18n>${esc(c.problem + ': ' + c.detail)}</p>` : '') + '</section>';
+    if (c.problem) return body + intro + how + clProblemCard(who, c) + '</section>';
     const d = draftOf(s.file), pick = clEdit(d.charLooks)[who], on = wdExp() || !!pick;
     const gate = `<div class="bb-head">${riskTag('experimental')}${on ? '' : `<p class="note">${esc(WD_EXP_GO)}</p>`}</div>`;
     const list = (R.presets?.[who] || []).filter(p => p.id !== 'own');
@@ -12357,9 +12377,7 @@
     if (!R?.characters) return top + `<div class="callout">${esc('Character looks can’t read this save.')}</div>`;
     const cw = clNowOf(s, R, who);           // 1.60.0 (npcnow): the warning, as the now line, from the save as last written
     const whoHtml = nsWho(s, R, who) + (cw?.cacheMissing && CL_SKIP[who] ? `<div class="callout warn cl-skip" role="note">${sign('caution')}<span>${esc(CL_SKIP[who])}</span></div>` : '');
-    if (!c || c.problem) return top + whoHtml + wd3Problem({title: who === 'jason' ? 'Jason’s look can’t be changed in this save' : 'Lucia’s look can’t be changed in this save',
-      what: esc(ERR['save_' + (c?.problem || 'looks_layout')] || ERR.save_looks_layout), fix: esc('Load a save the game wrote after the prologue, then try again.')})
-      + (c?.detail ? `<p class="note" data-no-i18n>${esc(c.problem + ': ' + c.detail)}</p>` : '') + nsAdvanced(s, who);
+    if (!c || c.problem) return top + whoHtml + clProblemCard(who, c) + nsAdvanced(s, who);
     const pick = clEdit(draftOf(s.file).charLooks)[who], list = (R.presets?.[who] || []).filter(p => p.id !== 'own');
     const back = clBackHtml(s, who, c, pick, on || !!pick, 'ns');
     const pierce = clPierceFixHtml(s, who, c, 'ns');   // 1.62.0 (piercebuy, GitHub #400)
@@ -12437,9 +12455,7 @@
     const wrap = h => `<div class="bs-view">${h}</div>`;
     if (!R?.characters) return wrap(head + `<div class="callout">${esc('Character looks can’t read this save.')}</div>`);
     const whoHtml = nsWho(s, R, who);
-    if (!c || c.problem) return wrap(head + whoHtml + wd3Problem({title: who === 'jason' ? 'Jason’s look can’t be changed in this save' : 'Lucia’s look can’t be changed in this save',
-      what: esc(ERR['save_' + (c?.problem || 'looks_layout')] || ERR.save_looks_layout), fix: esc('Load a save the game wrote after the prologue, then try again.')})
-      + (c?.detail ? `<p class="note" data-no-i18n>${esc(c.problem + ': ' + c.detail)}</p>` : ''));
+    if (!c || c.problem) return wrap(head + whoHtml + clProblemCard(who, c));
     const pick = clEdit(draftOf(s.file).charLooks)[who], card = clSliders(s, who, R, c, pick, on || !!pick, true);
     if (!card) return wrap(head + whoHtml + `<div class="callout">${esc('Character looks can’t read this save.')}</div>`);
     // the approximate 3D preview (GitHub #465): a button that opens a live figure built from the slider amounts, and

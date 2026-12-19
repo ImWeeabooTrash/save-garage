@@ -7562,7 +7562,6 @@
 "Put another character’s face, hair and body on Lucia or Jason:": "把另一個角色的臉部、頭髮和身體套到 Lucia 或 Jason 身上：",
 "(Character looks)": "（角色造型）",
 "This character’s look records in this save aren’t stored the way the game writes them, so their look is left as it is.": "此存檔中該角色的造型記錄並非依照遊戲的寫法儲存，因此其造型保持不變。",
-"None of this character’s look records in this save holds a face yet. Play past the prologue, save, and try again.": "此存檔中該角色的造型記錄都還沒有臉部。請玩過序章、存檔後再試一次。",
 "The kept copy of the own look doesn’t match this save any more (the game changed the look since). Use “Put back the look the game gives” instead.": "保留的原本造型副本已與此存檔不符（之後遊戲更改了造型）。請改用「換回遊戲給的造型」。",
 "Character looks are experimental: turn on Experimental options in Wardrobe and gear first.": "角色造型是實驗性功能：請先在「衣櫥和裝備」中開啟實驗性選項。",
 "The game’s own disguise for Jason in a story look, made only of his own pieces.": "遊戲在劇情造型中為 Jason 準備的偽裝，只由他自己的單品組成。",
@@ -10646,5 +10645,9 @@
 "To avoid waiting on GarlicSaves’ free queue, turn on “Use the Save Garage pool for transfer keys” under Advanced options on the Sign in step. It sends only the pairing handshake to community volunteers’ PS5s, not your save.": "為避免在 GarlicSaves 的免費佇列中等待，請在登入步驟的進階選項中開啟“使用 Save Garage 主機池取得傳輸金鑰”。只會向社群志工的 PS5 傳送配對交握，而不會傳送你的存檔。",
 "Chapter 5 “Bird in the Hand” (the wardrobe in Giorgio’s penthouse) can get stuck if you already own its clothes: the wardrobe there shows empty, so you can’t change clothes or leave the room.": "第5章「Bird in the Hand」（Giorgio 頂層公寓裡的衣櫃）如果你已經擁有它的衣服，就可能卡住：那裡的衣櫃顯示為空，於是你無法換裝，也無法離開房間。",
 "Unlocking all clothing before that mission is the usual cause, above all with “Include story items” on. It is best to unlock everything after the story; if you are on or near that mission, hold off, or play it first.": "在該任務之前解鎖全部服裝是常見原因，尤其是在開啟「包含劇情物品」時。最好在劇情通關後再解鎖全部；如果你正處於該任務或臨近它，請先暫緩，或先把它打完。",
-"Already stuck there? Completion, Experiments, Stuck story missions takes its clothes out again and resets them, as the game had before the mission. Then play Bird in the Hand again from its start.": "已經卡在那裡了嗎？「完成度」、「實驗性項目」、「卡住的劇情任務」會再次移除它的衣服並重設，恢復到遊戲在該任務之前的狀態。然後從頭重新遊玩 Bird in the Hand。"
+"Already stuck there? Completion, Experiments, Stuck story missions takes its clothes out again and resets them, as the game had before the mission. Then play Bird in the Hand again from its start.": "已經卡在那裡了嗎？「完成度」、「實驗性項目」、「卡住的劇情任務」會再次移除它的衣服並重設，恢復到遊戲在該任務之前的狀態。然後從頭重新遊玩 Bird in the Hand。",
+"This save holds no face for this character. If this happened right after a character or NPC swap that looked invisible in the game, the game itself removed the stored face when it saved. A brand new save, from before you get past the prologue, can also have no face yet.": "此存檔中沒有這個角色的臉。如果這是在遊戲中看起來隱形的角色或 NPC 替換之後馬上發生的，那是遊戲在存檔時自行移除了已儲存的臉。剛開始、還沒過序章的全新存檔也可能還沒有臉。",
+"Lucia’s face isn’t stored in this save": "此存檔中未儲存 Lucia 的臉",
+"Jason’s face isn’t stored in this save": "此存檔中未儲存 Jason 的臉",
+"The reliable fix is to restore one of your earlier downloads or backups from before the swap. Open Earlier downloads on the Download step, pick a save from before it happened and send that one back: it still has the character’s face. If this is instead a new save from before you get past the prologue, play past the prologue, save in the game and download again. Save Garage can’t rebuild a face the game has already removed, and restoring an older save won’t make an invisible swap show in the game, which is the console’s own display.": "可靠的解決辦法是還原替換之前的某個之前的下載或備份。在下載步驟中開啟之前的下載，選擇一個在此事發生之前的存檔並把那個送回去：它仍然保留著角色的臉。如果這其實是還沒過序章之前的新存檔，請玩過序章，在遊戲中存檔後再次下載。Save Garage 無法重建遊戲已經移除的臉，而且還原較舊的存檔也不會讓隱形的替換在遊戲中顯示出來，因為那是主機自身的顯示。"
 }
