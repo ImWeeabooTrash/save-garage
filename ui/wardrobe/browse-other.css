@@ -3,7 +3,13 @@
    wdx-oc-; sizes, colours and motion come from tokens.css (--sg-*). Logical properties only, so Arabic mirrors by
    itself. The grid is windowed: rows are absolutely placed by browse-other.js (translateY), so nothing here gives a
    row a height of its own. */
-.wdx .wdx-oc { display: flex; flex-direction: column; gap: var(--sg-space-3); block-size: 100%; min-block-size: 0; }
+/* scrollfix2-166: the catalogue scrolls as a whole when its host is too short for the chrome plus the grid's 8rem floor,
+   so the "Add any item" force box at the very bottom is always reachable. The classic Outfit editor's picker body does
+   this itself (overflow:auto), but the new Wardrobe side panel's host chain ends at .wdx-browse (overflow:hidden), which
+   clipped the add box and made the view look unscrollable (Discord 1.66.0: trez3420 "add item by code gone", 1of1geo
+   "wont scroll down"). Owning the fallback here covers both mounts and does not rely on an ancestor scrolling. When the
+   host is tall enough the windowed grid (.wdx-oc-scroll) fills and this never overflows, so no second scrollbar shows. */
+.wdx .wdx-oc { display: flex; flex-direction: column; gap: var(--sg-space-3); block-size: 100%; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; }
 .wdx .wdx-oc[hidden] { display: none; }
 .wdx .wdx-oc-intro { margin: 0; color: var(--sg-text-2); font-size: .88em; line-height: 1.4; }
 .wdx .wdx-oc-chars { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-md); background: var(--sg-surface-2); }
