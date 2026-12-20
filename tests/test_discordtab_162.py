@@ -100,6 +100,8 @@ const view = js.slice(js.indexOf('  // ---- Join Discord (1.62.0'), js.indexOf('
 function page(D) {
   const ctx = {esc: v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])),
     ic: (n, f) => `<svg class="icon${f ? ' icon--flip' : ''}" aria-hidden="true"><use href="#i-${n}"/></svg>`,
+    sideBack: () => '',   // the shared "Back to <step>" control (tested with the side views, not here)
+    S: {},                // the page's state object, read by sideBack's argument
     window: {SGDiscord: D}};
   vm.runInNewContext("const dcInvite = () => (window.SGDiscord ? window.SGDiscord.url() : 'https://discord.gg/savegarage');\n" + view + '\nthis.out = viewDiscord();', ctx);
   return ctx.out;
