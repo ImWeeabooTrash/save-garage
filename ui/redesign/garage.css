@@ -180,3 +180,12 @@
   display: grid;
   gap: var(--sg-space-3);
 }
+
+/* Light-mode fix: base styles.css paints these thumbnail/media boxes with the fixed-dark --sg-night-950,
+   which does not adapt to light mode (so icon/fallback cards looked dark on a light page). Use the
+   theme-adaptive sunken surface instead; rendered car photos still get their own light backdrop. */
+.ga3-page .ga3-gcard-pic { background: var(--sg-surface-sunken); }
+.ga3-page .ga-vcard-media { background: var(--sg-surface-sunken); }
+.ga3-page .ga-vcard-pic.is-fallback {
+  background: radial-gradient(75% 75% at 50% 45%, rgb(255 255 255 / .06), transparent 76%), var(--sg-surface-sunken);
+}
