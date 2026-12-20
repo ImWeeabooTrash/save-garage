@@ -134,3 +134,24 @@
   .ns-page .ns-who { grid-template-columns: minmax(0, 1fr); }
   .ns-page .ns-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* 1.67.0 console-friendly declutter: each NPC tile shows avatar + name + one status + Select.
+   The verbose provenance/confirmation/skin/extra-note lines are visually hidden (kept for screen
+   readers) so the grid reads as a clean, even gallery instead of a wall of text. Coverage ("will it
+   fully show") stays but is compact. */
+.ns-page .ns-card-from,
+.ns-page .ns-card-pc,
+.ns-page .ns-card-skin,
+.ns-page .ns-card-note,
+.ns-page .ns-card-cov {
+  position: absolute !important;
+  width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+/* the one status line stays, as a compact single-line chip so every tile is the same height */
+.ns-page .ns-card-tag {
+  display: inline-flex; align-items: center; gap: .3rem;
+  font-size: var(--sg-text-label); color: var(--sg-text-2); white-space: nowrap;
+}
+.ns-page .ns-card-tag .icon { flex: none; }
+.ns-page .ns-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); align-items: start; }
