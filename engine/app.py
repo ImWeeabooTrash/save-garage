@@ -503,11 +503,13 @@ POOL_CRYPT = _pool_crypt_service()
 #   * OFF SWITCH: SAVEGARAGE_VELOCITY=off (velocity.failover_on) drops the member entirely, so the chain is exactly
 #     today's; nothing else turns Velocity on or off.
 #   * PRIORITY GUARD: a Garlic Priority account is never failed over to Velocity (it stays on GarlicSaves). The member
-#     gate velocity_allowed() says yes only for an account KNOWN to have no Priority (account_priority() is False); a
-#     Priority account (True), an unknown state (None: a possibly-Priority account whose check never answered) and any
-#     gate error (Member.ok() treats an exception as no) all keep the account off Velocity. This is the conservative
-#     reading asked for: never interrupt a possibly-Priority user. A signed-in free account reads False from its
-#     GarlicSaves sign-in answer, so the common non-priority user gets the failover by default.
+#     gate velocity_allowed() says yes for a known non-Priority account (account_priority() is False) AND for an unknown
+#     state (None: the account check never answered); only a confirmed Priority account (True), or a gate error
+#     (Member.ok() treats an exception as no), keeps the account off Velocity. 1.67.0 (queueclosed-167): this was
+#     widened from "known non-Priority only". The old conservative reading (None also blocked) stranded free users whose
+#     Priority GarlicSaves had not confirmed, which is most likely exactly when the free queue is closed under load, so
+#     they never moved onto the failover. A Priority account does not wait in the free queue anyway, so it rarely
+#     reaches this fallback; letting an unknown account reach Velocity when GarlicSaves is busy gets the save done.
 def velocity_failover_on():
     """Whether the Velocity crypt failover member is on (default on; SAVEGARAGE_VELOCITY=off turns it off)."""
     return velocity.failover_on()
@@ -556,12 +558,17 @@ def _velocity_crypt():
 
 
 def velocity_allowed():
-    """The Velocity member gate: ON BY DEFAULT, but never for a Garlic Priority account. Yes only when the account is
-    known to have no Priority (account_priority() is False); a Priority account (True), an unknown state (None) or an
-    error all mean no, so a priority or possibly-priority user is never failed over to Velocity and stays on
-    GarlicSaves. There is no consent toggle: unlike the pool, consent is not required for this maintainer-run failover."""
+    """The Velocity member gate: ON BY DEFAULT, blocked only for an account KNOWN to have Garlic Priority. Yes for a
+    known non-Priority account (account_priority() is False) AND for an unknown state (None), so the common case where
+    GarlicSaves has not confirmed Priority (its account check went unanswered, most likely exactly when its free queue
+    is closed under load) still fails over to Velocity instead of being stranded in a closed queue. Only a confirmed
+    Priority account (True) is kept off Velocity, and a Priority account does not wait in the free queue anyway, so it
+    rarely reaches this fallback; if GarlicSaves is truly down, letting it reach Velocity still gets the save done. A
+    gate error is treated as no. There is no consent toggle: unlike the pool, consent is not required for this
+    maintainer-run failover. 1.67.0 (queueclosed-167): widened from "known non-Priority only" to "not known Priority"
+    because free users whose Priority was unknown were not moving onto the failover when the free queue was closed."""
     try:
-        return account_priority() is False
+        return account_priority() is not True
     except Exception:
         return False
 
