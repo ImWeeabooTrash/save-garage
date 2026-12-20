@@ -29438,7 +29438,8 @@
       <label class="toggle small"><input type="checkbox" role="switch" data-act="pool-keys" ${p.keys ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Use the Save Garage pool for transfer keys</label></div>` : '';
     return `<div class="wait-extra">${skip}<div class="wait-support"><p>Save Garage is free and made by a very small team. If it helps you, a tip or VIP keeps it going.</p>
       <div class="row"><button class="btn small quiet" type="button" data-act="support" aria-haspopup="dialog">${ic('heart')}Support the project</button>
-        <a class="btn small quiet" href="${VIP_URL}" ${LINK_OUT} data-act="vip">${ic('gem')}Get VIP</a></div></div></div>`;
+        <a class="btn small quiet" href="${VIP_URL}" ${LINK_OUT} data-act="vip">${ic('gem')}Get VIP</a></div>
+      <p class="wait-support-note">VIP is Discord perks and a custom role. It does not speed up the queue or give priority.</p></div></div>`;
   }
   function keyBusyCard(k, during) {
     const wait = k.seconds ? `<p data-key-wait>Save Garage asks GarlicSaves again in ${ago(k.seconds)}.</p>` : '';

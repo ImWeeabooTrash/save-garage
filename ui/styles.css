@@ -3876,6 +3876,7 @@ a.mast-pill { text-decoration: none; }
 .wait-skip p { margin: 0; color: var(--sg-text-2); font-size: var(--sg-text-small); }
 .wait-support { display: grid; gap: var(--sg-space-2); }
 .wait-support p { margin: 0; color: var(--sg-text-3); font-size: var(--sg-text-small); }
+.wait-support-note { color: var(--sg-text-3); font-size: var(--sg-text-label); }
 
 @media (max-width: 600px) {
   #help-pill { inset-inline-end: calc(2rem + var(--sg-space-2)); }   /* Help beside the heart, in the corner by the wordmark */

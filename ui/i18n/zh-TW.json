@@ -10660,5 +10660,6 @@
 "The reliable fix is to restore one of your earlier downloads or backups from before the swap. Open Earlier downloads on the Download step, pick a save from before it happened and send that one back: it still has the character’s face. If this is instead a new save from before you get past the prologue, play past the prologue, save in the game and download again. Save Garage can’t rebuild a face the game has already removed, and restoring an older save won’t make an invisible swap show in the game, which is the console’s own display.": "可靠的解決辦法是還原替換之前的某個之前的下載或備份。在下載步驟中開啟之前的下載，選擇一個在此事發生之前的存檔並把那個送回去：它仍然保留著角色的臉。如果這其實是還沒過序章之前的新存檔，請玩過序章，在遊戲中存檔後再次下載。Save Garage 無法重建遊戲已經移除的臉，而且還原較舊的存檔也不會讓隱形的替換在遊戲中顯示出來，因為那是主機自身的顯示。",
 "Skip the free queue": "跳過免費排隊",
 "You don’t have to wait on GarlicSaves. The Save Garage pool sends only the pairing handshake to a community volunteer’s PS5, never your save, your account or your sign-in.": "你不必等待 GarlicSaves。Save Garage 池只會把配對交握傳送到社群志工的 PS5，絕不會傳送你的存檔、帳戶或登入資訊。",
-"Save Garage is free and made by a very small team. If it helps you, a tip or VIP keeps it going.": "Save Garage 是免費的，由一個非常小的團隊製作。如果它對你有幫助，打賞或 VIP 能幫助它繼續運作。"
+"Save Garage is free and made by a very small team. If it helps you, a tip or VIP keeps it going.": "Save Garage 是免費的，由一個非常小的團隊製作。如果它對你有幫助，打賞或 VIP 能幫助它繼續運作。",
+"VIP is Discord perks and a custom role. It does not speed up the queue or give priority.": "VIP 是 Discord 特權和一個自訂身分組，不會加快排隊或給予優先權。"
 }
