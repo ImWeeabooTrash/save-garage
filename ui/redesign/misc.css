@@ -1,1 +1,52 @@
-/* 1.67.0 declutter: misc page. Scoped page CSS, loaded after styles.css so it overrides. */
+/* 1.67.0 declutter: misc page. Scoped page CSS, loaded after styles.css so it overrides.
+   Pages: Consumables, Save data, Fix a problem, and the Edit hub's More tools chip row.
+   Technique follows the wardrobe declutter (styles.css "1.67.0 wardrobe declutter"): compact rows,
+   dense lists spread across more columns, flat near-black, token spacing only. */
+
+/* ---- More tools chip row (Edit hub): already a tight pill row; a touch denser and clearly one group ---- */
+.more-tools { margin-top: var(--sg-space-6); gap: var(--sg-space-2) var(--sg-space-4); }
+.more-tools .tool-row { gap: var(--sg-space-2); }
+.more-tools .chip-btn { padding-block: .34rem; }
+
+/* ================================================================= Consumables =================================== */
+/* The item cards carried a 6.25rem min-height, which left a band of dead space under every count. Let them size to
+   their content and tighten the inner rhythm so Lucia's and Jason's lists stack far less. */
+.mg3-cons .cons li { min-height: 0; padding: .6rem .75rem .65rem; row-gap: .25rem; }
+.mg3-cons .cons .cons-ctl { margin-top: .1rem; }
+.mg3-cons .cons .n { font-size: 1.0625rem; }
+.mg3-cons .mg3-cons-list { gap: var(--sg-space-5); }
+.mg3-cons .mg3-who > h3 { margin-bottom: var(--sg-space-2); }
+
+/* The lead: two short lines, closer together so the real content starts sooner. */
+.mg3-cons .section-head { gap: .2rem; }
+.mg3-cons .section-head .mg3-lead { font-size: var(--sg-text-body); line-height: 1.4; margin: 0; }
+
+/* Flat: the hero is the one action, no drop shadow, a touch less padding. */
+.mg3-cons .mg3-hero { padding: var(--sg-space-4) var(--sg-space-5); margin-bottom: var(--sg-space-5); box-shadow: none; }
+
+/* ================================================================= Save data ==================================== */
+/* The section index was one long single column of near-empty rows (name, hash, bytes, Open). Spread it across as many
+   columns as fit so the whole index is scannable without a long scroll. The detail/editing view (.pp3-raws, which
+   carries inputs and "was" values) keeps its full-width rows and is untouched. */
+.pp3-data .pp3-sgroup .pp3-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: var(--sg-space-2) var(--sg-space-3); }
+.pp3-data .pp3-sgroup .pp3-item { padding: var(--sg-space-3) var(--sg-space-4); gap: var(--sg-space-2) var(--sg-space-3); align-items: center; }
+.pp3-data .pp3-sgroup .pp3-item .pp3-item-main { gap: .15rem; }
+.pp3-data .pp3-sgroup + .pp3-sgroup { margin-top: var(--sg-space-5); }
+.pp3-data .pp3-sgroup .section-head { margin-bottom: var(--sg-space-2); }
+
+/* ================================================================= Fix a problem =============================== */
+/* The repair list was one tall single column with a wide empty gutter beside every "Open the fix". Lay the cards in
+   a responsive grid (two-up on a normal window, one-up on a phone) and tighten each card so the two groups read at a
+   glance instead of scrolling past full-width banners. */
+.st3-fixes .st3-fix-list { max-width: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr)); gap: var(--sg-space-3); }
+.st3-fixes .st3-fix { gap: var(--sg-space-4); padding: var(--sg-space-4); border-radius: var(--sg-radius-md); align-items: center; }
+.st3-fixes .st3-fix-text { gap: .2rem; }
+.st3-fixes .st3-fix .fix-t { font-size: 1.0625rem; line-height: 1.3; }
+.st3-fixes .st3-fix .fix-d { font-size: var(--sg-text-small); line-height: 1.4; }
+.st3-fixes > .detail { font-size: var(--sg-text-body); }
+.st3-fixes > .st3-other { max-width: none; }
+
+/* On a phone the fix cards go one-up and the button spans the card (matches styles.css' own <=40rem fix rules). */
+@media (max-width: 40rem) {
+  .st3-fixes .st3-fix-list { grid-template-columns: minmax(0, 1fr); }
+}
