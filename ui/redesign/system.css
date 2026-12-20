@@ -53,22 +53,11 @@
 }
 .edit-nav .round[aria-selected="true"] .disc .icon { color: var(--sg-coral); }
 
-/* ---- the page as a clean WinUI / Windows 11 Settings surface: neutral cards, tidy rows, expanders.
-   No gradients, no texture, no display-size drama. Accent used sparingly like a system accent.
-   Content is a centred column; the CARDS carry the surface. Applied to pages on this system (.mx-page). ---- */
+/* ---- the page content column. Colours come ONLY from the app's design tokens, so light mode,
+   dark mode and the colour-vision themes all keep working. No hardcoded hex anywhere. ---- */
 .mx-page {
-  --w-card: #2a2a2c;          /* Fluent neutral card on the dark page */
-  --w-card-hi: #323235;       /* hover / expander body */
-  --w-stroke: rgb(255 255 255 / .09);
-  --w-stroke-2: rgb(255 255 255 / .06);
-  --w-text: #f3f3f4;
-  --w-text-2: #a9a9ae;
-  --w-text-3: #818187;
-  --w-accent: var(--sg-coral);
-  --w-radius: 8px;
-  max-width: 46rem;
+  max-width: 44rem;
   margin-inline: auto;
-  padding-block: var(--sg-space-5) var(--sg-space-7);
-  color: var(--w-text);
+  padding-block: var(--sg-space-5) var(--sg-space-8);
 }
 .mx-page .mx-head { margin-top: 0; }
