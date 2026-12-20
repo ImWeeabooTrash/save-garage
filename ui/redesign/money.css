@@ -1,1 +1,61 @@
-/* 1.67.0 declutter: money page. Scoped page CSS, loaded after styles.css so it overrides. */
+/* 1.67.0 declutter: money page. Scoped page CSS, loaded after styles.css so it overrides.
+   Goal: minimal, tight, aligned, flat near-black. Less vertical stacking: the help wall folds into two
+   columns, the balance cards sit at their natural height instead of stretching into empty space, and the
+   BuckMe brand card is a compact secondary beside the editor rather than a second hero. Every id, data-act,
+   keep-key, i18n key and engine call is untouched: this file only changes layout and surface. */
+
+/* ---- top row: the BuckMe brand card is secondary, the editor is the hero ---- */
+.mg3-money .mg3-money-top {
+  grid-template-columns: minmax(0, 17rem) minmax(0, 1.9fr);
+  gap: var(--sg-space-5);
+  align-items: start;
+  margin-bottom: var(--sg-space-5);
+}
+/* a compact brand card: cap its height so it reads as a small card, not a tall hero that repeats the amount */
+.mg3-money .mg3-money-top .bank-face { max-width: 17rem; }
+.mg3-money .mg3-money-top .bank-stack { align-self: start; }
+
+/* ---- the big bank editor: keep it the focal card, just tighten its inner rhythm ---- */
+.mg3-money .mg3-main.field.mg3-card { gap: var(--sg-space-4); padding: var(--sg-space-5); }
+
+/* ---- "Why money might not show" help: flatten the dashed box and fold it into two columns on wide
+        screens so the real balance cards start sooner (less scrolling) ---- */
+.mg3-money .mg3-limits {
+  padding: var(--sg-space-4) var(--sg-space-5);
+  border-style: solid;
+  border-color: var(--sg-line-1);
+  background: var(--sg-surface-1);
+  border-radius: var(--sg-radius-md);
+}
+.mg3-money .mg3-limits h3 { margin-bottom: var(--sg-space-3); font-size: var(--sg-text-small); }
+.mg3-money .mg3-limits ul {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: var(--sg-space-2) var(--sg-space-5);
+}
+.mg3-money .mg3-limits li { font-size: var(--sg-text-small); line-height: 1.45; max-width: 46ch; }
+
+/* ---- the balance cards (Family Savings, pending, bed stash, cash): natural height, no stretched dead
+        space, a slightly tighter grid so more fit per row ---- */
+.mg3-money .mg3-cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--sg-space-4);
+  align-items: start;
+}
+.mg3-money .mg3-cards .field.mg3-card { gap: var(--sg-space-3); padding: var(--sg-space-4) var(--sg-space-5); }
+
+/* flat: a changed card is marked by a clean coral edge, not a coloured drop shadow */
+.mg3-money .mg3-card:has(.cell.changed) {
+  box-shadow: none;
+  border-color: color-mix(in srgb, var(--sg-coral) 60%, var(--sg-line-2));
+}
+
+/* the fold summaries ("Need more than ...") get the standard visible focus ring */
+.mg3-money .mg3-over > summary:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
+
+/* ---- phones: one column, keep the compact brand card, tighten gaps ---- */
+@media (max-width: 600px) {
+  .mg3-money .mg3-money-top { grid-template-columns: minmax(0, 1fr); gap: var(--sg-space-3); margin-bottom: var(--sg-space-4); }
+  .mg3-money .mg3-money-top .bank-face { max-width: none; }
+  .mg3-money .mg3-limits { padding: var(--sg-space-4); }
+  .mg3-money .mg3-cards { gap: var(--sg-space-3); }
+}
