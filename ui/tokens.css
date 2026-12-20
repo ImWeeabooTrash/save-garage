@@ -207,9 +207,9 @@
 
   /* ================================================================ 7. ELEVATION
      On night, shadows alone vanish: every level pairs a top-edge highlight with a deep, indigo-tinted drop. */
-  --sg-elev-1: inset 0 1px 0 rgb(255 255 255 / .05), 0 1px 2px rgb(3 2 14 / .5), 0 8px 20px -6px rgb(3 2 14 / .5);
-  --sg-elev-2: inset 0 1px 0 rgb(255 255 255 / .06), 0 2px 6px rgb(3 2 14 / .45), 0 18px 40px -10px rgb(3 2 14 / .65);
-  --sg-elev-3: inset 0 1px 0 rgb(255 255 255 / .07), 0 6px 14px rgb(3 2 14 / .5), 0 32px 80px -16px rgb(3 2 14 / .75);
+  --sg-elev-1: inset 0 1px 0 rgb(255 255 255 / .04), 0 1px 1px rgb(3 2 14 / .4);
+  --sg-elev-2: inset 0 1px 0 rgb(255 255 255 / .05), 0 2px 6px -2px rgb(3 2 14 / .45);
+  --sg-elev-3: inset 0 1px 0 rgb(255 255 255 / .06), 0 10px 28px -12px rgb(3 2 14 / .6);
   --sg-elev-bar: 0 -1px 0 rgb(255 255 255 / .06), 0 -20px 44px -14px rgb(3 2 14 / .8);
 
   /* Glows: real neon is a thin bright tube with a tight halo, not a fog. Three layers: tube edge, near halo, far halo. */
