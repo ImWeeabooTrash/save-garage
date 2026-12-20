@@ -109,7 +109,7 @@ body {
   font: 600 .75rem/1 var(--sg-font-text); color: var(--sg-text-3); background: var(--sg-surface-2); border: 1px solid var(--sg-line-2);
 }
 .step.done { color: var(--sg-text-2); }
-.step.done .n { color: transparent; border-color: color-mix(in srgb, var(--sg-coral) 55%, var(--sg-line-2)); }
+.step.done .n { font-size: 0; color: transparent; border-color: color-mix(in srgb, var(--sg-coral) 55%, var(--sg-line-2)); }
 .step.done .n::after { content: "\2713"; color: var(--sg-coral); font-size: .8rem; }
 .step.current { color: var(--sg-text-1); background: var(--sg-surface-2); }
 .step.current .n { color: var(--sg-text-on-accent); background: var(--sg-coral); border-color: var(--sg-coral); }
