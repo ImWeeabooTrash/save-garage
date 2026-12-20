@@ -10673,5 +10673,9 @@
 "Only download Save Garage from savegarage.dev or its official GitHub releases. Those are the only official downloads. If you got Save Garage from anywhere else, delete it and get it again from one of these.": "只從 savegarage.dev 或其官方 GitHub 發行版下載 Save Garage。只有這些才是官方下載。如果你從其他地方取得 Save Garage，請刪除它，並從這些來源之一重新下載。",
 "The Windows build is not code signed, so Windows Defender or SmartScreen may warn you the first time you open it. This is expected for a small open source tool, and it does not mean the file is harmful. Save Garage is open source, so you can read all of the code on GitHub.": "Windows 版本沒有程式碼簽章，所以第一次開啟時 Windows Defender 或 SmartScreen 可能會發出警告。對於小型開源工具來說這是正常的，並不表示檔案有害。Save Garage 是開源的，你可以在 GitHub 上閱讀全部程式碼。",
 "Save Garage will never ask you to paste or run a command to make it work or to clear a security warning. If a comment, a video or a message tells you to do that, it is a scam. Do not do it.": "Save Garage 絕不會要求你貼上或執行指令來讓它運作，或清除安全警告。如果有留言、影片或訊息要你這樣做，那就是詐騙。不要照做。",
-"A scam going round posts fake PowerShell fixes and asks people to copy them in. No real fix for Save Garage works that way, so if you see one, ignore it.": "正在流傳的一種詐騙會張貼假的 PowerShell 修復方法，誘導大家貼上去。Save Garage 真正的修復方式絕不會這樣；若你看到這種內容，請忽略它。"
+"A scam going round posts fake PowerShell fixes and asks people to copy them in. No real fix for Save Garage works that way, so if you see one, ignore it.": "正在流傳的一種詐騙會張貼假的 PowerShell 修復方法，誘導大家貼上去。Save Garage 真正的修復方式絕不會這樣；若你看到這種內容，請忽略它。",
+"This character is wearing a saved outfit, not their own worn clothes, so there was no active outfit to add this garment to. Take the saved outfit off in the game, save, then download again.": "此角色穿的是已儲存的服裝，而不是自己身上穿的衣服，因此沒有可加入這件衣物的目前服裝。請在遊戲中脫下已儲存的服裝，儲存後重新下載。",
+"This isn’t one of the items Save Garage can add yet, so nothing was written.": "這還不是 Save Garage 可以加入的項目之一，因此未寫入任何內容。",
+"This save has no eye kit on this character to change, so nothing was written.": "此存檔在此角色身上沒有可變更的眼睛套件，因此未寫入任何內容。",
+"This save’s look cache has no free space left to add this, so nothing was written. It can fill up when a lot of looks are stored.": "此存檔的外觀快取已沒有可加入此項的可用空間，因此未寫入任何內容。儲存了大量外觀時它可能會被占滿。"
 }
