@@ -73,4 +73,5 @@
 #panel[aria-labelledby="tab-stats"],
 #panel[aria-labelledby="tab-all"],
 .pp3-world.mx-page,
-.mg3-guns { max-width: 64rem; }
+.mg3-guns,
+#panel[aria-labelledby="tab-wardrobe"] { max-width: 64rem; }
