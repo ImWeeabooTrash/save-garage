@@ -4441,6 +4441,12 @@ def slot_items(slot):
         except Exception as e:                  # a save this can't read leaves the rest of the section working
             out['nails'] = None
             out['errors']['nails'] = repr(e)[:200]
+        try:                                    # 1.66.0 (eyecolour.py, experimental): each character's worn eye kit now and the colours on offer
+            import eyecolour
+            out['eyeColour'] = eyecolour.read(b)
+        except Exception as e:                  # a save this can't read leaves the rest of the section working
+            out['eyeColour'] = None
+            out['errors']['eyeColour'] = repr(e)[:200]
         try:                                    # Character looks: the looks on offer and what each character's looks hold (charlooks.py)
             import charlooks
             with charlooks.session_scope(charlooks_customs()):  # 1.65.0: recognise a this-session custom look as 'now'
