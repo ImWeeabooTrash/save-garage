@@ -1,1 +1,48 @@
-/* 1.67.0 declutter: garage page. Scoped page CSS, loaded after styles.css so it overrides. */
+/* 1.67.0 declutter: garage page. Scoped page CSS, loaded after styles.css so it overrides.
+   Cars and garages is a dense section. This block flattens the decorative magenta/coral
+   gradients and glows down to flat near-black + one coral accent, compacts the sub-tabs,
+   the summary stats, the lead and the garage picker, and trims the vertical gaps. Every
+   selector is garage-only (ga-subtabs / ga-sum / ga3-* / ga-gsec), so no other page moves. */
+
+/* ---- sub-tabs: flat, tighter, coral (no magenta gradient or glow) ---- */
+.ga-tabs.ga-subtabs { gap: .3rem; padding: .3rem; background: var(--sg-surface-1); border-color: var(--sg-line-1); margin-bottom: var(--sg-space-4); }
+.ga-subtabs .ga-tab { min-height: 2.3rem; padding: .35rem .6rem; gap: .4rem; }
+.ga-subtabs .ga-tab.is-on {
+  border-color: color-mix(in srgb, var(--sg-coral) 60%, var(--sg-line-2));
+  background: var(--sg-surface-2);
+  box-shadow: none;
+}
+.ga-subtabs .ga-tab.is-on .icon { color: var(--sg-coral); }
+
+/* ---- summary stats: flat surface, a touch tighter ---- */
+.ga-sum { margin-bottom: var(--sg-space-3); }
+.ga-sum .ga-hud { gap: var(--sg-space-2); }
+.ga-sum .ga-stat { background: var(--sg-surface-1); padding: .6rem .8rem; gap: .32rem; }
+
+/* ---- lead: one line plus the step strip, flat and compact ---- */
+.ga3-lead { padding: var(--sg-space-3) var(--sg-space-4); gap: var(--sg-space-2); }
+.ga3-lead-t { font-size: var(--sg-text-body); }
+
+/* ---- garage picker (step 1): shorter cards, more per row, flat coral when picked ---- */
+.ga-mine-bar { margin-bottom: var(--sg-space-3); }
+.ga3-gpick { grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr)); gap: var(--sg-space-2); }
+.ga3-gcard { grid-template-columns: 3.4rem minmax(0, 1fr); gap: .6rem; min-height: 0; padding: .4rem .6rem .4rem .4rem; }
+.ga3-gcard-pic { width: 3.4rem; }
+.ga3-gcard-txt { gap: .14rem; }
+.ga3-gcard[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--sg-coral) 65%, var(--sg-line-2));
+  background: var(--sg-surface-2);
+  box-shadow: none;
+}
+
+/* ---- garage sections (step 2): flat panels, tighter padding, less gap between them ---- */
+#ga-mine-body { gap: var(--sg-space-4); }
+.ga-gsec { background: var(--sg-surface-1); }
+.ga3-gsec { padding: var(--sg-space-4); gap: var(--sg-space-3); }
+
+/* ---- car cards: trim the body padding so the grid reads denser ---- */
+.ga3-car .ga-vcard-body { padding: .65rem .8rem .75rem; gap: .55rem; }
+.ga3-car .ga-vcard-title .nm { font-size: 1rem; }
+
+/* ---- "Not in a garage": flat panel to match ---- */
+.ga-loose-sec.ga-gsec { background: var(--sg-surface-1); }
