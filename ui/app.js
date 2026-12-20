@@ -11794,11 +11794,13 @@
     const picked = list.length ? `<h4 class="ah-sub">${esc('Picked, written when you save')}</h4><ul class="ah-list">${list.map((e, i) => ahRow(who, e, i, on)).join('')}</ul>` : '';
     const inSave = !list.length && saved.length ? `<h4 class="ah-sub">${esc('In the save')}</h4><ul class="ah-list">${saved.map((e, i) => ahRow(who, e, i, false)).join('')}</ul>` : '';
     const after = saved.length || ahOn(s.file, who, c?.own) ? `<div class="callout warn ah-after" role="note">${sign('caution')}<span>${esc(AH_AFTER[who])}</span></div>` : '';
-    return `<section class="group ns-hash" id="ns-hash" aria-labelledby="ns-hash-h"><div class="ns-adv-head"><h3 id="ns-hash-h">${esc('Custom hash')}</h3>${riskTag('experimental')}</div>
-        <p class="note">${esc(who === 'jason' ? 'Put any hash on a part of Jason’s look: his face, hair, brows, beard, make-up, skin tone, a tattoo, or a piece of the outfit he wears.' : 'Put any hash on a part of Lucia’s look: her face, hair, brows, make-up, skin tone, a tattoo, or a piece of the outfit she wears.')}</p>
+    // 1.67.0 (rd167b): a quiet fold like Money's disclosure rows; opens when a hash is picked or already in the save
+    const open = !!(list.length || saved.length);
+    return `<details class="group ns-hash ns-fold" id="ns-hash" data-keep="nsHashFold" ${open || S.keep.nsHashFold ? 'open' : ''}><summary class="ns-fold-h"><span class="icon" aria-hidden="true">${ic('chevron-down')}</span><h3 id="ns-hash-h">${esc('Custom hash')}</h3>${riskTag('experimental')}</summary>
+        <div class="ns-fold-body"><p class="note">${esc(who === 'jason' ? 'Put any hash on a part of Jason’s look: his face, hair, brows, beard, make-up, skin tone, a tattoo, or a piece of the outfit he wears.' : 'Put any hash on a part of Lucia’s look: her face, hair, brows, make-up, skin tone, a tattoo, or a piece of the outfit she wears.')}</p>
         <div class="callout danger ah-warn" role="note"><p><strong>${esc(AH_WARN_H)}</strong></p><p>${esc(AH_WARN)}</p><p>${esc(AH_BACKUP[who])}</p></div>
         ${on ? '' : `<p class="note">${esc('Turn on Experimental options at the top of this page to add a custom hash.')}</p>`}
-        ${form}${ahResult(who, A, on)}${picked}${inSave}${after}</section>`;
+        ${form}${ahResult(who, A, on)}${picked}${inSave}${after}</div></details>`;
   }
   // ---- Add a character (Kerosene) (1.65.0, kerosene-165; engine charlooksadd.py). The player pastes a ped-appearance
   // JSON dump (a SixNG / mod-menu character export) and it joins the Character looks list above, for this editing
@@ -11826,8 +11828,10 @@
     const result = r ? (r.refused
       ? `<p class="note warn addc-res" role="status">${esc(r.refused === 'no_kits' ? 'None of the kits in that paste are ones Save Garage can place in a look. Nothing was added.' : r.refused === 'too_many' ? T(`You can add up to ${r.detail || 16} characters at once. Remove one first.`) : 'That isn’t a character Save Garage can read. Paste a Kerosene Saved NPCs line, or a character JSON dump.')}</p>`
       : ok ? `<div class="callout addc-res" role="status">${sign('tested')}<div><p>${esc(T(`${ok.length} ${ok.length === 1 ? 'character' : 'characters'} added to the list above.`))} ${esc(T('Each is written when you pick it and save.'))}</p>${ok.map(x => `<p class="note"><b data-no-i18n>${esc(x.look?.name || '')}</b>${x.model ? ` <span data-no-i18n>(${esc(x.model)})</span>` : ''}</p>${addcDropHtml(x.dropped)}`).join('')}</div></div>` : '') : '';
-    return `<section class="group ns-addc" id="ns-addc" aria-labelledby="ns-addc-h"><div class="ns-adv-head"><h3 id="ns-addc-h">${esc('Add a character (Kerosene)')}</h3>${riskTag('experimental')}</div>
-        <div class="callout warn" role="note"><strong>${esc('Experimental, not tested on a PS5 yet.')}</strong> <span>${esc(ADDC_NOTE)}</span></div>
+    // 1.67.0 (rd167b): a quiet fold like Money's disclosure rows; opens when characters were added this session
+    const open = !!added.length;
+    return `<details class="group ns-addc ns-fold" id="ns-addc" data-keep="nsAddcFold" ${open || S.keep.nsAddcFold ? 'open' : ''}><summary class="ns-fold-h"><span class="icon" aria-hidden="true">${ic('chevron-down')}</span><h3 id="ns-addc-h">${esc('Add a character (Kerosene)')}</h3>${riskTag('experimental')}</summary>
+        <div class="ns-fold-body"><div class="callout warn" role="note"><strong>${esc('Experimental, not tested on a PS5 yet.')}</strong> <span>${esc(ADDC_NOTE)}</span></div>
         <p class="note">${esc(ADDC_CLOTHES)}</p>
         <p class="note">${esc(ADDC_SESSION)}</p>
         ${on ? '' : `<p class="note">${esc('Turn on Experimental options at the top of this page to add a character.')}</p>`}
@@ -11835,7 +11839,7 @@
           <label class="addc-f"><span>${esc('Paste the line Kerosene saves')}</span><textarea class="ip addc-text" data-addc-text data-who="${who}" rows="5" spellcheck="false" autocomplete="off" placeholder="${esc(ADDC_PH)}" ${on ? '' : 'disabled'}>${esc(A.text || '')}</textarea></label>
           <label class="addc-f"><span>${esc('Name (optional)')}</span><input type="text" class="ip" data-addc-name data-who="${who}" value="${esc(A.name || '')}" maxlength="80" spellcheck="false" autocomplete="off" placeholder="${esc(T('A name for the list'))}" ${on ? '' : 'disabled'}></label>
           <button type="submit" class="btn small primary" ${on && !A.busy ? '' : 'disabled'}>${ic('plus')}<span>${esc('Add this character')}</span></button></form>
-        ${result}${list}</section>`;
+        ${result}${list}</div></details>`;
   }
   // Check this hash: GET /api/charlooks/hash (nothing read or written); Add this hash: into the pick (onCharLooks)
   async function ahCheck(who) {
@@ -12324,7 +12328,10 @@
   // Advanced: the player model swap, Character glitches' own controls, behind the same Experimental gate
   function nsAdvanced(s, who) {
     const f = s.file, d = draftOf(f), R = MC.data[f], st = mcStaged(s, who);
-    const head = `<div class="ns-adv-head"><h3 id="ns-adv-h">Advanced: Player model swap</h3>${riskTag('experimental')}</div>`;
+    // 1.67.0 (rd167b): advanced, long and experimental, so it folds away like Money's quiet disclosure rows; opens on its
+    // own when a model swap is already staged, otherwise its open state is kept
+    const on = !!d.mmChar?.model;
+    const head = `<summary class="ns-fold-h"><span class="icon" aria-hidden="true">${ic('chevron-down')}</span><h3 id="ns-adv-h">Advanced: Player model swap</h3>${riskTag('experimental')}</summary>`;
     const warn = `<p class="callout warn mc-warn">${esc(T(MC_WARN))}</p>`;   // Character glitches' own warning
     const lead = `<p class="note">${esc('Changes the model the save loads the player in as, in place of the looks above. It is not a look: the game may not show it at all.')}</p>`;
     let body;
@@ -12334,7 +12341,7 @@
       body = !R ? loading('Reading this save…') : R.error && !R.characters ? `<p class="note">Can’t read the characters in this save. <span data-no-i18n>(${esc(R.error)})</span></p>` : mcModelSwap(s, R, st);
     }
     const more = `<p class="note"><span>${esc('More character glitches, any look piece, NPC hair and tattoos, are in Wardrobe and gear, Tools & hair.')}</span> <button type="button" class="link" data-act="ns-tools" data-who="${who}">${esc('Open Tools & hair')}</button></p>`;
-    return `<section class="group ns-adv${d.mmChar?.model ? ' is-on' : ''}" id="ns-adv" aria-labelledby="ns-adv-h">${head}${warn}${lead}${body}${more}</section>`;
+    return `<details class="group ns-adv ns-fold${on ? ' is-on' : ''}" id="ns-adv" data-keep="nsAdvFold" ${on || S.keep.nsAdvFold ? 'open' : ''}>${head}<div class="ns-fold-body">${warn}${lead}${body}${more}</div></details>`;
   }
   // Custom hash's part and slot pickers, its box and its form (the rest is with Character looks, nsHashHtml)
   document.addEventListener('change', e => {
@@ -12377,10 +12384,12 @@
         <p class="note${on ? ' warn' : ''}" id="ns-exp-help">${esc(on ? 'Experimental options are on: you can select a character.' : 'Turn on Experimental options to pick a character. The same switch is at the top of Wardrobe and gear.')}</p></div>`;
     const warn = `<div class="callout danger"><strong>${esc('Experimental, not tested on a PS5.')}</strong> <span>${esc('The game may not show the new look, or may show it broken (no face, or the wrong skin). Keep a backup of your save.')}</span></div>`;
     const top = head + gate + warn + clHowFold(R, who);
-    if (!R?.characters) return top + `<div class="callout">${esc('Character looks can’t read this save.')}</div>`;
+    // 1.67.0 (rd167b): the whole page in one centred column, like the approved Money page (.mx-page)
+    const wrap = h => `<div class="ns-page">${h}</div>`;
+    if (!R?.characters) return wrap(top + `<div class="callout">${esc('Character looks can’t read this save.')}</div>`);
     const cw = clNowOf(s, R, who);           // 1.60.0 (npcnow): the warning, as the now line, from the save as last written
     const whoHtml = nsWho(s, R, who) + (cw?.cacheMissing && CL_SKIP[who] ? `<div class="callout warn cl-skip" role="note">${sign('caution')}<span>${esc(CL_SKIP[who])}</span></div>` : '');
-    if (!c || c.problem) return top + whoHtml + clProblemCard(who, c) + nsAdvanced(s, who);
+    if (!c || c.problem) return wrap(top + whoHtml + clProblemCard(who, c) + nsAdvanced(s, who));
     const pick = clEdit(draftOf(s.file).charLooks)[who], list = (R.presets?.[who] || []).filter(p => p.id !== 'own');
     const back = clBackHtml(s, who, c, pick, on || !!pick, 'ns');
     const pierce = clPierceFixHtml(s, who, c, 'ns');   // 1.62.0 (piercebuy, GitHub #400)
@@ -12390,7 +12399,7 @@
         <div class="note cl-after">${clSteps(clAuto(s))}<p>${esc(CL_STEP_WRONG)}</p></div></section>${nsHashHtml(s, who, c, pick, on)}${nsAddCharHtml(s, who, on)}`;
     // 1.59.1: the body sliders (Character looks' own block and actions) in the play-as hub too; 1.62.0: in Body sliders,
     // their own section, with a link here where they were (bsLink)
-    return top + whoHtml + pickHtml + bsLink(who, c, on || !!pick) + nsAdvanced(s, who);
+    return wrap(top + whoHtml + pickHtml + bsLink(who, c, on || !!pick) + nsAdvanced(s, who));
   }
   // open NPC swap (for a character, or at its Advanced part); on another step it opens the Edit step first
   function nsOpen(who, adv) {
