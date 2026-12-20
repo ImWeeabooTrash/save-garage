@@ -2413,6 +2413,17 @@
       ol.innerHTML = html; ol.dataset.html = html; ol.style.setProperty('--count', steps.length);
       for (const li of ol.children) sunWatch.observe(li);
     }
+    // 1.67.0: when the flow moves forward a step, give the Support and VIP pills one subtle hop (reduced-motion safe)
+    if (idx >= 0) {
+      const prevStep = ol.dataset.step === undefined ? null : +ol.dataset.step;
+      if (prevStep !== null && idx > prevStep) {
+        for (const sel of ['#support-pill', '#vip-pill']) {
+          const el = $(sel);
+          if (el) { el.classList.remove('nudge-hop'); void el.offsetWidth; el.classList.add('nudge-hop'); }
+        }
+      }
+      ol.dataset.step = idx;
+    }
     placeSun();
     mastArt(view);
   }
@@ -5001,7 +5012,7 @@
     const pct = overallOf(s);
     const status = {money: (() => { const bank = (s.items || []).find(x => x.kind === 'bank'); return bank ? `<span>Bank</span> <span class="cash fig">$${nf.format(bank.value)}</span>` : ''; })(),
       complete: pct != null ? `<span class="fig">${esc(`${nf2.format(pct)}% complete`)}</span>` : ''};
-    return `${supportNudge()}<section class="hub" aria-labelledby="hub-h"><h2 class="hub-h" id="hub-h">What do you want to change?</h2>
+    return `${supportNudge()}${vipNudge()}<section class="hub" aria-labelledby="hub-h"><h2 class="hub-h" id="hub-h">What do you want to change?</h2>
       ${paCard(s)}
       <ul class="hub-grid" role="list">${TASKS.map(([id, title, line, icon, tab, sub, counts]) => `
         <li><button type="button" class="task${id === 'fix' ? ' is-fix' : ''}" data-act="tab" data-tab="${tab}"${sub ? ` data-sub="${sub}"` : ''} id="task-${id}" aria-describedby="task-${id}-d">
@@ -30543,6 +30554,12 @@
   const supportNudge = () => supportNudgeShow() ? `<div class="support-nudge" role="note">${heartMark}
       <p class="support-nudge-text"><strong>Support Save Garage</strong> <span>Save Garage is made and run by HGM, with the contributors who open pull requests. If it helped you, a tip keeps it going.</span></p>
       <button class="btn small quiet" type="button" data-act="support" aria-haspopup="dialog">${ic('heart')}Support</button>
+      <button class="btn small quiet support-nudge-x" type="button" data-act="support-nudge-dismiss" aria-label="Dismiss">${ic('x')}</button></div>` : '';
+  // a VIP bar under the support bar on the Edit home: shown together with it (same gate, same Dismiss), a second quiet
+  // way to support. It opens savegarage.dev/vip in the player's browser and speeds nothing up.
+  const vipNudge = () => supportNudgeShow() ? `<div class="support-nudge vip-nudge" role="note"><span class="porthole heart vip-ph" aria-hidden="true">${ic('gem')}</span>
+      <p class="support-nudge-text"><strong>Get VIP</strong> <span>VIP on the Save Garage Discord: your own role and icon, GIFs in chat and an exclusive VIP chat, £15 paid once. A way to support Save Garage; it doesn’t speed up decryption or change any queue.</span></p>
+      <a class="btn small quiet vip-get" href="${VIP_URL}" ${LINK_OUT} data-act="vip">${ic('gem')}Get VIP</a>
       <button class="btn small quiet support-nudge-x" type="button" data-act="support-nudge-dismiss" aria-label="Dismiss">${ic('x')}</button></div>` : '';
   // the dialog's content: 'panel', the tip choices (from the pill, the footer and Help), or 'ask', the once-per-version
   // question after a send-back, whose Support Save Garage turns it into the panel and whose Get VIP opens

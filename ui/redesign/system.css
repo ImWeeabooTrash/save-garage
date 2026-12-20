@@ -122,3 +122,20 @@
 
 /* the once-per-version hub nudge: a touch more visible (left coral edge), still quiet and dismissible */
 .support-nudge { border-left: 3px solid var(--sg-coral); }
+
+/* ---- a subtle one-time hop on the Support and VIP masthead pills when the flow moves forward a step ---- */
+@keyframes sg-nudge-hop {
+  0%, 100% { transform: translateY(0); }
+  28% { transform: translateY(-5px); }
+  52% { transform: translateY(0); }
+  70% { transform: translateY(-2px); }
+  86% { transform: translateY(0); }
+}
+.mast-pill.nudge-hop { animation: sg-nudge-hop 620ms var(--sg-ease-out); }
+#vip-pill.nudge-hop { color: var(--sg-coral); }
+@media (prefers-reduced-motion: reduce) { .mast-pill.nudge-hop { animation: none; } }
+
+/* ---- the VIP bar sits under the support bar on the Edit home ---- */
+.vip-nudge .vip-ph { color: var(--sg-text-on-accent); background: var(--sg-coral); }
+.vip-nudge .vip-get { border-color: var(--sg-coral); color: var(--sg-coral); }
+.vip-nudge .vip-get:hover { background: color-mix(in srgb, var(--sg-coral) 14%, transparent); color: var(--sg-coral); }
