@@ -29427,6 +29427,19 @@
       .catch(() => { S.keyCheck = {ready: true, done: true, at: Date.now()}; })      // the send-back's own check still stands
       .finally(() => { S.mainKey = ''; renderMain(); });
   }
+  // at the free-queue wait: the honest way past it, and a value-first support line. The Save Garage pool for transfer
+  // keys genuinely avoids GarlicSaves' free queue (only the 32-byte pairing handshake goes to a community volunteer's
+  // PS5, never the save, the account or the sign-in); it is offered here as well as under Advanced on the Sign in step.
+  // The support line never claims that supporting speeds the queue or the decryption; VIP links its real perks only.
+  function waitSupport(st) {
+    const p = st?.pool;
+    const skip = p?.available && !p.keys ? `<div class="wait-skip"><strong>Skip the free queue</strong>
+      <p>You don’t have to wait on GarlicSaves. The Save Garage pool sends only the pairing handshake to a community volunteer’s PS5, never your save, your account or your sign-in.</p>
+      <label class="toggle small"><input type="checkbox" role="switch" data-act="pool-keys" ${p.keys ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Use the Save Garage pool for transfer keys</label></div>` : '';
+    return `<div class="wait-extra">${skip}<div class="wait-support"><p>Save Garage is free and made by a very small team. If it helps you, a tip or VIP keeps it going.</p>
+      <div class="row"><button class="btn small quiet" type="button" data-act="support" aria-haspopup="dialog">${ic('heart')}Support the project</button>
+        <a class="btn small quiet" href="${VIP_URL}" ${LINK_OUT} data-act="vip">${ic('gem')}Get VIP</a></div></div></div>`;
+  }
   function keyBusyCard(k, during) {
     const wait = k.seconds ? `<p data-key-wait>Save Garage asks GarlicSaves again in ${ago(k.seconds)}.</p>` : '';
     const title = k.why === 'worker' ? 'Your PS5’s helper isn’t answering' : k.why === 'unreachable' ? 'Can’t reach GarlicSaves'
@@ -29439,7 +29452,8 @@
     return `<div class="callout key-busy" role="status"><div><strong>${title}</strong>
       ${k.why === 'worker' ? '<p>Check GarlicTransfer’s helper is still running on your PS5, or sign in to GarlicSaves so it can step in.</p>' : ''}${what ? `<p>${what}</p>` : ''}
       ${during ? '' : '<p>Don’t delete your PS5 save yet. Try again in a few minutes.</p>'}${wait}${k.why === 'worker' ? '' : gsLine('gs-live')}<p>Your edits are safe in Save Garage.</p>
-      ${during ? '' : `<div class="row"><button class="btn small" type="button" data-act="key-check" ${S.keyCheck?.busy ? 'disabled' : ''}>${ic('refresh')}Check again</button>${guideLink(k.why === 'unreachable' ? 'signin' : 'garlicsaves')}</div>`}</div></div>`;
+      ${during ? '' : `<div class="row"><button class="btn small" type="button" data-act="key-check" ${S.keyCheck?.busy ? 'disabled' : ''}>${ic('refresh')}Check again</button>${guideLink(k.why === 'unreachable' ? 'signin' : 'garlicsaves')}</div>`}
+      ${during || k.why === 'worker' ? '' : waitSupport(S.state)}</div></div>`;
   }
 
   // ---- 1.60.0 (nostory-160, Discord: okarun67, palingkebal): players deleted the GTA VI save on their PS5, then the Edit

@@ -3867,6 +3867,16 @@ a.mast-pill { text-decoration: none; }
 .support-nudge-text { margin: 0; flex: 1 1 16rem; min-width: 0; color: var(--sg-text-2); font-size: var(--sg-text-small); }
 .support-nudge-text strong { color: var(--sg-text-1); }
 .support-nudge-x { flex: none; }
+
+/* the free-queue wait (keyBusyCard): the honest skip (the pool for transfer keys, the real way past GarlicSaves' queue)
+   and, under a divider, a quiet value-first line to support the project or go VIP. Never a claim that it speeds the queue. */
+.wait-extra { display: grid; gap: var(--sg-space-3); margin-top: var(--sg-space-3); padding-top: var(--sg-space-3); border-top: 1px solid var(--sg-line-1); }
+.wait-skip { display: grid; gap: var(--sg-space-2); padding: var(--sg-space-3); border-radius: var(--sg-radius-md); background: var(--sg-surface-2); border: 1px solid var(--sg-line-2); }
+.wait-skip strong { color: var(--sg-text-1); }
+.wait-skip p { margin: 0; color: var(--sg-text-2); font-size: var(--sg-text-small); }
+.wait-support { display: grid; gap: var(--sg-space-2); }
+.wait-support p { margin: 0; color: var(--sg-text-3); font-size: var(--sg-text-small); }
+
 @media (max-width: 600px) {
   #help-pill { inset-inline-end: calc(2rem + var(--sg-space-2)); }   /* Help beside the heart, in the corner by the wordmark */
   #support-pill { width: 2rem; padding: 0; justify-content: center; }   /* the heart alone; its name stays for screen readers */
