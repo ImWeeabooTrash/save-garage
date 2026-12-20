@@ -21,16 +21,17 @@
 .edit-nav .en-back:hover { color: var(--sg-text-1); }
 .edit-nav .en-t { font-size: 1.0625rem; }
 
-/* the rail scrolls, but hide the scrollbar and fade both ends so it reads clean */
+/* the tabs WRAP to as many rows as needed so every task is always visible. Console players on a TV
+   cannot drag-scroll a hidden-scrollbar rail, so no horizontal scrolling and no cut-off tabs. */
 .edit-nav .sections {
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--sg-space-2);
-  padding: .1rem .1rem;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 1.5rem, #000 calc(100% - 1.5rem), transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 1.5rem, #000 calc(100% - 1.5rem), transparent 100%);
+  padding: .1rem 0 0;
+  overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
-.edit-nav .sections::-webkit-scrollbar { height: 0; width: 0; display: none; }
 
 /* quiet pill chips, coral only on the active one, no dated glow */
 .edit-nav .round {
@@ -54,10 +55,22 @@
 .edit-nav .round[aria-selected="true"] .disc .icon { color: var(--sg-coral); }
 
 /* ---- the page content column. Colours come ONLY from the app's design tokens, so light mode,
-   dark mode and the colour-vision themes all keep working. No hardcoded hex anywhere. ---- */
-.mx-page {
-  max-width: 44rem;
+   dark mode and the colour-vision themes all keep working. No hardcoded hex anywhere.
+   One consistent, generous width across every edit page so the content fills the screen and does not
+   read as a cramped strip floating in the centre. ---- */
+.mx-page,
+.ga3-page,
+.ns-page,
+.bs-view {
+  max-width: 64rem;
   margin-inline: auto;
   padding-block: var(--sg-space-5) var(--sg-space-8);
 }
 .mx-page .mx-head { margin-top: 0; }
+/* bring the pages that set their own narrower width onto the same 64rem so every page lines up */
+#panel[aria-labelledby="tab-completion"],
+#panel[aria-labelledby="tab-trophies"],
+#panel[aria-labelledby="tab-stats"],
+#panel[aria-labelledby="tab-all"],
+.pp3-world.mx-page,
+.mg3-guns { max-width: 64rem; }
