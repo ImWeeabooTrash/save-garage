@@ -18104,7 +18104,7 @@
     if (v.plateEdit && v.key) {
       const edited = !!g.plates[v.key];
       secs.push(`<div class="ga-mod-sec"><div class="ga-mod-sec-head"><span class="ga-mod-sec-title">License plate${v.plateTested === false ? ` ${riskTag('experimental')}` : ''}</span>
-        <button type="button" class="btn small quiet" id="ga-plate-reset-${k}" data-act="ga-plate-reset" data-key="${k}"${edited ? '' : ' hidden'}>${ic('restore')}Reset</button></div>
+        <button type="button" class="btn small quiet" id="ga-plate-reset-${k}" data-act="ga-plate-reset" data-key="${k}"${edited ? '' : ' hidden'}>${ic('restore')}Reset</button>${gaExpSaved() && v.plate && !gaIsBlank(g.plates[v.key]?.to) ? `<button type="button" class="btn small quiet" id="ga-plate-blank-${k}" data-act="ga-plate-blank" data-key="${k}" data-from="${esc(v.plate || '')}" title="${esc(T('Clears the plate so the car shows a blank plate in game. Experimental, not tested on a console: the game may show the car’s own registered plate instead. Reset puts it back.'))}">${ic('close')}Clear plate</button>` : ''}</div>
         ${gaPlateCtl(file, v, sid)}</div>`);
     } else if (v.record) {                        // the plate the record holds, and why it can't be changed here
       secs.push(`<div class="ga-mod-sec"><div class="ga-mod-sec-head"><span class="ga-mod-sec-title">License plate</span><span class="ga-mod-ro">In save</span></div>
@@ -33232,6 +33232,12 @@
       }
       if (a === 'ga-plate-reset') {
         delete g.plates[b.dataset.key];
+        gaTidy(s.file); gaRender();
+        return;
+      }
+      if (a === 'ga-plate-blank') {                   // CLEAR PLATE: stage the blank plate (Experimental, auto-flagged by gaSig)
+        const key = b.dataset.key;
+        g.plates[key] = {key, from: b.dataset.from || '', to: GA_BLANK};
         gaTidy(s.file); gaRender();
         return;
       }

@@ -1,4 +1,6 @@
 {
+"Clears the plate so the car shows a blank plate in game. Experimental, not tested on a console: the game may show the car’s own registered plate instead. Reset puts it back.": "ナンバープレートを消して、ゲーム内で車が空のプレートを表示するようにします。実験的で、コンソールでは未検証です。ゲームが車自身の登録プレートを表示する場合があります。リセットで元に戻せます。",
+"Clear plate": "ナンバープレートを消す",
 "Stuck in the game with no way to edit and send a save back? Players have escaped it in game: inside the locked room, switch between Jason and Lucia about 10 to 20 times until one glitches and starts following the other, take that character, walk sideways into the glass door to clip into the hallway, then walk into the closed elevator door to clip into the shaft and fall to fail the mission. Repeat the fall 2 to 3 times until the game offers Skip Checkpoint, then pick Skip Checkpoint to load past the wardrobe step in the mission outfit.": "ゲーム内で詰まっていて、セーブを編集して送り返す方法がない場合は？プレイヤーはゲーム内で抜け出しています。鍵のかかった部屋の中で、どちらかがグリッチしてもう一方について歩き始めるまでジェイソンとルシアを約10～20回切り替え、そのキャラクターを操作して、横向きにガラスのドアに歩いて通り抜けて廊下に出て、次に閉じたエレベーターのドアに歩いて入り、シャフトに抜けて落下しミッションを失敗させます。ゲームが Skip Checkpoint を表示するまで落下を2～3回繰り返し、その後 Skip Checkpoint を選んで、ミッションの衣装のままワードローブの手順の先までロードします。",
 "Park this vehicle in a garage in the game before sharing it.": "ゲーム内のガレージにこの車両を駐車してから共有してください。",
 "None of these vehicles can be shared yet.": "現在共有できる車両はありません。",
