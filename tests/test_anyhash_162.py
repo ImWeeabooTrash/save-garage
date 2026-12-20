@@ -431,7 +431,7 @@ const cut = (a, z) => js.slice(js.indexOf(a), js.indexOf(z));
 const src = cut('  // ---- Character looks', '  // ---- Play as another character');
 const store = {};
 const ctx = {
-  S: {items: {f: {charLooks: R}}, wd: {}, slot: 'f', tab: 'npcswap'}, esc: v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])),
+  S: {items: {f: {charLooks: R}}, wd: {}, slot: 'f', tab: 'npcswap', keep: {}}, esc: v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])),
   ic: n => `<i:${n}>`, T: s => s, nf: new Intl.NumberFormat('en-US'), riskTag: r => `<risk:${r}>`, sign: r => `<sign:${r}>`, EXP: false,
   WD_EXP_GO: 'Turn on Experimental options', wd3Fold: (k, s, b) => `<fold ${s}>${b}</fold>`, wd3Problem: x => `<problem ${x.title}>`,
   ERR: {}, D: {}, draftOf: f => ctx.D, mdFreeSlot: () => '9dc7a0b3', ofLeft: () => 3, slotOf: () => ({file: 'f'}), toast: (m) => { ctx.last = m; },

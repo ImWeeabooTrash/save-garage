@@ -163,7 +163,8 @@ class Source(unittest.TestCase):
         self.assertIn("const supportNudgeShow = () => { const v = S.state?.version, p = prefs(); return !!(v && p && "
                       "!firstRun() && !running() && p.nudged !== v && p.asked !== v); };", APP)
         self.assertIn('const SUPPORT_WAIT = 3800;', APP)
-        self.assertNotIn('vip', cut(APP, '  const supportNudge = () =>', "  // the dialog's content:").lower())
+        # only the support nudge itself must stay free of VIP; the separate vipNudge bar that follows it is the VIP one
+        self.assertNotIn('vip', cut(APP, '  const supportNudge = () =>', '  // a VIP bar under the support bar').lower())
 
     def test_styles(self):
         for sel in ('.vip-pick {', '.vip-pick > * {', '.vip-text {'):
