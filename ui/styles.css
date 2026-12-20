@@ -1248,7 +1248,7 @@ html:has(.wdx-shell[data-wdx-full="true"]) { overflow: hidden; }
 .cl-sl-head h4 { margin: 0; }
 .cl-sl-share { align-items: center; gap: .5rem; margin: .5rem 0 0; }
 .cl-sl-share label { font-weight: 650; }
-.cl-sl-code { flex: 1 1 16rem; min-width: 0; max-width: 34rem; font-family: var(--sg-mono, ui-monospace, monospace); font-size: .8125rem; }
+.cl-sl-code { flex: 1 1 16rem; min-width: 0; max-width: 34rem; font-family: var(--sg-font-mono); font-size: .8125rem; }
 .cl-sl-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: .15rem 1.5rem; margin: .5rem 0; }
 .cl-sl-g { grid-column: 1 / -1; margin-top: .6rem; font-weight: 650; color: var(--sg-text-1); }
 .cl-sl { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 2.6rem 4.6rem auto; align-items: center; gap: .5rem; min-height: 2.25rem; }
