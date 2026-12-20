@@ -1,1 +1,42 @@
 /* 1.67.0 declutter: guns page. Scoped page CSS, loaded after styles.css so it overrides. */
+/* Scope is .mg3-guns, the Guns and ammo panel root (panelAmmo). Consumables (.mg3-cons) and Money (.mg3-money)
+   share the mg3-* classes but not this root, so nothing here reaches them. Structural tighten only: token grid,
+   fewer tall cards, flat near-black with the one coral accent, same ids/hooks/text. */
+
+/* ---- Fill all ammo hero: flatter and tighter, same coral primary action ---- */
+.mg3-guns .mg3-hero { gap: var(--sg-space-3); padding: var(--sg-space-4); margin-bottom: var(--sg-space-5); }
+.mg3-guns .btn.mg3-big { min-height: 2.75rem; padding-inline: var(--sg-space-5); font-size: var(--sg-text-body); }
+.mg3-guns .btn.mg3-big .icon { width: 1.2rem; height: 1.2rem; }
+
+/* ---- Ammo cards: more columns, less internal stacking ---- */
+.mg3-guns .mg3-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.75rem), 1fr)); gap: var(--sg-space-3); }
+.mg3-guns .field.mg3-card.mg3-ammo { gap: var(--sg-space-2); padding: var(--sg-space-4); }
+.mg3-guns .mg3-ammo .mg3-name { font-size: var(--sg-text-body); line-height: 1.25; }
+.mg3-guns .mg3-ammo .mg3-now { font-size: var(--sg-text-small); }
+.mg3-guns .mg3-ammo .mg3-now .fig { font-size: var(--sg-text-lead); }
+.mg3-guns .mg3-ammo .inputs { gap: var(--sg-space-2) var(--sg-space-3); }
+.mg3-guns .mg3-ammo .help { font-size: var(--sg-text-label); }
+
+/* ---- Per-character sections: close the gap between them, tighten the head ---- */
+.mg3-guns .mg3-who { margin-top: var(--sg-space-5); }
+.mg3-guns .mg3-who > .section-head { margin-bottom: var(--sg-space-2); }
+
+/* ---- Changed-card feedback: a flat coral edge, not a coloured glow ---- */
+.mg3-guns .mg3-card:has(.cell.changed) {
+  border-color: var(--sg-coral);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sg-coral) 45%, transparent);
+}
+
+/* ---- Gun / standout / variant tiles: flat selection, no lift, no pink glow ---- */
+.mg3-guns .weapons.guns li.on {
+  border-color: var(--sg-coral);
+  background: color-mix(in srgb, var(--sg-coral) 12%, var(--sg-surface-1));
+  box-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .mg3-guns .weapons.guns li:hover { transform: none; box-shadow: none; background: var(--sg-surface-2); }
+}
+
+/* ---- Add guns: start the real content sooner ---- */
+.mg3-guns .guns-find { margin-block: var(--sg-space-3) var(--sg-space-2); }
+.mg3-guns .guns .section-head { margin-bottom: var(--sg-space-2); }
