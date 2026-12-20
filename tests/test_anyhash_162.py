@@ -109,8 +109,11 @@ class Parse(unittest.TestCase):
     def test_formats(self):
         """0xABCDEF12, abcdef12 (8 hex digits), a whole number (signed or not, 32-bit) and a name the game hashes."""
         h = 0xabcdef12
-        for t in ('0xABCDEF12', '0xabcdef12', 'abcdef12', 'ABCDEF12', ' abcdef12 ', str(h), str(h - (1 << 32))):
+        for t in ('0xABCDEF12', '0xabcdef12', '0XABCDEF12', '0Xabcdef12', 'abcdef12', 'ABCDEF12', ' abcdef12 ',
+                  ' 0xABCDEF12 ', str(h), str(h - (1 << 32))):
             self.assertEqual(AH.parse(t)[0], h, t)
+        # a leading 0x/0X is optional and case-insensitive: all four spellings give the same hash (GitHub #312)
+        self.assertEqual(len({AH.parse(t)[0] for t in ('e7a05f8b', 'E7A05F8B', '0xE7A05F8B', '0XE7A05F8B')}), 1)
         self.assertEqual(AH.parse('0xABCDEF12')[1], 'hex')
         self.assertEqual(AH.parse(str(h))[1], 'decimal')
         self.assertEqual(AH.parse('0x1f'), (0x1f, 'hex'))
