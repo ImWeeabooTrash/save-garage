@@ -16645,9 +16645,9 @@
 
   function panelGarage(s) {
     const G = S.garage[s.file];
-    const head = `<div class="section-head"><h2>Garage</h2>${testedBadge('garage')}
-        <p>Parks cars in free spots of the garages the save owns, adds edition cars, and gives garages and properties, each written the way the game writes it. Nothing is bought, and no money is spent.</p></div>`;
-    if (G.problem) return head + `<div class="callout danger">${esc(ERR['save_' + G.problem] || ERR.save_layout_changed)}</div>`;
+    const head = `<header class="mx-head"><p class="mx-eyebrow">Edit${testedBadge('garage')}</p><h2 class="mx-title">Garage</h2>
+        <p class="mx-lead">Parks cars in free spots of the garages the save owns, adds edition cars, and gives garages and properties, each written the way the game writes it. Nothing is bought, and no money is spent.</p></header>`;
+    if (G.problem) return `<div class="ga3-page mx-page">${head}<div class="callout danger">${esc(ERR['save_' + G.problem] || ERR.save_layout_changed)}</div></div>`;
     // 1.57.0 (studiomerge): the Mod shop ('studio', from a search result or a link of before) opens the Car Editor Studio,
     // the one car editor now; Done goes back to Your garages
     if (S.ga.sub === 'studio') { if (!ST.on) stOpen('mine'); else S.ga.sub = 'merge'; }
@@ -16670,7 +16670,7 @@
     const [leadT, leadSteps] = GA3_LEAD[sub] || ['', []];   // a sub tab without a lead still opens (#221)
     const mineStep = sub !== 'mine' ? -1 : Object.keys(S.ga.open).some(k => k.startsWith(s.file + ':') && S.ga.open[k]) ? 2 : S.ga.garageKey ? 1 : 0;
     const lead = `<div class="ga3-lead"><p class="ga3-lead-t">${leadT}</p>${ga3Steps(leadSteps, mineStep)}</div>`;
-    return head + expBar + `<div class="ga-sum" id="ga-sum">${gaSummary(s, plan)}</div>` + gaSubTabs(s, plan, sub) + `<div class="ga-stage" id="ga-stage" role="tabpanel" aria-labelledby="ga-tab-${sub}">${lead}${body}</div>`;
+    return `<div class="ga3-page mx-page">${head}${expBar}<div class="ga-sum" id="ga-sum">${gaSummary(s, plan)}</div>${gaSubTabs(s, plan, sub)}<div class="ga-stage" id="ga-stage" role="tabpanel" aria-labelledby="ga-tab-${sub}">${lead}${body}</div></div>`;
   }
 
   // Segmented sub-navigation bar inside Garage: Your garages · Add a car · Police & emergency · Edition & Special · Garages and properties
