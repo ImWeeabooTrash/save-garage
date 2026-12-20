@@ -1012,8 +1012,7 @@ html:has(.wdx-shell[data-wdx-full="true"]) { overflow: hidden; }
 .cl-promo {
   --cl-tube: var(--sg-tube-lucia);
   display: grid; gap: var(--sg-space-3); min-width: 0; padding: var(--sg-space-4) var(--sg-space-5); border-radius: var(--sg-radius-lg);
-  border: 1px solid color-mix(in oklab, var(--cl-tube) 50%, var(--sg-line-2));
-  background: linear-gradient(115deg, color-mix(in oklab, var(--cl-tube) 16%, var(--sg-surface-1)), var(--sg-surface-1) 65%); box-shadow: var(--sg-elev-1);
+  border: 1px solid var(--sg-line-2); background: var(--sg-surface-1); box-shadow: var(--sg-elev-1);
 }
 .cl-promo:has([data-who="jason"]) { --cl-tube: var(--sg-tube-jason); }
 .cl-promo-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-2) var(--sg-space-3); }
@@ -5539,19 +5538,24 @@ button.gg3-sw.gg3-hit, li.gg3-sw.gg3-hit .gg3-chip { outline: 2px dotted var(--s
 .gg3-word { font-size: .68rem; font-weight: 650; padding: .05rem .45rem; border-radius: 999px; background: var(--sg-surface-2); color: var(--sg-text-1); border: 1px solid var(--sg-surface-3, var(--sg-surface-2)); }
 .gg3-tile .w3e-tsub { white-space: normal; }
 
-/* Clothing & style: a card per garment, its picture beside the name and the colour checkboxes */
-.gg3-wlist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: .8rem; }
-.gg3-wtile { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: .75rem; align-items: start; padding: .75rem; border-radius: 14px;
-  background: var(--sg-surface-1); border: 1px solid var(--sg-surface-2); min-width: 0; }
-.gg3-wtile.has-picks { border-color: var(--sg-text-accent); }
-.gg3-pic { width: 5.5rem; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--sg-surface-2); display: grid; place-items: center; }
+/* Clothing & style (1.67.0 flat): a gallery of garment tiles, each stripped to its picture, name and colour dots. More
+   columns, one flat card, no per-tile colour name, counts or mesh words. */
+.gg3-wlist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr)); gap: var(--sg-space-3); }
+.gg3-wtile { display: grid; grid-template-rows: auto auto; gap: .5rem; align-content: start; padding: .6rem; border-radius: var(--sg-radius-md);
+  background: var(--sg-surface-1); border: 1px solid var(--sg-line-1); min-width: 0; transition: border-color var(--sg-dur-fast) var(--sg-ease-out); }
+.gg3-wtile.has-picks { border-color: color-mix(in oklab, var(--sg-coral) 60%, var(--sg-line-2)); }
+@media (hover: hover) and (pointer: fine) { .gg3-wtile:hover { border-color: var(--sg-line-control); } }
+.gg3-pic { width: 100%; aspect-ratio: 1; border-radius: var(--sg-radius-sm); overflow: hidden; background: var(--sg-surface-sunken); display: grid; place-items: center; }
 .gg3-pic .gg3-img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.gg3-pic .is-ic .icon { width: 2rem; height: 2rem; }
-.gg3-body { display: grid; gap: .25rem; min-width: 0; }
-.gg3-nm { font-weight: 650; color: var(--sg-text-1); line-height: 1.25; overflow-wrap: anywhere; }
+.gg3-pic .is-ic .icon { width: 2rem; height: 2rem; color: var(--sg-text-3); }
+.gg3-body { display: grid; gap: .15rem; min-width: 0; }
+.gg3-nm { font-weight: 600; color: var(--sg-text-1); line-height: 1.25; font-size: var(--sg-text-small); overflow-wrap: anywhere; }
+/* stripped to picture + name + colour dots: the colour name, counts, mesh words and the add/own status tags come off the
+   tile (the dots carry the colour and show a tick when picked or owned); the small 3D action stays */
+.gg3-wtile .gg3-cur, .gg3-wtile .gg3-n, .gg3-wtile .gg3-words, .gg3-wtile > .gg3-foot { display: none; }
 .gg3-body .tags { display: flex; flex-wrap: wrap; gap: .25rem; }
 .gg3-acts { display: flex; flex-wrap: wrap; gap: .4rem; }
-.gg3-wtile > .gg3-wsws, .gg3-foot, .gg3-wtile > .gg3-acts { grid-column: 1 / -1; }
+.gg3-wtile > .gg3-wsws, .gg3-wtile > .gg3-foot, .gg3-wtile > .gg3-acts { grid-column: 1 / -1; }
 .gg3-wtile > .gg3-acts { order: 5; }
 .gg3-wtile > .gg3-foot { order: 4; }
 .gg3-foot { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
@@ -5582,11 +5586,8 @@ button.gg3-sw.gg3-hit, li.gg3-sw.gg3-hit .gg3-chip { outline: 2px dotted var(--s
 .gg3-note { font-size: .72rem; color: var(--sg-text-3); }
 
 @media (max-width: 640px) {
-  .gg3-wlist { grid-template-columns: 1fr; }
-  .gg3-wtile { grid-template-columns: 4.5rem minmax(0, 1fr); }
-  .gg3-pic { width: 4.5rem; }
-  .gg3-wtile > .gg3-wsws, .gg3-foot { grid-column: 1 / -1; }
-  .w3e-sw.gg3-sw, .gg3-osw, .gg3-chip { width: 2.4rem; height: 2.4rem; }
+  .gg3-wlist { grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); }
+  .w3e-sw.gg3-sw, .gg3-osw, .gg3-chip { width: 2.1rem; height: 2.1rem; }
 }
 
 /* the searches (1.53.0): every garment of both characters; close matches after a divider; the other character's and
