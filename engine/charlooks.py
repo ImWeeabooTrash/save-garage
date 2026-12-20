@@ -2607,9 +2607,17 @@ def extras(t, who, choice):
         out.append((span[0], span[1], _text(new)))
         info['worn'] = new
     # the worn record's pieces that take a cache entry: the look's, never the player's own facial hair (1.59.0: a
-    # look's brows can be a barber beard's kit, a2793f3a among them, and the game writes no entry for his own)
+    # look's brows can be a barber beard's kit, a2793f3a among them, and the game writes no entry for his own).
+    # 1.67.0 (looksfix-167): nor any other kit of the player's own. The game writes no cache entry for a kit that is the
+    # player's own (module docstring, "the player's own kits get no entry here"), so one must never be drawn here on its
+    # own account. This only ever mattered once an own kit entered ALL_CACHE: the 1.66.0 eyecolour work registered
+    # Lucia's own eye kit 9b098d4e (and Jason's 90355d25) as a curated eye-colour option, so a pure "put back the own
+    # look" restore, whose worn record holds that own eye kit, was adding its entry to an empty cache slot and growing
+    # the save. A look's own worn piece (look_worn) still keeps its entry, and the eyecolour/npcwear features write
+    # their entries through their own holes-only paths, not this one, so a real eye-colour swap or NPC garment is
+    # unaffected.
     look_worn = {k for k, _ in arg[0].get('worn') or []} if kind == 'preset' else set()
-    drawn = [x for x in new if x[0] in look_worn or not grooming(who, x[0])]
+    drawn = [x for x in new if x[0] in look_worn or (not grooming(who, x[0]) and x[0] not in C.OWN[who])]
     looked = []                         # a working save's look kits it has a cache entry for but doesn't wear (1.58.0)
     if kind == 'preset' and arg[0].get('cw'):
         mine = {k: g for g in GROUPS for k, _ in arg[0][g]}
