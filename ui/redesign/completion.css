@@ -1,1 +1,54 @@
-/* 1.67.0 declutter: completion page. Scoped page CSS, loaded after styles.css so it overrides. */
+/* 1.67.0 declutter: completion page. Scoped page CSS, loaded after styles.css so it overrides.
+   Target: the 100% checklist + Trophies (prefix cp3-, plus .comp-summary). The page is all long
+   checklists and stacked fold rows, so the work here is density and scannability: flatter surfaces,
+   less vertical padding, and the collapsed fold rows and trophy rows laid out in columns instead of
+   one tall stack. Every id, data-act, data-keep, i18n string and engine hook is untouched (CSS only).
+   Spacing/type/radii come from the --sg-* tokens; no one-off px, no new colours. */
+
+/* ---- 1. Summary hero: flatter and shorter, the big figure kept ---- */
+.comp-summary { gap: var(--sg-space-3); margin-bottom: var(--sg-space-5); padding: var(--sg-space-4) var(--sg-space-5); }
+.cp3-hero .meter { height: 10px; }
+.cp3-hero .nums { gap: var(--sg-space-2) var(--sg-space-7); }
+.comp-summary .big { margin-top: .15rem; }
+
+/* ---- 2. The five checklist category cards: tighter grid and padding ---- */
+.cp3-cards { gap: var(--sg-space-3); margin-bottom: var(--sg-space-6); }
+.cp3-card { gap: var(--sg-space-2); padding: var(--sg-space-4); }
+.cp3-card-head h3 { font-size: calc(var(--sg-display-scale) * 1.25rem); }
+.cp3-act { padding-top: var(--sg-space-1); }
+
+/* ---- 3. Experiments + "More you can do": the collapsed fold rows in columns, not a tall stack.
+   An open fold takes the whole row so its body has full width. ---- */
+.cp3-folds { grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); gap: var(--sg-space-2); align-items: start; }
+details.more-opts.cp3-fold[open] { grid-column: 1 / -1; }
+details.more-opts.cp3-fold > summary { min-height: 3rem; padding-block: var(--sg-space-2); }
+.cp3-exp { gap: var(--sg-space-2); margin-bottom: var(--sg-space-6); padding: var(--sg-space-4) var(--sg-space-5); }
+.cp3-rest > h3 { margin-bottom: var(--sg-space-2); }
+
+/* ---- 4. Checklist lines inside a card: denser rows ---- */
+.cp3-line { padding-block: var(--sg-space-3); }
+
+/* ---- 5. Trophies "you can set here": the long one-per-row list in two scannable columns on wide
+   screens, denser rows. Each row keeps its name, bar, count and its Set-done button. ---- */
+.cp3-trset { margin-bottom: var(--sg-space-6); }
+.cp3-trset > .cp3-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr));
+  column-gap: var(--sg-space-6);
+  align-content: start;
+}
+.cp3-trset > .cp3-list > .cp3-line { padding-block: var(--sg-space-3); align-content: center; }
+/* in two columns the first row of each column should not carry a top border */
+.cp3-trset > .cp3-list > .cp3-line:nth-child(2) { border-top: 0; }
+.cp3-riskbox { margin-bottom: var(--sg-space-5); }
+
+/* ---- 6. QoL: a clearly visible focus ring on every fold summary and segmented control on this page ---- */
+.cp3-card details.cp3-lines > summary:focus-visible,
+details.more-opts.cp3-fold > summary:focus-visible,
+.sp-fold > summary:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; border-radius: var(--sg-radius-sm); }
+
+/* ---- 7. Narrow screens: everything back to a single column (the shared 600px rules still apply) ---- */
+@media (max-width: 860px) {
+  .cp3-folds, .cp3-trset > .cp3-list { grid-template-columns: minmax(0, 1fr); }
+  .cp3-trset > .cp3-list > .cp3-line:nth-child(2) { border-top: 1px solid var(--sg-line-1); }
+  .cp3-trset > .cp3-list > .cp3-line:first-child { border-top: 0; }
+}
