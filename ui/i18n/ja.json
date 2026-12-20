@@ -11,6 +11,8 @@
 "The eye colour can’t be read in this save.": "このセーブデータでは瞳の色を読み取れません。",
 "No eye colour to change on this character in this save.": "このセーブデータでは、このキャラクターに変更できる瞳の色がありません。",
 "The look is saved, but on console the game may only show it after you reload the save, and it can go back to the default after a story mission or the next time you start the game. That is the game rewriting the character on its own, which a save edit can’t force. Keep a backup of your save.": "見た目は保存されますが、コンソールではセーブを読み込み直してから表示されることがあり、ストーリーミッションの後や次にゲームを起動したときに初期状態へ戻ることがあります。これはゲームがキャラクターを独自に書き直すためで、セーブ編集で強制することはできません。セーブデータのバックアップを取っておいてください。",
+"Remove the mark on Mandy’s right hand (experimental)": "Mandy の右手の甲の模様を消す（実験的）",
+"This mark isn’t a tattoo Lucia owns, so the tattoo parlour can’t take it off. It comes from two make-up decals in the community Mandy save this look is built on. Tick this to leave both out. Her make-up may look slightly different. Needs Face and make-up.": "この印はルシアが持っているタトゥーではないため、タトゥーショップでは消せません。この外見の元になったコミュニティ製Mandyセーブに含まれる、2枚のメイク用デカールが原因です。チェックを入れると両方を省きます。メイクの見た目が少し変わる場合があります。「顔とメイク」の選択が必要です。",
 "The whole look will show in the game.": "ルック全体がゲーム内で表示されます。",
 "The face loads the game’s default.": "顔はゲームの初期設定が読み込まれます。",
 "Part of the face loads the game’s default.": "顔の一部はゲームの初期設定が読み込まれます。",

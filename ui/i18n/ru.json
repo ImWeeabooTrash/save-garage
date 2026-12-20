@@ -11,6 +11,8 @@
 "The eye colour can’t be read in this save.": "Не удаётся прочитать цвет глаз в этом сохранении.",
 "No eye colour to change on this character in this save.": "В этом сохранении у этого персонажа нет цвета глаз, который можно изменить.",
 "The look is saved, but on console the game may only show it after you reload the save, and it can go back to the default after a story mission or the next time you start the game. That is the game rewriting the character on its own, which a save edit can’t force. Keep a backup of your save.": "Образ сохраняется, но на консоли игра может показать его только после повторной загрузки сохранения, и он может вернуться к значению по умолчанию после сюжетной миссии или при следующем запуске игры. Это игра сама переписывает персонажа, и редактирование сохранения не может это заставить. Сохраните резервную копию своего сохранения.",
+"Remove the mark on Mandy’s right hand (experimental)": "Убрать отметину на правой руке Мэнди (экспериментально)",
+"This mark isn’t a tattoo Lucia owns, so the tattoo parlour can’t take it off. It comes from two make-up decals in the community Mandy save this look is built on. Tick this to leave both out. Her make-up may look slightly different. Needs Face and make-up.": "Эта метка не является татуировкой Лусии, поэтому тату-салон не может её убрать. Её дают две декали макияжа из сохранения Mandy от сообщества, на котором основан этот образ. Отметьте, чтобы не добавлять обе. Макияж может выглядеть немного иначе. Требуется «Лицо и макияж».",
 "The whole look will show in the game.": "Весь образ будет показан в игре.",
 "The face loads the game’s default.": "Лицо загрузит стандартное из игры.",
 "Part of the face loads the game’s default.": "Часть лица загрузит стандартное из игры.",

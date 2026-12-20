@@ -11,6 +11,8 @@
 "The eye colour can’t be read in this save.": "Không thể đọc màu mắt trong tệp lưu này.",
 "No eye colour to change on this character in this save.": "Không có màu mắt nào để thay đổi cho nhân vật này trong tệp lưu này.",
 "The look is saved, but on console the game may only show it after you reload the save, and it can go back to the default after a story mission or the next time you start the game. That is the game rewriting the character on its own, which a save edit can’t force. Keep a backup of your save.": "Diện mạo được lưu lại, nhưng trên máy console trò chơi có thể chỉ hiển thị nó sau khi bạn tải lại tệp lưu, và nó có thể quay về mặc định sau một nhiệm vụ cốt truyện hoặc lần sau khi bạn mở trò chơi. Đó là do trò chơi tự ghi lại nhân vật, điều mà một chỉnh sửa tệp lưu không thể ép buộc. Hãy giữ một bản sao lưu tệp lưu của bạn.",
+"Remove the mark on Mandy’s right hand (experimental)": "Xóa dấu trên mu bàn tay phải của Mandy (thử nghiệm)",
+"This mark isn’t a tattoo Lucia owns, so the tattoo parlour can’t take it off. It comes from two make-up decals in the community Mandy save this look is built on. Tick this to leave both out. Her make-up may look slightly different. Needs Face and make-up.": "Dấu này không phải hình xăm của Lucia nên tiệm xăm không thể xóa. Nó đến từ hai họa tiết trang điểm trong bản lưu Mandy của cộng đồng mà ngoại hình này dựa vào. Đánh dấu để bỏ cả hai. Lớp trang điểm có thể trông hơi khác. Cần chọn “Khuôn mặt và trang điểm”.",
 "The whole look will show in the game.": "Toàn bộ diện mạo sẽ hiển thị trong trò chơi.",
 "The face loads the game’s default.": "Khuôn mặt sẽ tải mặc định của trò chơi.",
 "Part of the face loads the game’s default.": "Một phần khuôn mặt sẽ tải mặc định của trò chơi.",

@@ -11,6 +11,8 @@
 "The eye colour can’t be read in this save.": "Nie można odczytać koloru oczu w tym zapisie.",
 "No eye colour to change on this character in this save.": "W tym zapisie nie ma koloru oczu do zmiany u tej postaci.",
 "The look is saved, but on console the game may only show it after you reload the save, and it can go back to the default after a story mission or the next time you start the game. That is the game rewriting the character on its own, which a save edit can’t force. Keep a backup of your save.": "Wygląd zostaje zapisany, ale na konsoli gra może pokazać go dopiero po ponownym wczytaniu zapisu i może wrócić do wartości domyślnej po misji fabularnej lub przy następnym uruchomieniu gry. To gra sama od nowa zapisuje postać, czego edycja zapisu nie jest w stanie wymusić. Zachowaj kopię zapasową swojego zapisu.",
+"Remove the mark on Mandy’s right hand (experimental)": "Usuń ślad na prawej dłoni Mandy (eksperymentalne)",
+"This mark isn’t a tattoo Lucia owns, so the tattoo parlour can’t take it off. It comes from two make-up decals in the community Mandy save this look is built on. Tick this to leave both out. Her make-up may look slightly different. Needs Face and make-up.": "To nie jest tatuaż Lucii, dlatego studio tatuażu nie może go usunąć. Pochodzi z dwóch naklejek makijażu w zapisie Mandy od społeczności, na którym oparto ten wygląd. Zaznacz, aby pominąć obie. Jej makijaż może wyglądać nieco inaczej. Wymaga opcji „Twarz i makijaż”.",
 "The whole look will show in the game.": "Cały wygląd pojawi się w grze.",
 "The face loads the game’s default.": "Twarz wczyta domyślną z gry.",
 "Part of the face loads the game’s default.": "Część twarzy wczyta domyślną z gry.",
