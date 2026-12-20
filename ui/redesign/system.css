@@ -1,0 +1,70 @@
+/* 1.67.0 shared minimal system: the top task rail + the page sheet.
+   Loaded last so it wins. Owner direction (20 Dec): premium minimal, not barebones, not cluttered,
+   and the top task nav must stop looking messed up (cramped chips + a raw scrollbar). */
+
+/* ---- top task rail: clean, no raw scrollbar, soft fade edges, quiet chips ---- */
+.edit-nav {
+  gap: var(--sg-space-3);
+  margin: 0 calc(-1 * var(--sg-gutter)) var(--sg-space-6);
+  padding: var(--sg-space-4) var(--sg-gutter) var(--sg-space-3);
+  background: color-mix(in srgb, var(--sg-bg) 88%, transparent);
+  border-bottom: 1px solid var(--sg-line-1);
+  border-radius: 0;
+}
+.edit-nav .en-row { gap: var(--sg-space-4); }
+.edit-nav .en-back {
+  gap: .35rem;
+  color: var(--sg-text-2);
+  font-weight: var(--sg-text-weight-strong);
+  border-radius: var(--sg-radius-pill);
+}
+.edit-nav .en-back:hover { color: var(--sg-text-1); }
+.edit-nav .en-t { font-size: 1.0625rem; }
+
+/* the rail scrolls, but hide the scrollbar and fade both ends so it reads clean */
+.edit-nav .sections {
+  gap: var(--sg-space-2);
+  padding: .1rem .1rem;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 1.5rem, #000 calc(100% - 1.5rem), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 1.5rem, #000 calc(100% - 1.5rem), transparent 100%);
+}
+.edit-nav .sections::-webkit-scrollbar { height: 0; width: 0; display: none; }
+
+/* quiet pill chips, coral only on the active one, no dated glow */
+.edit-nav .round {
+  min-height: 2.25rem;
+  padding: .4rem .85rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--sg-text-3);
+  font-weight: var(--sg-text-weight-strong);
+}
+.edit-nav .round .disc .icon { color: currentColor; }
+@media (hover: hover) and (pointer: fine) {
+  .edit-nav .round:hover { background: var(--sg-surface-1); color: var(--sg-text-1); border-color: var(--sg-line-1); }
+}
+.edit-nav .round[aria-selected="true"] {
+  background: color-mix(in srgb, var(--sg-coral) 14%, transparent);
+  color: var(--sg-coral);
+  border-color: color-mix(in srgb, var(--sg-coral) 40%, transparent);
+  box-shadow: none;
+}
+.edit-nav .round[aria-selected="true"] .disc .icon { color: var(--sg-coral); }
+
+/* ---- the page sheet: one calm premium surface holding the content, so pages feel designed not empty.
+   Applied to pages already rebuilt to the no-box system (currently .mx-page). ---- */
+.mx-page {
+  position: relative;
+  max-width: 62rem;
+  margin-inline: auto;
+  padding: clamp(var(--sg-space-5), 1.5rem + 2vw, var(--sg-space-8)) clamp(var(--sg-space-5), 1rem + 3vw, var(--sg-space-8));
+  background:
+    radial-gradient(120% 60% at 0% 0%, color-mix(in srgb, var(--sg-coral) 7%, transparent), transparent 60%),
+    var(--sg-surface-1);
+  border: 1px solid var(--sg-line-2);
+  border-radius: var(--sg-radius-xl);
+  box-shadow: var(--sg-elev-2);
+}
+.mx-page .mx-head { margin-top: 0; }
