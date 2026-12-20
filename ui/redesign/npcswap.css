@@ -1,1 +1,63 @@
-/* 1.67.0 declutter: npcswap page. Scoped page CSS, loaded after styles.css so it overrides. */
+/* 1.67.0 declutter: npcswap page. Scoped page CSS, loaded after styles.css so it overrides.
+   Goal: less vertical stacking, a compact character toggle, a denser look grid, flat surfaces.
+   The "who" picker markup (.ns-who / .ns-exp / .ns-step) is shared with the Body sliders page, so
+   every rule that touches it is pinned to `#panel > ...`: on NPC swap those sections are direct
+   children of #panel, while Body sliders wraps its own in .bs-view, so this never reaches that page. */
+
+/* ---- intro: start the real content sooner ---- */
+#panel > .ns-head { margin-block-end: var(--sg-space-3); }
+#panel > .ns-head .wd3-lead {
+  max-width: var(--sg-measure); margin: .3rem 0 0;
+  font-size: var(--sg-text-body); line-height: 1.45; color: var(--sg-text-2);
+}
+#panel > .ns-exp { margin-block: var(--sg-space-2); }
+#panel > .callout.danger { margin-block: var(--sg-space-2) 0; }
+
+/* ---- "Who are you changing?": a compact pair instead of two tall cards ---- */
+#panel > .ns-step { margin-block: var(--sg-space-4) var(--sg-space-3); }
+#panel > .ns-step .wd3-step-h { margin-block: 0 var(--sg-space-2); }
+#panel > .ns-step .ns-who { gap: var(--sg-space-2); }
+#panel > .ns-step .ns-who-card {
+  min-block-size: 0; align-items: center; gap: var(--sg-space-2);
+  padding: var(--sg-space-2) var(--sg-space-3); border-radius: var(--sg-radius-md); box-shadow: none;
+}
+#panel > .ns-step .ns-who-av { inline-size: 2.5rem; block-size: 2.5rem; border-width: 2px; }
+#panel > .ns-step .ns-who-txt { gap: .1rem; }
+#panel > .ns-step .ns-who-nm { font: 700 var(--sg-text-body)/1.2 var(--sg-font-display); }
+#panel > .ns-step .ns-who-now { font-size: var(--sg-text-label); }
+/* flat selected state: keep each character's accent on the edge, drop the gradient fill */
+#panel > .ns-step .ns-who-card.is-on {
+  background: var(--sg-surface-2); box-shadow: inset 0 0 0 1px var(--ns-c);
+}
+#panel > .ns-step .ns-who-card:focus-visible {
+  outline: 2px solid var(--sg-focus); outline-offset: 2px;
+}
+
+/* ---- the look list: denser grid, lighter cards ---- */
+.ns-tools { gap: var(--sg-space-2); }
+.ns-group-h { margin-block: var(--sg-space-2) 0; }
+.ns-cards { gap: var(--sg-space-2); }
+.ns-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
+  gap: var(--sg-space-2);
+}
+.ns-card { padding: var(--sg-space-2) var(--sg-space-3); gap: .2rem var(--sg-space-2); }
+.ns-card .pa-av,
+.ns-card > .npcf .pa-av { inline-size: 2.25rem; block-size: 2.25rem; font-size: 1rem; }
+.ns-card-txt { gap: .15rem; }
+.ns-card-n { font-size: var(--sg-text-body); }
+.ns-card-act .btn { padding-block: .3rem; }
+
+/* ---- bottom sections: pull the advanced / custom-hash / add-character blocks up ---- */
+.ns-hash, .ns-adv { margin-block-start: var(--sg-space-5); padding: var(--sg-space-4); }
+.ns-addc { margin-block-start: var(--sg-space-5); }
+
+/* ---- QoL: a clearly visible keyboard focus on the Select buttons and chips ---- */
+.ns-card-act .btn:focus-visible,
+.ns-filters .ga-pill:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
+
+@media (max-width: 40rem) {
+  #panel > .ns-step .ns-who { grid-template-columns: minmax(0, 1fr); }
+  #panel > .ns-step .ns-who-card { min-block-size: 0; }
+  .ns-grid { grid-template-columns: minmax(0, 1fr); }
+}
