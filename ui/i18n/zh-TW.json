@@ -10661,5 +10661,11 @@
 "Skip the free queue": "跳過免費排隊",
 "You don’t have to wait on GarlicSaves. The Save Garage pool sends only the pairing handshake to a community volunteer’s PS5, never your save, your account or your sign-in.": "你不必等待 GarlicSaves。Save Garage 池只會把配對交握傳送到社群志工的 PS5，絕不會傳送你的存檔、帳戶或登入資訊。",
 "Save Garage is free and made by a very small team. If it helps you, a tip or VIP keeps it going.": "Save Garage 是免費的，由一個非常小的團隊製作。如果它對你有幫助，打賞或 VIP 能幫助它繼續運作。",
-"VIP is Discord perks and a custom role. It does not speed up the queue or give priority.": "VIP 是 Discord 特權和一個自訂身分組，不會加快排隊或給予優先權。"
+"VIP is Discord perks and a custom role. It does not speed up the queue or give priority.": "VIP 是 Discord 特權和一個自訂身分組，不會加快排隊或給予優先權。",
+"Downloads and safety": "下載與安全",
+"Is Save Garage safe to download?": "下載 Save Garage 安全嗎？",
+"Only download Save Garage from savegarage.dev or its official GitHub releases. Those are the only official downloads. If you got Save Garage from anywhere else, delete it and get it again from one of these.": "只從 savegarage.dev 或其官方 GitHub 發行版下載 Save Garage。只有這些才是官方下載。如果你從其他地方取得 Save Garage，請刪除它，並從這些來源之一重新下載。",
+"The Windows build is not code signed, so Windows Defender or SmartScreen may warn you the first time you open it. This is expected for a small open source tool, and it does not mean the file is harmful. Save Garage is open source, so you can read all of the code on GitHub.": "Windows 版本沒有程式碼簽章，所以第一次開啟時 Windows Defender 或 SmartScreen 可能會發出警告。對於小型開源工具來說這是正常的，並不表示檔案有害。Save Garage 是開源的，你可以在 GitHub 上閱讀全部程式碼。",
+"Save Garage will never ask you to paste or run a command to make it work or to clear a security warning. If a comment, a video or a message tells you to do that, it is a scam. Do not do it.": "Save Garage 絕不會要求你貼上或執行指令來讓它運作，或清除安全警告。如果有留言、影片或訊息要你這樣做，那就是詐騙。不要照做。",
+"A scam going round posts fake PowerShell fixes and asks people to copy them in. No real fix for Save Garage works that way, so if you see one, ignore it.": "正在流傳的一種詐騙會張貼假的 PowerShell 修復方法，誘導大家貼上去。Save Garage 真正的修復方式絕不會這樣；若你看到這種內容，請忽略它。"
 }

@@ -10661,5 +10661,11 @@
 "Skip the free queue": "無料の順番待ちをスキップ",
 "You don’t have to wait on GarlicSaves. The Save Garage pool sends only the pairing handshake to a community volunteer’s PS5, never your save, your account or your sign-in.": "GarlicSaves を待つ必要はありません。Save Garage プールはペアリングのハンドシェイクだけをコミュニティボランティアの PS5 に送り、セーブデータやアカウント、サインインは一切送りません。",
 "Save Garage is free and made by a very small team. If it helps you, a tip or VIP keeps it going.": "Save Garage は無料で、とても小さなチームが作っています。役に立ったら、チップや VIP が運営の支えになります。",
-"VIP is Discord perks and a custom role. It does not speed up the queue or give priority.": "VIP は Discord の特典とカスタムロールです。順番待ちを速くしたり優先権を与えたりはしません。"
+"VIP is Discord perks and a custom role. It does not speed up the queue or give priority.": "VIP は Discord の特典とカスタムロールです。順番待ちを速くしたり優先権を与えたりはしません。",
+"Downloads and safety": "ダウンロードと安全性",
+"Is Save Garage safe to download?": "Save Garage のダウンロードは安全ですか？",
+"Only download Save Garage from savegarage.dev or its official GitHub releases. Those are the only official downloads. If you got Save Garage from anywhere else, delete it and get it again from one of these.": "Save Garage は savegarage.dev または公式の GitHub リリースからのみダウンロードしてください。公式のダウンロードはこれらだけです。ほかの場所で Save Garage を入手した場合は削除し、これらのいずれかから入手し直してください。",
+"The Windows build is not code signed, so Windows Defender or SmartScreen may warn you the first time you open it. This is expected for a small open source tool, and it does not mean the file is harmful. Save Garage is open source, so you can read all of the code on GitHub.": "Windows 版はコード署名されていないため、初めて開くときに Windows Defender や SmartScreen が警告することがあります。小さなオープンソースのツールでは想定どおりで、ファイルが有害だという意味ではありません。Save Garage はオープンソースなので、すべてのコードを GitHub で読めます。",
+"Save Garage will never ask you to paste or run a command to make it work or to clear a security warning. If a comment, a video or a message tells you to do that, it is a scam. Do not do it.": "Save Garage が、動かすためやセキュリティ警告を消すためにコマンドを貼り付けたり実行したりするよう求めることは決してありません。コメントや動画やメッセージがそうするよう指示してきたら、それは詐欺です。やらないでください。",
+"A scam going round posts fake PowerShell fixes and asks people to copy them in. No real fix for Save Garage works that way, so if you see one, ignore it.": "出回っている詐欺は、偽の PowerShell 修正を投稿して貼り付けさせようとします。Save Garage の本物の対処法がそのように動くことはありません。見かけても無視してください。"
 }

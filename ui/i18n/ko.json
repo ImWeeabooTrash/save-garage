@@ -10661,5 +10661,11 @@
 "Skip the free queue": "무료 대기열 건너뛰기",
 "You don’t have to wait on GarlicSaves. The Save Garage pool sends only the pairing handshake to a community volunteer’s PS5, never your save, your account or your sign-in.": "GarlicSaves를 기다릴 필요가 없습니다. Save Garage 풀은 페어링 핸드셰이크만 커뮤니티 자원봉사자의 PS5로 보내며, 세이브 데이터나 계정, 로그인은 절대 보내지 않습니다.",
 "Save Garage is free and made by a very small team. If it helps you, a tip or VIP keeps it going.": "Save Garage는 무료이며 아주 작은 팀이 만듭니다. 도움이 되었다면 팁이나 VIP가 운영에 힘이 됩니다.",
-"VIP is Discord perks and a custom role. It does not speed up the queue or give priority.": "VIP는 Discord 혜택과 맞춤 역할입니다. 대기열을 빠르게 하거나 우선권을 주지 않습니다."
+"VIP is Discord perks and a custom role. It does not speed up the queue or give priority.": "VIP는 Discord 혜택과 맞춤 역할입니다. 대기열을 빠르게 하거나 우선권을 주지 않습니다.",
+"Downloads and safety": "다운로드와 안전",
+"Is Save Garage safe to download?": "Save Garage를 내려받아도 안전한가요?",
+"Only download Save Garage from savegarage.dev or its official GitHub releases. Those are the only official downloads. If you got Save Garage from anywhere else, delete it and get it again from one of these.": "Save Garage는 savegarage.dev 또는 공식 GitHub 릴리스에서만 내려받으세요. 공식 다운로드는 이것들뿐입니다. 다른 곳에서 Save Garage를 받았다면 지우고 이 출처 중 하나에서 다시 받으세요.",
+"The Windows build is not code signed, so Windows Defender or SmartScreen may warn you the first time you open it. This is expected for a small open source tool, and it does not mean the file is harmful. Save Garage is open source, so you can read all of the code on GitHub.": "Windows 빌드는 코드 서명이 되어 있지 않아서 처음 열 때 Windows Defender나 SmartScreen이 경고할 수 있습니다. 작은 오픈 소스 도구에서는 흔한 일이며 파일이 해롭다는 뜻은 아닙니다. Save Garage는 오픈 소스이므로 모든 코드를 GitHub에서 읽을 수 있습니다.",
+"Save Garage will never ask you to paste or run a command to make it work or to clear a security warning. If a comment, a video or a message tells you to do that, it is a scam. Do not do it.": "Save Garage는 작동시키거나 보안 경고를 없애기 위해 명령을 붙여넣거나 실행하라고 절대 요구하지 않습니다. 어떤 댓글이나 영상, 메시지가 그렇게 하라고 한다면 그것은 사기입니다. 하지 마세요.",
+"A scam going round posts fake PowerShell fixes and asks people to copy them in. No real fix for Save Garage works that way, so if you see one, ignore it.": "돌아다니는 사기는 가짜 PowerShell 해결책을 올려 사람들에게 붙여넣게 합니다. Save Garage의 진짜 해결책은 그런 식으로 작동하지 않으니, 보이더라도 무시하세요."
 }

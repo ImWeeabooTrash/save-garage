@@ -10664,5 +10664,11 @@
 "Skip the free queue": "跳过免费排队",
 "You don’t have to wait on GarlicSaves. The Save Garage pool sends only the pairing handshake to a community volunteer’s PS5, never your save, your account or your sign-in.": "你不必等待 GarlicSaves。Save Garage 池只会把配对握手发送到社区志愿者的 PS5，绝不会发送你的存档、账户或登录信息。",
 "Save Garage is free and made by a very small team. If it helps you, a tip or VIP keeps it going.": "Save Garage 是免费的，由一个非常小的团队制作。如果它对你有帮助，打赏或 VIP 能帮助它继续运行。",
-"VIP is Discord perks and a custom role. It does not speed up the queue or give priority.": "VIP 是 Discord 特权和一个自定义身份组，不会加快排队或给予优先权。"
+"VIP is Discord perks and a custom role. It does not speed up the queue or give priority.": "VIP 是 Discord 特权和一个自定义身份组，不会加快排队或给予优先权。",
+"Downloads and safety": "下载与安全",
+"Is Save Garage safe to download?": "下载 Save Garage 安全吗？",
+"Only download Save Garage from savegarage.dev or its official GitHub releases. Those are the only official downloads. If you got Save Garage from anywhere else, delete it and get it again from one of these.": "只从 savegarage.dev 或其官方 GitHub 发行版下载 Save Garage。只有这些才是官方下载。如果你从其他地方获得了 Save Garage，请删除它，并从这些来源之一重新下载。",
+"The Windows build is not code signed, so Windows Defender or SmartScreen may warn you the first time you open it. This is expected for a small open source tool, and it does not mean the file is harmful. Save Garage is open source, so you can read all of the code on GitHub.": "Windows 版本没有代码签名，所以第一次打开时 Windows Defender 或 SmartScreen 可能会发出警告。对于一个小型开源工具，这是正常的，并不表示文件有害。Save Garage 是开源的，你可以在 GitHub 上阅读全部代码。",
+"Save Garage will never ask you to paste or run a command to make it work or to clear a security warning. If a comment, a video or a message tells you to do that, it is a scam. Do not do it.": "Save Garage 绝不会要求你粘贴或运行命令来让它工作，或清除安全警告。如果有评论、视频或消息让你这样做，那就是骗局。不要照做。",
+"A scam going round posts fake PowerShell fixes and asks people to copy them in. No real fix for Save Garage works that way, so if you see one, ignore it.": "正在流传的一种骗局会发布虚假的 PowerShell 修复方法，诱导人们粘贴进去。Save Garage 真正的修复方式绝不会这样；若你看到这种内容，请忽略它。"
 }
