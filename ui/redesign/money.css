@@ -1,61 +1,167 @@
-/* 1.67.0 declutter: money page. Scoped page CSS, loaded after styles.css so it overrides.
-   Goal: minimal, tight, aligned, flat near-black. Less vertical stacking: the help wall folds into two
-   columns, the balance cards sit at their natural height instead of stretching into empty space, and the
-   BuckMe brand card is a compact secondary beside the editor rather than a second hero. Every id, data-act,
-   keep-key, i18n key and engine call is untouched: this file only changes layout and surface. */
+/* 1.67.0 Money page: the new minimal system (flagship).
+   Owner direction (20 Dec): kill the boxes, no long scroll, fewer bigger choices, stronger identity.
+   All scoped to .mx-page so it does not leak until the same treatment is rolled to the other pages. */
 
-/* ---- top row: the BuckMe brand card is secondary, the editor is the hero ---- */
-.mg3-money .mg3-money-top {
-  grid-template-columns: minmax(0, 17rem) minmax(0, 1.9fr);
-  gap: var(--sg-space-5);
-  align-items: start;
-  margin-bottom: var(--sg-space-5);
+/* ---- page head: eyebrow + big display title + one lead line, airy ---- */
+.mx-page {
+  max-width: 54rem;
+  margin-inline: auto;
 }
-/* a compact brand card: cap its height so it reads as a small card, not a tall hero that repeats the amount */
-.mg3-money .mg3-money-top .bank-face { max-width: 17rem; }
-.mg3-money .mg3-money-top .bank-stack { align-self: start; }
-
-/* ---- the big bank editor: keep it the focal card, just tighten its inner rhythm ---- */
-.mg3-money .mg3-main.field.mg3-card { gap: var(--sg-space-4); padding: var(--sg-space-5); }
-
-/* ---- "Why money might not show" help: flatten the dashed box and fold it into two columns on wide
-        screens so the real balance cards start sooner (less scrolling) ---- */
-.mg3-money .mg3-limits {
-  padding: var(--sg-space-4) var(--sg-space-5);
-  border-style: solid;
-  border-color: var(--sg-line-1);
-  background: var(--sg-surface-1);
-  border-radius: var(--sg-radius-md);
+.mx-page .mx-head {
+  margin-block: var(--sg-space-5) var(--sg-space-7);
 }
-.mg3-money .mg3-limits h3 { margin-bottom: var(--sg-space-3); font-size: var(--sg-text-small); }
-.mg3-money .mg3-limits ul {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
-  gap: var(--sg-space-2) var(--sg-space-5);
+.mx-page .mx-eyebrow {
+  margin: 0 0 var(--sg-space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--sg-space-2);
+  font: var(--sg-text-weight-strong) var(--sg-text-label) / 1 var(--sg-font-text);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--sg-coral);
 }
-.mg3-money .mg3-limits li { font-size: var(--sg-text-small); line-height: 1.45; max-width: 46ch; }
-
-/* ---- the balance cards (Family Savings, pending, bed stash, cash): natural height, no stretched dead
-        space, a slightly tighter grid so more fit per row ---- */
-.mg3-money .mg3-cards {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-  gap: var(--sg-space-4);
-  align-items: start;
+.mx-page .mx-title {
+  margin: 0;
+  font-family: var(--sg-font-display);
+  font-weight: var(--sg-display-weight-heavy);
+  font-stretch: var(--sg-display-stretch);
+  font-size: var(--sg-text-h1);
+  line-height: var(--sg-leading-display);
+  letter-spacing: var(--sg-tracking-display);
 }
-.mg3-money .mg3-cards .field.mg3-card { gap: var(--sg-space-3); padding: var(--sg-space-4) var(--sg-space-5); }
+.mx-page .mx-lead {
+  margin: var(--sg-space-3) 0 0;
+  max-width: 42ch;
+  font-size: var(--sg-text-lead);
+  color: var(--sg-text-2);
+}
 
-/* flat: a changed card is marked by a clean coral edge, not a coloured drop shadow */
-.mg3-money .mg3-card:has(.cell.changed) {
+/* ---- kill the boxes: every card surface on this page becomes borderless and transparent ---- */
+.mx-page .mg3-card,
+.mx-page .mg3-main,
+.mx-page .mg3-limits,
+.mx-page .mg3-problem,
+.mx-page .mx-primary {
+  background: none;
+  border: 0;
+  border-radius: 0;
   box-shadow: none;
-  border-color: color-mix(in srgb, var(--sg-coral) 60%, var(--sg-line-2));
+  padding: 0;
 }
 
-/* the fold summaries ("Need more than ...") get the standard visible focus ring */
-.mg3-money .mg3-over > summary:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
+/* ---- primary: the bank, led by its number, airy, no chrome ---- */
+.mx-page .mx-primary {
+  margin-bottom: var(--sg-space-6);
+}
+.mx-page .mx-primary .mg3-card-head {
+  margin-bottom: var(--sg-space-2);
+}
+.mx-page .mx-primary .mg3-name {
+  font-size: var(--sg-text-h3);
+}
+.mx-page .mx-primary .mg3-now {
+  margin: 0 0 var(--sg-space-4);
+  font-size: var(--sg-text-lead);
+  color: var(--sg-text-2);
+}
+.mx-page .mx-primary .mg3-now .fig {
+  font-family: var(--sg-font-display);
+  font-weight: var(--sg-display-weight-heavy);
+  font-stretch: var(--sg-num-stretch);
+  font-size: var(--sg-text-num);
+  font-variant-numeric: tabular-nums;
+  color: var(--sg-text-1);
+  margin-left: var(--sg-space-2);
+}
+.mx-page .inputs {
+  margin-block: var(--sg-space-4);
+}
+.mx-page .mg3-quick,
+.mx-page .inputs .btn {
+  border-radius: var(--sg-radius-pill);
+}
 
-/* ---- phones: one column, keep the compact brand card, tighten gaps ---- */
-@media (max-width: 600px) {
-  .mg3-money .mg3-money-top { grid-template-columns: minmax(0, 1fr); gap: var(--sg-space-3); margin-bottom: var(--sg-space-4); }
-  .mg3-money .mg3-money-top .bank-face { max-width: none; }
-  .mg3-money .mg3-limits { padding: var(--sg-space-4); }
-  .mg3-money .mg3-cards { gap: var(--sg-space-3); }
+/* ---- folds: borderless disclosures separated only by a hairline, generous tap target ---- */
+.mx-page .mx-fold {
+  border-top: 1px solid var(--sg-line-1);
+  margin: 0;
+}
+.mx-page .mx-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--sg-space-3);
+  padding: var(--sg-space-5) 0;
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--sg-font-display);
+  font-weight: var(--sg-display-weight);
+  font-stretch: var(--sg-display-stretch);
+  font-size: var(--sg-text-h3);
+  color: var(--sg-text-1);
+}
+.mx-page .mx-fold > summary::-webkit-details-marker { display: none; }
+.mx-page .mx-fold > summary > span { flex: 1 1 auto; }
+.mx-page .mx-fold > summary .icon { transition: transform var(--sg-dur-fast) var(--sg-ease-out); color: var(--sg-text-3); }
+.mx-page .mx-fold[open] > summary .icon { transform: rotate(180deg); }
+.mx-page .mx-fold:focus-within > summary { outline: 2px solid var(--sg-focus); outline-offset: 2px; border-radius: var(--sg-radius-sm); }
+.mx-page .mx-count {
+  font-style: normal;
+  font-family: var(--sg-font-text);
+  font-size: var(--sg-text-small);
+  font-weight: var(--sg-text-weight-strong);
+  color: var(--sg-text-on-accent);
+  background: var(--sg-coral);
+  border-radius: var(--sg-radius-pill);
+  padding: .1rem .5rem;
+  min-width: 1.5rem;
+  text-align: center;
+}
+.mx-page .mx-fold > *:not(summary) {
+  padding-bottom: var(--sg-space-6);
+}
+
+/* ---- secondary balances: an airy two-up list, each separated by a hairline, no boxes ---- */
+.mx-page .mg3-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--sg-space-5) var(--sg-space-7);
+}
+.mx-page .mg3-cards .mg3-card {
+  padding-top: var(--sg-space-4);
+  border-top: 1px solid var(--sg-line-1);
+}
+.mx-page .mg3-card .mg3-name {
+  font-family: var(--sg-font-display);
+  font-weight: var(--sg-display-weight);
+  font-stretch: var(--sg-display-stretch);
+}
+.mx-page .mg3-now .fig { font-variant-numeric: tabular-nums; }
+
+/* ---- "why money" limits: a clean list, not a panel ---- */
+.mx-page .mg3-limits ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--sg-space-4);
+}
+.mx-page .mg3-limits li {
+  display: flex;
+  gap: var(--sg-space-3);
+  color: var(--sg-text-2);
+  font-size: var(--sg-text-small);
+}
+
+/* ---- problem row: a quiet inline note, no box ---- */
+.mx-page .mg3-problem {
+  display: flex;
+  gap: var(--sg-space-3);
+  margin: var(--sg-space-3) 0;
+  padding-left: var(--sg-space-3);
+  border-left: 2px solid var(--sg-sign-yellow);
+}
+
+@media (max-width: 640px) {
+  .mx-page .mg3-cards { grid-template-columns: 1fr; gap: 0; }
+  .mx-page .mx-fold > summary { font-size: var(--sg-text-lead); }
 }

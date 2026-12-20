@@ -5620,18 +5620,20 @@
           <div class="mg3-card-head"><h3 class="mg3-name">${who({kind: 'cash', inv})}${esc(name({kind: 'cash', inv}))}</h3></div>
           <p class="mg3-line is-caution">${sign('caution')}<span>This character has no cash in this save yet, so there is nothing to edit here. Cash of $0 isn’t stored in the save, so it only shows once you have some in the game.</span></p></section>`;
     // the limits, in plain words, so nobody wonders why money doesn't show up in the game
-    const limits = `<section class="mg3-limits" aria-labelledby="mg3-lim-h"><h3 id="mg3-lim-h">${ic('info')}Why money might not show in the game</h3><ul>
+    const limits = `<section class="mg3-limits"><ul>
         ${bank ? `<li>${sign('tested')}<span>Up to $${nf.format(bank.max)} in the bank is safe. Shops can spend all of it. This limit grows as the story goes on.</span></li>` : ''}
         ${bank && bank.maxStacks > bank.max ? `<li>${sign('caution')}<span>Above $${nf.format(bank.max)}, the rest goes into extra stacks. The game may not let you spend them.</span></li>` : ''}
         ${pend ? `<li>${ic('time')}<span>BuckMe pending is money on its way. BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.</span></li>` : ''}
         <li>${ic('info')}<span>Cash or Family Savings of $0 isn’t stored in the save, so it isn’t listed here. Get a little in the game, save, and download again to edit it.</span></li></ul></section>`;
+    const restCount = rest.length + missingCash.length;
     return `
-      <div class="group mg3 mg3-money"><div class="section-head"><h2>Money</h2>${testedBadge('money')}
-        <p class="mg3-lead">Change how much money is in your bank and the other places money is kept.</p></div>
-      ${!items.length ? empty('This save has no money balances to edit.', 'cash') + limits
-        : `<div class="mg3-money-top">${bank || sav ? `<div class="bank-stack" aria-hidden="true">${bankFace(bank, sav, shown)}</div>` : ''}${bank ? card(bank) : ''}</div>
-          ${limits}
-          ${rest.length || missingCash.length ? `<div class="mg3-cards">${rest.map(card).join('')}${missingCash.map(noCashNote).join('')}</div>` : ''}`}</div>`;
+      <div class="group mg3 mg3-money mx-page"><header class="mx-head"><p class="mx-eyebrow">Edit${testedBadge('money')}</p><h2 class="mx-title">Money</h2>
+        <p class="mx-lead">Change how much money is in your bank and the other places money is kept.</p></header>
+      ${!items.length ? empty('This save has no money balances to edit.', 'cash') + `<details class="mx-fold mx-learn"><summary>${ic('chevron-down')}<span>Why money might not show in the game</span></summary>${limits}</details>`
+        : `<section class="mx-primary">${bank ? card(bank) : ''}</section>
+          ${restCount ? `<details class="mx-fold mx-more" data-keep="mgMoreMoney" ${S.keep['mgMoreMoney'] ? 'open' : ''}><summary>${ic('chevron-down')}<span>More places money is kept</span><em class="mx-count">${restCount}</em></summary>
+            <div class="mg3-cards">${rest.map(card).join('')}${missingCash.map(noCashNote).join('')}</div></details>` : ''}
+          <details class="mx-fold mx-learn" data-keep="mgWhyMoney" ${S.keep['mgWhyMoney'] ? 'open' : ''}><summary>${ic('chevron-down')}<span>Why money might not show in the game</span></summary>${limits}</details>`}</div>`;
   }
   // a problem next to the thing it is about: what is wrong, how to fix it (left out when the text already says), and the
   // button that does it. what and fix are HTML (the page's own words, with game names in data-no-i18n); key names the
