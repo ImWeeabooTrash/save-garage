@@ -1,25 +1,34 @@
-/* 1.67.0 Money page: the new minimal system (flagship).
-   Owner direction (20 Dec): kill the boxes, no long scroll, fewer bigger choices, stronger identity.
-   All scoped to .mx-page so it does not leak until the same treatment is rolled to the other pages. */
+/* 1.67.0 Money page: "Leonida dusk" identity (flagship).
+   Owner (20 Dec): not AI slop - minimalist, unique, nice. Research-grounded in GTA VI / Vice City:
+   sunset gradient signature, turquoise second accent, deco uppercase labels, a confident sunset number,
+   film grain + horizon glow on the page (in system.css). All scoped to .mx-page. */
 
-/* ---- page head: eyebrow + big display title + one lead line, airy ---- */
-.mx-page {
-  max-width: 54rem;
-  margin-inline: auto;
-}
+/* ---- head: deco eyebrow, big condensed title, a sunset horizon rule under it ---- */
 .mx-page .mx-head {
   margin-block: 0 var(--sg-space-6);
-  max-width: 42ch;
+  max-width: 44ch;
+  padding-bottom: var(--sg-space-5);
+  position: relative;
+}
+.mx-page .mx-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(14rem, 60%);
+  height: 2px;
+  border-radius: 2px;
+  background: var(--sg-horizon);
 }
 .mx-page .mx-eyebrow {
-  margin: 0 0 var(--sg-space-2);
+  margin: 0 0 var(--sg-space-3);
   display: flex;
   align-items: center;
   gap: var(--sg-space-2);
   font: var(--sg-text-weight-strong) var(--sg-text-label) / 1 var(--sg-font-text);
-  letter-spacing: .14em;
+  letter-spacing: .26em;
   text-transform: uppercase;
-  color: var(--sg-coral);
+  color: var(--vice-teal);
 }
 .mx-page .mx-title {
   margin: 0;
@@ -27,17 +36,18 @@
   font-weight: var(--sg-display-weight-heavy);
   font-stretch: var(--sg-display-stretch);
   font-size: var(--sg-text-h1);
-  line-height: var(--sg-leading-display);
+  line-height: .98;
   letter-spacing: var(--sg-tracking-display);
+  color: var(--vice-ink);
 }
 .mx-page .mx-lead {
-  margin: var(--sg-space-3) 0 0;
-  max-width: 42ch;
+  margin: var(--sg-space-4) 0 0;
+  max-width: 44ch;
   font-size: var(--sg-text-lead);
-  color: var(--sg-text-2);
+  color: var(--vice-ink-2);
 }
 
-/* ---- kill the boxes: every card surface on this page becomes borderless and transparent ---- */
+/* ---- kill the boxes: nothing on this page is a bordered card ---- */
 .mx-page .mg3-card,
 .mx-page .mg3-main,
 .mx-page .mg3-limits,
@@ -50,68 +60,89 @@
   padding: 0;
 }
 
-/* ---- primary: the bank as one deliberate module - a big figure, then the amount controls
-   on a soft inset. A coral spine ties it to the accent. Rich, not a bare stack. ---- */
+/* ---- primary: the bank balance as the hero - a confident sunset number, deco label, minimal controls ---- */
 .mx-page .mx-primary {
-  margin-bottom: var(--sg-space-6);
-  padding: var(--sg-space-5) var(--sg-space-6);
-  background: color-mix(in srgb, var(--sg-surface-2) 55%, transparent);
-  border: 1px solid var(--sg-line-1);
-  border-left: 3px solid var(--sg-coral);
-  border-radius: var(--sg-radius-lg);
+  margin-bottom: var(--sg-space-7);
 }
 .mx-page .mx-primary .mg3-card-head {
   display: flex;
   align-items: center;
   gap: var(--sg-space-3);
-  margin-bottom: var(--sg-space-3);
+  margin-bottom: var(--sg-space-5);
 }
 .mx-page .mx-primary .mg3-name {
-  font-family: var(--sg-font-display);
-  font-weight: var(--sg-display-weight);
-  font-stretch: var(--sg-display-stretch);
-  font-size: var(--sg-text-h3);
+  font: var(--sg-text-weight-strong) var(--sg-text-label) / 1 var(--sg-font-text);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--vice-ink-3);
 }
+.mx-page .mx-primary .tier {
+  background: rgb(56 221 194 / .12);
+  color: var(--vice-teal);
+  border: 1px solid rgb(56 221 194 / .3);
+  border-radius: var(--sg-radius-pill);
+  padding: .15rem .6rem;
+  font-size: var(--sg-text-label);
+}
+/* the big number: hide the "In the save now" wording, let the figure speak */
 .mx-page .mx-primary .mg3-now {
   display: flex;
-  align-items: baseline;
-  gap: var(--sg-space-3);
+  flex-direction: column;
+  gap: .35rem;
   margin: 0 0 var(--sg-space-5);
-  font-size: var(--sg-text-small);
-  letter-spacing: .04em;
+}
+.mx-page .mx-primary .mg3-now > span {
+  order: 2;
+  font: var(--sg-text-weight-strong) var(--sg-text-label) / 1 var(--sg-font-text);
+  letter-spacing: .18em;
   text-transform: uppercase;
-  color: var(--sg-text-3);
+  color: var(--vice-ink-3);
 }
 .mx-page .mx-primary .mg3-now .fig {
+  order: 1;
   font-family: var(--sg-font-display);
   font-weight: var(--sg-display-weight-heavy);
   font-stretch: var(--sg-num-stretch);
-  font-size: var(--sg-text-num);
-  line-height: 1;
-  letter-spacing: var(--sg-tracking-display);
+  font-size: clamp(3.25rem, 2rem + 6vw, 5.5rem);
+  line-height: .9;
+  letter-spacing: -.01em;
   font-variant-numeric: tabular-nums;
-  color: var(--sg-text-1);
-  text-transform: none;
+  background: var(--sg-sunset-hi);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  width: max-content;
+  filter: drop-shadow(0 6px 24px rgb(255 94 120 / .18));
 }
+
+/* amount controls: a quiet dusk inset, turquoise focus, pill quick-adds ---- */
 .mx-page .mx-primary .inputs {
   margin: 0 0 var(--sg-space-4);
   padding: var(--sg-space-4);
-  background: var(--sg-surface-sunken);
-  border: 1px solid var(--sg-line-1);
-  border-radius: var(--sg-radius-md);
+  background: rgb(10 8 16 / .55);
+  border: 1px solid var(--vice-line);
+  border-radius: 14px;
 }
-.mx-page .mx-primary > .mg3-line,
-.mx-page .mx-primary > .help { margin: 0; }
+.mx-page .inputs label { color: var(--vice-ink-3); }
 .mx-page .mg3-quick,
 .mx-page .inputs .btn {
   border-radius: var(--sg-radius-pill);
+  border: 1px solid var(--vice-line);
+  background: transparent;
+  color: var(--vice-ink);
 }
+.mx-page .mg3-quick:hover,
+.mx-page .inputs .btn:hover { border-color: var(--vice-teal); color: var(--vice-teal); }
+.mx-page .inputs input:focus-visible { outline-color: var(--vice-teal); }
+.mx-page .mx-primary > .mg3-line,
+.mx-page .mx-primary > .help { margin: var(--sg-space-2) 0 0; color: var(--vice-ink-2); }
 
-/* ---- folds: borderless disclosures separated only by a hairline, generous tap target ---- */
+/* ---- folds: borderless, a sunset horizon rule between, big deco summary ---- */
 .mx-page .mx-fold {
-  border-top: 1px solid var(--sg-line-1);
+  border-top: 1px solid var(--vice-line);
   margin: 0;
 }
+.mx-page .mx-fold::after { }
 .mx-page .mx-fold > summary {
   display: flex;
   align-items: center;
@@ -123,68 +154,64 @@
   font-weight: var(--sg-display-weight);
   font-stretch: var(--sg-display-stretch);
   font-size: var(--sg-text-h3);
-  color: var(--sg-text-1);
+  color: var(--vice-ink);
 }
 .mx-page .mx-fold > summary::-webkit-details-marker { display: none; }
 .mx-page .mx-fold > summary > span { flex: 1 1 auto; }
-.mx-page .mx-fold > summary .icon { transition: transform var(--sg-dur-fast) var(--sg-ease-out); color: var(--sg-text-3); }
+.mx-page .mx-fold > summary .icon { transition: transform var(--sg-dur-fast) var(--sg-ease-out); color: var(--vice-teal); }
 .mx-page .mx-fold[open] > summary .icon { transform: rotate(180deg); }
-.mx-page .mx-fold:focus-within > summary { outline: 2px solid var(--sg-focus); outline-offset: 2px; border-radius: var(--sg-radius-sm); }
+.mx-page .mx-fold:focus-within > summary { outline: 2px solid var(--vice-teal); outline-offset: 2px; border-radius: var(--sg-radius-sm); }
 .mx-page .mx-count {
   font-style: normal;
   font-family: var(--sg-font-text);
-  font-size: var(--sg-text-small);
+  font-size: var(--sg-text-label);
   font-weight: var(--sg-text-weight-strong);
-  color: var(--sg-text-on-accent);
-  background: var(--sg-coral);
+  color: #1a0b12;
+  background: var(--sg-sunset);
   border-radius: var(--sg-radius-pill);
-  padding: .1rem .5rem;
+  padding: .12rem .55rem;
   min-width: 1.5rem;
   text-align: center;
 }
-.mx-page .mx-fold > *:not(summary) {
-  padding-bottom: var(--sg-space-6);
-}
+.mx-page .mx-fold > *:not(summary) { padding-bottom: var(--sg-space-6); }
 
-/* ---- secondary balances: an airy two-up list, each separated by a hairline, no boxes ---- */
+/* ---- secondary balances: airy columns, each a quiet figure, separated by hairline ---- */
 .mx-page .mg3-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
   gap: var(--sg-space-5) var(--sg-space-7);
 }
-.mx-page .mg3-cards .mg3-card {
-  padding-top: var(--sg-space-4);
-  border-top: 1px solid var(--sg-line-1);
+.mx-page .mg3-cards .mg3-card { padding-top: var(--sg-space-4); border-top: 1px solid var(--vice-line); }
+.mx-page .mg3-cards .mg3-name {
+  font: var(--sg-text-weight-strong) var(--sg-text-label) / 1 var(--sg-font-text);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--vice-ink-3);
+  margin-bottom: var(--sg-space-2);
 }
-.mx-page .mg3-card .mg3-name {
+.mx-page .mg3-cards .mg3-now { margin: 0 0 var(--sg-space-3); color: var(--vice-ink-3); font-size: var(--sg-text-small); }
+.mx-page .mg3-cards .mg3-now .fig {
   font-family: var(--sg-font-display);
   font-weight: var(--sg-display-weight);
-  font-stretch: var(--sg-display-stretch);
-}
-.mx-page .mg3-now .fig { font-variant-numeric: tabular-nums; }
-
-/* ---- "why money" limits: a clean list, not a panel ---- */
-.mx-page .mg3-limits ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: var(--sg-space-4);
-}
-.mx-page .mg3-limits li {
-  display: flex;
-  gap: var(--sg-space-3);
-  color: var(--sg-text-2);
-  font-size: var(--sg-text-small);
+  font-stretch: var(--sg-num-stretch);
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--vice-ink);
+  margin-left: var(--sg-space-2);
 }
 
-/* ---- problem row: a quiet inline note, no box ---- */
+/* ---- "why money" limits: a plain list ---- */
+.mx-page .mg3-limits ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sg-space-4); }
+.mx-page .mg3-limits li { display: flex; gap: var(--sg-space-3); color: var(--vice-ink-2); font-size: var(--sg-text-small); }
+
+/* ---- problem: a quiet inline note with a sunset edge ---- */
 .mx-page .mg3-problem {
   display: flex;
   gap: var(--sg-space-3);
   margin: var(--sg-space-3) 0;
-  padding-left: var(--sg-space-3);
-  border-left: 2px solid var(--sg-sign-yellow);
+  padding-left: var(--sg-space-4);
+  border-left: 2px solid;
+  border-image: var(--sg-sunset) 1;
 }
 
 @media (max-width: 640px) {
