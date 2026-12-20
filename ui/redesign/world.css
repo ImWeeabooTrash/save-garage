@@ -1,1 +1,41 @@
-/* 1.67.0 declutter: world page. Scoped page CSS, loaded after styles.css so it overrides. */
+/* 1.67.0 declutter: world page (the "Lucia and Jason" Edit section). Scoped page CSS, loaded after styles.css so it
+   overrides. Everything here is scoped to .pp3-world so the pp3- surfaces shared with Stats, All stats and Save data
+   are left exactly as they are. This is a tightening pass: the page already uses the pp3 card system, so the work is
+   to cut the heavy vertical stacking (ten stacked cards per character, then four more groups), pull the real content
+   up sooner, and align every gap to the token grid. Flat near-black and the one coral/flamingo accent are kept. */
+
+/* ---- intro: one tight line, content starts sooner ------------------------------------------------------------- */
+.pp3-world .pp3-head { margin-bottom: var(--sg-space-5); }
+.pp3-world .pp3-head > p { color: var(--sg-text-2); font-size: var(--sg-text-body); max-width: var(--sg-measure); }
+
+/* ---- denser cards: 16px padding (was 24) and a smaller gap inside each card and between cards ------------------ */
+.pp3-world { --pp3-gap: var(--sg-space-3); }
+.pp3-world .pp3-field { padding: var(--sg-space-4); gap: var(--sg-space-2); }
+
+/* ---- groups sit closer together: 24px between groups (was 48), heads 12px from their cards (was 16) ------------ */
+.pp3-world .pp3-group + .pp3-group,
+.pp3-world .pp3-duo + .pp3-group { margin-top: var(--sg-space-5); }
+.pp3-world .pp3-group > .section-head { margin-bottom: var(--sg-space-3); }
+
+/* ---- the two character columns: a tighter header rule and a little less air between them ----------------------- */
+.pp3-world .pp3-duo { gap: var(--sg-space-5); }
+.pp3-world .pp3-char-head { padding-bottom: var(--sg-space-3); margin-bottom: var(--sg-space-3); }
+
+/* ---- the per-character switch (phones): flatter, aligned to the card gap below it ------------------------------ */
+.pp3-world .pp3-switch { margin-bottom: var(--sg-space-3); }
+
+/* ---- the bottom groups (Health and armour, Relationship, Time of day and the map, Radio and phone): let short
+       cards pack tighter so these stop reading as one more tall column ---------------------------------------------- */
+.pp3-world .pp3-group .pp3-cards { gap: var(--sg-space-3); }
+
+/* ---- Show details: a quieter, tighter row so a shut fold costs less height --------------------------------------- */
+.pp3-world .pp3-more > summary { min-height: 2rem; }
+.pp3-world .pp3-more-body { padding-top: var(--sg-space-1); }
+
+/* ---- phone: the bottom "Max everything" / action rows align their gap to the token grid ------------------------- */
+.pp3-world .pp3-ctl .world-acts { gap: var(--sg-space-2) var(--sg-space-3); }
+
+@media (max-width: 600px) {
+  /* phones already show one character at a time; keep the card padding tight there too */
+  .pp3-world .pp3-field { padding: var(--sg-space-4); }
+}
