@@ -139,18 +139,16 @@
 }
 .mx-page .mx-fold > *:not(summary) { padding: 0 var(--sg-space-1) var(--sg-space-5); }
 
-/* ---- secondary balances: a clean settings list (rows + hairlines), not a card grid ---- */
-.mx-page .mx-more .mg3-cards { display: flex; flex-direction: column; }
+/* ---- secondary balances: tidy cards with comfortable inner padding and space between ---- */
+.mx-page .mx-more .mg3-cards { display: flex; flex-direction: column; gap: var(--sg-space-3); }
 .mx-page .mg3-cards .mg3-card {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  column-gap: var(--sg-space-4);
-  row-gap: var(--sg-space-1);
-  padding: var(--sg-space-4) 0;
-  border-top: 1px solid var(--sg-line-1);
+  column-gap: var(--sg-space-5);
+  row-gap: var(--sg-space-2);
+  padding: var(--sg-space-5);
 }
-.mx-page .mg3-cards .mg3-card:first-child { border-top: 0; }
 .mx-page .mg3-cards .mg3-card-head { grid-column: 1; margin: 0; }
 .mx-page .mg3-cards .mg3-name { font: var(--sg-text-weight-strong) var(--sg-text-body) / 1.2 var(--sg-font-text); color: var(--sg-text-1); }
 .mx-page .mg3-cards .mg3-now { grid-column: 1; margin: 0; font-size: var(--sg-text-small); color: var(--sg-text-3); }
