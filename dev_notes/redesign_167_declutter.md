@@ -38,7 +38,7 @@ You were told your PAGE and a PORT. Do this:
 2. Stand up your own preview (no docker needed):
    `cp -r /home/helm/sandbox/redesign-167-demo /home/helm/sandbox/rd167-<page>-demo`
    then after each edit: copy your changed files in -
-   `D=/home/helm/sandbox/rd167-<page>-demo; W=/home/helm/sandbox/rd167-<page>/ui; cp "$W/app.js" "$D/"; cp "$W/styles.css" "$D/"; mkdir -p "$D/redesign"; cp "$W"/redesign/*.css "$D/redesign/"; cp "$W/index.html" "$D/"; rm -f "$D/app.js.gz" "$D/styles.css.gz"`
+   `D=/home/helm/sandbox/rd167-<page>-demo; W=/home/helm/sandbox/rd167-<page>/ui; cp "$W/app.js" "$D/"; cp "$W/styles.css" "$D/"; mkdir -p "$D/redesign"; cp "$W"/redesign/*.css "$D/redesign/"; rm -f "$D/app.js.gz" "$D/styles.css.gz"`   (do NOT copy index.html: the demo's own index.html already links redesign/*.css AND the demo-only shim.js that serves the /api fixtures; overwriting it with the app index.html breaks the demo with "Editor service not answering")
    serve once in the background: `cd "$D" && python3 -m http.server <PORT> >/tmp/rd-<page>.log 2>&1 &`
 3. Screenshot your page: adapt /home/helm/sandbox/shot.py or write a playwright script using
    `p.chromium.launch(executable_path="/usr/bin/chromium")`, goto `http://127.0.0.1:<PORT>/`, navigate to your page
