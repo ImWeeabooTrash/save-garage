@@ -24,6 +24,8 @@
   <script type="importmap">{"imports": {"three": "./vendor/three/build/three.module.min.js", "three/addons/": "./vendor/three/examples/jsm/"}}</script>
   <!-- boot-check.js first, not deferred: stand-ins for older Safari, and the card that says why the page stayed empty -->
   <script src="boot-check.js"></script>
+  <!-- nav-choice.js next, not deferred: the chosen navigation treatment (data-nav) is on <html> before the page is drawn -->
+  <script src="nav-choice.js"></script>
   <!-- colour-vision.js next, not deferred: a chosen set of colours is on <html> before the page is drawn -->
   <script src="colour-vision.js"></script>
   <!-- appearance.js next, not deferred: a chosen theme and text size are on <html> before the page is drawn -->

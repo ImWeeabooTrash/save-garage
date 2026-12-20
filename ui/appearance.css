@@ -142,7 +142,7 @@
   --sg-elev-1: none;
   --sg-elev-2: 0 1px 2px rgb(0 0 0 / .4);
   --sg-elev-3: 0 8px 24px -10px rgb(0 0 0 / .7);
-  --sg-elev-bar: 0 -1px 0 rgb(255 255 255 / .06), 0 -20px 44px -14px rgb(3 2 14 / .8);
+  --sg-elev-bar: 0 -1px 0 rgb(255 255 255 / .05), 0 -16px 36px -14px rgb(0 0 0 / .7);
   --sg-image-outline: rgb(255 255 255 / .1);
   /* tokens.css's roles built on the ones above resolve where they are declared (on <html>), so they are named again */
   --sg-ok: var(--sg-sign-green); --sg-wait: var(--sg-sign-yellow); --sg-bad: var(--sg-sign-red);
