@@ -1,4 +1,7 @@
 {
+"Park this vehicle in a garage in the game before sharing it.": "Hãy đỗ xe này trong gara trong trò chơi trước khi chia sẻ.",
+"None of these vehicles can be shared yet.": "Hiện chưa thể chia sẻ xe nào trong số này.",
+"Share a parked, personal or phone-list vehicle with its own parts record. The code includes its saved build, plate and phone name. It leaves out identifiers, trackers and cargo.": "Chia sẻ xe đang đỗ trong gara, xe cá nhân hoặc xe trong danh sách điện thoại nếu xe có bản ghi phụ tùng riêng. Mã chứa cấu hình đã lưu, biển số và tên xe trong ứng dụng điện thoại. Mã không chứa mã định danh, thiết bị theo dõi hay đồ đạc trên xe.",
 "The whole look will show in the game.": "Toàn bộ diện mạo sẽ hiển thị trong trò chơi.",
 "The face loads the game’s default.": "Khuôn mặt sẽ tải mặc định của trò chơi.",
 "Part of the face loads the game’s default.": "Một phần khuôn mặt sẽ tải mặc định của trò chơi.",

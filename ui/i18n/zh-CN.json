@@ -1,4 +1,7 @@
 {
+"Park this vehicle in a garage in the game before sharing it.": "请先在游戏中将此载具停入车库再分享。",
+"None of these vehicles can be shared yet.": "目前还无法分享这些载具。",
+"Share a parked, personal or phone-list vehicle with its own parts record. The code includes its saved build, plate and phone name. It leaves out identifiers, trackers and cargo.": "可以分享有独立零件记录的已停放载具、个人载具或手机列表中的载具。代码包含已保存的配置、车牌和手机中的名称，不包含标识符、追踪器和货物。",
 "The whole look will show in the game.": "整个造型将在游戏中显示。",
 "The face loads the game’s default.": "面部将加载游戏的默认设置。",
 "Part of the face loads the game’s default.": "部分面部将加载游戏的默认设置。",
