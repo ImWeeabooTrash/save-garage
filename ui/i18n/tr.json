@@ -11,6 +11,8 @@
 "The eye colour can’t be read in this save.": "Bu kayıtta göz rengi okunamıyor.",
 "No eye colour to change on this character in this save.": "Bu kayıtta bu karakterde değiştirilecek bir göz rengi yok.",
 "The look is saved, but on console the game may only show it after you reload the save, and it can go back to the default after a story mission or the next time you start the game. That is the game rewriting the character on its own, which a save edit can’t force. Keep a backup of your save.": "Görünüm kaydedilir, ancak konsolda oyun bunu yalnızca kaydı yeniden yükledikten sonra gösterebilir ve bir hikaye görevinden sonra ya da oyunu bir sonraki açışınızda varsayılana geri dönebilir. Bu, oyunun karakteri kendiliğinden yeniden yazmasıdır ve bir kayıt düzenlemesi bunu zorlayamaz. Kayıt dosyanızın bir yedeğini saklayın.",
+"Remove the mark on Mandy’s right hand (experimental)": "Mandy’nin sağ elindeki izi kaldır (deneysel)",
+"This mark isn’t a tattoo Lucia owns, so the tattoo parlour can’t take it off. It comes from two make-up decals in the community Mandy save this look is built on. Tick this to leave both out. Her make-up may look slightly different. Needs Face and make-up.": "Bu iz Lucia’nın sahip olduğu bir dövme değildir, bu yüzden dövme stüdyosu onu silemez. Bu görünümün temel aldığı topluluk yapımı Mandy kaydındaki iki makyaj çıkartmasından gelir. İkisini de dışarıda bırakmak için işaretleyin. Makyajı biraz farklı görünebilir. “Yüz ve makyaj” seçili olmalıdır.",
 "The whole look will show in the game.": "Görünümün tamamı oyunda görünecek.",
 "The face loads the game’s default.": "Yüz, oyunun varsayılanını yükler.",
 "Part of the face loads the game’s default.": "Yüzün bir kısmı oyunun varsayılanını yükler.",

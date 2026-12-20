@@ -11,6 +11,8 @@
 "The eye colour can’t be read in this save.": "无法读取此存档中的眼睛颜色。",
 "No eye colour to change on this character in this save.": "此存档中这个角色没有可更改的眼睛颜色。",
 "The look is saved, but on console the game may only show it after you reload the save, and it can go back to the default after a story mission or the next time you start the game. That is the game rewriting the character on its own, which a save edit can’t force. Keep a backup of your save.": "这个外观已保存，但在主机上，游戏可能要等你重新读取存档后才会显示，并且可能在一个剧情任务之后或你下次启动游戏时又变回默认。这是游戏自行重写了角色，存档编辑无法强制改变。请保留你存档的备份。",
+"Remove the mark on Mandy’s right hand (experimental)": "去掉 Mandy 右手背的印记（实验性）",
+"This mark isn’t a tattoo Lucia owns, so the tattoo parlour can’t take it off. It comes from two make-up decals in the community Mandy save this look is built on. Tick this to leave both out. Her make-up may look slightly different. Needs Face and make-up.": "这个印记不是露西亚拥有的纹身，所以纹身店去不掉。它来自这个造型所依据的社区 Mandy 存档，是其中两张妆容贴图带来的。勾选后会跳过这两张贴图，妆容可能略有变化。需勾选“面部和妆容”。",
 "The whole look will show in the game.": "整个造型将在游戏中显示。",
 "The face loads the game’s default.": "面部将加载游戏的默认设置。",
 "Part of the face loads the game’s default.": "部分面部将加载游戏的默认设置。",

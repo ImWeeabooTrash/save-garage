@@ -11,6 +11,8 @@
 "The eye colour can’t be read in this save.": "لا يمكن قراءة لون العين في ملف الحفظ هذا.",
 "No eye colour to change on this character in this save.": "لا يوجد لون عين يمكن تغييره لهذه الشخصية في ملف الحفظ هذا.",
 "The look is saved, but on console the game may only show it after you reload the save, and it can go back to the default after a story mission or the next time you start the game. That is the game rewriting the character on its own, which a save edit can’t force. Keep a backup of your save.": "المظهر يُحفَظ، لكن على الأجهزة قد لا تعرضه اللعبة إلا بعد إعادة تحميل ملف الحفظ، وقد يعود إلى الوضع الافتراضي بعد مهمة قصة أو عند تشغيل اللعبة في المرة التالية. هذا لأن اللعبة تعيد كتابة الشخصية من تلقاء نفسها، وهو ما لا يستطيع تعديل الحفظ إجباره. احتفظ بنسخة احتياطية من ملف حفظك.",
+"Remove the mark on Mandy’s right hand (experimental)": "إزالة العلامة عن يد ماندي اليمنى (تجريبي)",
+"This mark isn’t a tattoo Lucia owns, so the tattoo parlour can’t take it off. It comes from two make-up decals in the community Mandy save this look is built on. Tick this to leave both out. Her make-up may look slightly different. Needs Face and make-up.": "هذه العلامة ليست وشمًا تملكه لوسيا، لذلك لا يمكن لصالون الوشم إزالتها. مصدرها ملصقا مكياج في ملف حفظ Mandy من المجتمع الذي بُني عليه هذا المظهر. حدد هذا الخيار لاستبعادهما. قد يختلف مكياجها قليلًا. يتطلب اختيار «الوجه والمكياج».",
 "The whole look will show in the game.": "سيظهر المظهر الكامل في اللعبة.",
 "The face loads the game’s default.": "يُحمّل الوجه الإعداد الافتراضي للعبة.",
 "Part of the face loads the game’s default.": "يُحمّل جزء من الوجه الإعداد الافتراضي للعبة.",

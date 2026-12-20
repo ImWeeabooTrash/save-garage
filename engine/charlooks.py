@@ -1717,7 +1717,7 @@ def _text(kits):
 
 
 def _choice(who, c):
-    if not isinstance(c, dict) or set(c) - {'preset', 'parts', 'restore', 'shape', 'size', 'ownSkin', 'addPieces', 'redraw', 'custom', 'hashes', 'resetShape'} or ('preset' in c and 'restore' in c):
+    if not isinstance(c, dict) or set(c) - {'preset', 'parts', 'restore', 'shape', 'size', 'ownSkin', 'omitMandyDecals', 'addPieces', 'redraw', 'custom', 'hashes', 'resetShape'} or ('preset' in c and 'restore' in c):
         raise fl.FeatureError('bad_request', who)
     if 'resetShape' in c:                          # BODY SLIDERS reset (resetsliders-164): take every slider kit out, alone
         if c['resetShape'] is not True or set(c) - {'resetShape'}:
@@ -1732,6 +1732,9 @@ def _choice(who, c):
         if set(c) - {'custom', 'hashes'}:
             raise fl.FeatureError('bad_request', who)
         return ('custom', AH().entries(who, c['custom']), None, None, None, hashes)
+    if 'omitMandyDecals' in c and (not isinstance(c['omitMandyDecals'], bool)
+                                    or (who, c.get('preset')) != ('lucia', 'mandy')):
+        raise fl.FeatureError('bad_request', who)
     if 'ownSkin' in c and (not isinstance(c['ownSkin'], bool) or 'preset' not in c):     # 1.60.0 (npcskin)
         raise fl.FeatureError('bad_request', who)
     if 'addPieces' in c and (not isinstance(c['addPieces'], bool) or 'preset' not in c):  # 1.62.0 (nikoraid)
@@ -1800,6 +1803,13 @@ def _choice(who, c):
         if not own_skin_strips(p):    # (1.63.0 lucskintoggle: a confirmed look too, an opt-in; off it writes as before)
             raise fl.FeatureError('bad_request', who)
         p = own_skin(p)               # (the parts stay the look's: a body of hands and feet only still gives hers back)
+    if c.get('omitMandyDecals'):
+        # GitHub #424: the mark on the right hand is one of the two make-up decals the community Mandy save brings
+        # (MAKEUP_DECALS), not a tattoo Lucia owns. An opt-in: only this pick's copy of the look leaves them out, and
+        # off it writes the confirmed look as before. The body decal and the worn kits stay.
+        if 'face' not in parts:
+            raise fl.FeatureError('bad_request', who)
+        p = {**p, 'omitMandyDecals': True, 'face': [x for x in p['face'] if x[0] not in MAKEUP_DECALS]}
     if c.get('addPieces'):            # 1.62.0 (nikoraid): a recipe look's other pieces too, for a look with them only
         if not recipe_of(p) or (who, pid) not in RECIPE_PIECES:
             raise fl.FeatureError('bad_request', who)
@@ -3310,6 +3320,8 @@ def apply(b, choice):
                                        label, ', '.join('0x%s' % k for k in bare), P.NAME[who],
                                        'it' if len(bare) == 1 else 'them', 'that hash' if len(bare) == 1 else 'those hashes',
                                        'it' if len(bare) == 1 else 'them'))
+        if kind == 'preset' and arg[0].get('omitMandyDecals'):
+            log[-1]['omitMandyDecals'] = True
         if kind == 'preset' and arg[0].get('ownSkin'):     # 1.60.0 (npcskin): the player's own skin kept
             log[-1]['ownSkin'] = True
         if kind == 'preset' and look_pieces(arg[0], arg[1]):   # 1.60.0 (kodakchain): a look's own pieces worn too
