@@ -1222,7 +1222,7 @@ html:has(.wdx-shell[data-wdx-full="true"]) { overflow: hidden; }
 .b3d-picks select { min-width: 0; width: 100%; text-overflow: ellipsis; }
 .b3d-overlay { display: flex; gap: .35rem; flex-wrap: wrap; justify-content: center; padding-block: .35rem; }
 .b3d-overlay .btn:first-child { margin-right: auto; }
-.b3d-overlay .btn { background: #151629ee; color: white; }
+.b3d-overlay .btn { background: color-mix(in srgb, var(--sg-surface-2) 92%, transparent); color: var(--sg-text-1); border-color: var(--sg-line-2); }
 .b3d-filters { display: flex; flex-wrap: wrap; gap: .35rem; margin-block: .8rem; }
 .b3d-filters .btn[aria-pressed=true], .b3d-overlay .btn[aria-pressed=true] { background: var(--sg-lagoon); color: #101327; }
 .b3d-dots { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
