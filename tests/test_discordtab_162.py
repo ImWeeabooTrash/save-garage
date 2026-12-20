@@ -218,7 +218,8 @@ class Page(unittest.TestCase):
 
 class Masthead(unittest.TestCase):
     def side(self):
-        return HTML[HTML.index('<div class="mast-side">'):HTML.index('<nav class="route"')]
+        start = HTML.index('<div class="nav-links">')
+        return HTML[start:HTML.index('</div>', start)]
 
     def test_the_pill_is_beside_help(self):
         side = self.side()
@@ -286,7 +287,8 @@ class Words(unittest.TestCase):
                 self.assertTrue(I18N[c].get(t), (c, t))
 
     def side(self):
-        return HTML[HTML.index('<div class="mast-side">'):HTML.index('<nav class="route"')]
+        start = HTML.index('<div class="nav-links">')
+        return HTML[start:HTML.index('</div>', start)]
 
     def test_no_em_dash_in_the_new_code(self):
         view = cut(APP, '  // ---- Join Discord (1.62.0', '  // ---- end Join Discord')
