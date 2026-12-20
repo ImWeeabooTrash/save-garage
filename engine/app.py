@@ -7127,8 +7127,11 @@ def crypto_kw(key, op, check=None, progress=True, report=None):
     def tell(info):
         service = info.get('service') or 'garlic'
         fb = getattr(_garlic_side(), 'fallback', None)   # the save-crypto fallback (own console, backup, or the chain)
-        if OWN is not None and service in ('backup', 'both') and fb is OWN:
-            service = {'backup': 'worker', 'both': 'bothWorker'}[service]     # the user's own PS5 is GarlicSaves' fallback
+        # the user's own PS5 is GarlicSaves' fallback, bare or as the chain member that worked (the SERVICE names it):
+        # name it the worker, so Velocity folded into the chain doesn't stop the page saying the PS5 did it
+        own_fb = OWN is not None and (fb is OWN or getattr(fb, 'SERVICE', None) == getattr(OWN, 'SERVICE', None))
+        if own_fb and service in ('backup', 'both'):
+            service = {'backup': 'worker', 'both': 'bothWorker'}[service]
         # when a fallback worked (service 'backup' or 'both'), name which off-device one, so the page can say it was
         # a community console in the pool and not the maintainer backup (state.job.crypto[key].by). The chain's
         # SERVICE is the member that worked; the own console isn't off-device (it was remapped to 'worker' above).

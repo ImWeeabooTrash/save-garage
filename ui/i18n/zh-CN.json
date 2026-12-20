@@ -10676,5 +10676,9 @@
 "Only download Save Garage from savegarage.dev or its official GitHub releases. Those are the only official downloads. If you got Save Garage from anywhere else, delete it and get it again from one of these.": "只从 savegarage.dev 或其官方 GitHub 发行版下载 Save Garage。只有这些才是官方下载。如果你从其他地方获得了 Save Garage，请删除它，并从这些来源之一重新下载。",
 "The Windows build is not code signed, so Windows Defender or SmartScreen may warn you the first time you open it. This is expected for a small open source tool, and it does not mean the file is harmful. Save Garage is open source, so you can read all of the code on GitHub.": "Windows 版本没有代码签名，所以第一次打开时 Windows Defender 或 SmartScreen 可能会发出警告。对于一个小型开源工具，这是正常的，并不表示文件有害。Save Garage 是开源的，你可以在 GitHub 上阅读全部代码。",
 "Save Garage will never ask you to paste or run a command to make it work or to clear a security warning. If a comment, a video or a message tells you to do that, it is a scam. Do not do it.": "Save Garage 绝不会要求你粘贴或运行命令来让它工作，或清除安全警告。如果有评论、视频或消息让你这样做，那就是骗局。不要照做。",
-"A scam going round posts fake PowerShell fixes and asks people to copy them in. No real fix for Save Garage works that way, so if you see one, ignore it.": "正在流传的一种骗局会发布虚假的 PowerShell 修复方法，诱导人们粘贴进去。Save Garage 真正的修复方式绝不会这样；若你看到这种内容，请忽略它。"
+"A scam going round posts fake PowerShell fixes and asks people to copy them in. No real fix for Save Garage works that way, so if you see one, ignore it.": "正在流传的一种骗局会发布虚假的 PowerShell 修复方法，诱导人们粘贴进去。Save Garage 真正的修复方式绝不会这样；若你看到这种内容，请忽略它。",
+"This character is wearing a saved outfit, not their own worn clothes, so there was no active outfit to add this garment to. Take the saved outfit off in the game, save, then download again.": "该角色穿的是已保存的套装，而不是自己身上穿的衣服，因此没有可添加这件衣物的当前套装。请在游戏中脱下已保存的套装，保存后重新下载。",
+"This isn’t one of the items Save Garage can add yet, so nothing was written.": "这还不是 Save Garage 可以添加的物品之一，因此未写入任何内容。",
+"This save has no eye kit on this character to change, so nothing was written.": "此存档在该角色身上没有可更改的眼睛套件，因此未写入任何内容。",
+"This save’s look cache has no free space left to add this, so nothing was written. It can fill up when a lot of looks are stored.": "此存档的外观缓存已没有可添加此项的空闲空间，因此未写入任何内容。保存了大量外观时它可能会被占满。"
 }
