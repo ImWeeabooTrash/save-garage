@@ -2318,9 +2318,9 @@ button.w3e-wpic { cursor: pointer; }
 @media (hover: hover) and (pointer: fine) {
   .ga-vcard:not(.is-open):not(.is-free):hover { border-color: rgb(255 255 255 / .26); transform: translateY(-2px); box-shadow: var(--sg-elev-2); }
 }
-.ga-vcard.is-new { border-color: rgb(251 210 107 / .6); box-shadow: 0 0 0 1px rgb(251 210 107 / .18), var(--sg-elev-1); }
-.ga-vcard.is-removing { border-color: rgb(253 93 98 / .55); background: linear-gradient(180deg, rgb(253 93 98 / .09), transparent 65%), var(--sg-surface-sunken); }
-.ga-vcard.is-target { border-color: var(--sg-lagoon); box-shadow: 0 0 0 1px rgb(70 222 214 / .35), 0 0 18px rgb(70 222 214 / .15); }
+.ga-vcard.is-new { border-color: rgb(251 210 107 / .6); box-shadow: 0 0 0 1px rgb(251 210 107 / .18); }
+.ga-vcard.is-removing { border-color: rgb(253 93 98 / .55); background: var(--sg-surface-sunken); }
+.ga-vcard.is-target { border-color: var(--sg-lagoon); box-shadow: 0 0 0 1px rgb(70 222 214 / .35); }   /* 1.67.0 flat: edge, no glow */
 .ga-vcard.is-open {
   grid-column: 1 / -1; border-color: rgb(70 222 214 / .6);
   background: color-mix(in oklab, var(--sg-surface-2) 40%, var(--sg-surface-sunken));
