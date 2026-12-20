@@ -82,3 +82,43 @@
 .pp3-world.mx-page,
 .mg3-guns,
 #panel[aria-labelledby="tab-wardrobe"] { max-width: 64rem; }
+
+/* ---- Support surfaces: make the Done-screen support card prominent and inviting so it cannot be missed,
+   without any popup or nagging (it shows on every successful send-back). Owner direction (20 Dec). Tokens only. ---- */
+.support-card {
+  background:
+    radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--sg-coral) 9%, transparent), transparent 55%),
+    var(--sg-surface-1);
+  border: 1px solid var(--sg-line-2);
+  border-top: 3px solid var(--sg-coral);
+  border-radius: var(--sg-radius-lg);
+  box-shadow: var(--sg-elev-2);
+  padding: var(--sg-space-6);
+  margin-top: var(--sg-space-5);
+}
+.support-card .support-head { align-items: center; gap: var(--sg-space-3); margin-bottom: var(--sg-space-4); }
+.support-card .porthole.heart {
+  color: var(--sg-text-on-accent);
+  background: var(--sg-coral);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--sg-coral) 18%, transparent);
+}
+.support-card .support-text .h3 { font-size: var(--sg-text-h3); color: var(--sg-text-1); }
+.support-card .tip-label {
+  font-weight: var(--sg-text-weight-strong);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  font-size: var(--sg-text-label);
+  color: var(--sg-text-2);
+}
+/* the three "Get" actions are the inviting ones: give them the coral accent so the eye lands on them */
+.support-card .vip-get {
+  border: 1px solid var(--sg-coral);
+  color: var(--sg-coral);
+  font-weight: var(--sg-text-weight-strong);
+}
+.support-card .vip-get:hover { background: color-mix(in srgb, var(--sg-coral) 14%, transparent); color: var(--sg-coral); }
+.support-card .vip-pick, .support-card .roles-pick { border-top: 1px solid var(--sg-line-1); padding-top: var(--sg-space-4); margin-top: var(--sg-space-4); }
+.support-card .tips .tip:hover { border-color: var(--sg-coral); color: var(--sg-coral); }
+
+/* the once-per-version hub nudge: a touch more visible (left coral edge), still quiet and dismissible */
+.support-nudge { border-left: 3px solid var(--sg-coral); }
