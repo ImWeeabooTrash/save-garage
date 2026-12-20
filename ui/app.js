@@ -5177,6 +5177,7 @@
     for (const op of ['add', 'remove']) for (const p of a.tattoos?.[op] || []) (d.tattoos ||= {})[`${p.owner}:${p.item}`] = {owner: p.owner, item: p.item, op};   // saved with tattoos
     if (a.barber && typeof a.barber === 'object' && bbCount(a.barber)) d.barber = bbEdit(a.barber);   // saved with Barber picks
     if (a.nails && typeof a.nails === 'object' && nlCount(a.nails)) d.nails = nlEdit(a.nails);   // saved with nail salon picks
+    if (a.eyeColour && typeof a.eyeColour === 'object' && eyeCount(a.eyeColour)) d.eyeColour = eyeEdit(a.eyeColour);   // saved with an eye-colour pick (1.66.0)
     if (a.charLooks && typeof a.charLooks === 'object' && clCount(a.charLooks)) d.charLooks = clEdit(a.charLooks);   // saved with a Character looks pick
     if (a.lookPiercings && typeof a.lookPiercings === 'object' && lpCount(a.lookPiercings)) d.lookPiercings = lpEdit(a.lookPiercings);   // saved with the piercings taken out of the look records (1.62.0)
     if (a.npcDress && typeof a.npcDress === 'object' && ndCount(a.npcDress)) d.npcDress = ndEdit(a.npcDress);   // saved with clothes worn now over an NPC look (1.60.0)
@@ -5268,6 +5269,7 @@
                            ...(ttCount(d.tattoos) ? {tattoos: ttEdit(d.tattoos)} : {}),
                            ...(bbCount(d.barber) ? {barber: bbEdit(d.barber)} : {}),
                            ...(nlCount(d.nails) ? {nails: nlEdit(d.nails)} : {}),
+                           ...(eyeCount(d.eyeColour) ? {eyeColour: {experimental: true, ...eyeEdit(d.eyeColour)}} : {}),
                            ...(clCount(d.charLooks) ? {charLooks: {experimental: true, ...clEdit(d.charLooks)}} : {}),
                            ...(lpCount(d.lookPiercings) ? {lookPiercings: {experimental: true, ...lpEdit(d.lookPiercings)}} : {}),
                            ...(ndCount(d.npcDress) ? {npcDress: {experimental: true, ...(d.npcDress?.force ? {force: true} : {}), ...ndEdit(d.npcDress)}} : {}),
@@ -5347,7 +5349,7 @@
     + (Array.isArray(g?.standout) ? g.standout.length : 0);
   const editCount = (d, file) => Object.keys(d.money).length + Object.keys(d.ammo).length + Object.keys(d.stats).length + worldCount(d.world)
                          + Object.keys(d.raw || {}).length + compCount(d.completion, file) + gunCount(d.guns) + wdCount(d.items) + rmCount(d.removeItems) + rcCount(d.removeClothes) + scCount(d.slotsCleanup) + ggCount(d.gunGear) + (d.fixVariants ? 1 : 0) + gtCount(d.giveTools) + gaCount(d.garage)
-                         + shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + nlCount(d.nails) + clCount(d.charLooks) + ndCount(d.npcDress) + fiCount(d.fixInventory) + mcCount(d.mmChar) + lpCount(d.lookPiercings)
+                         + shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + nlCount(d.nails) + eyeCount(d.eyeColour) + clCount(d.charLooks) + ndCount(d.npcDress) + fiCount(d.fixInventory) + mcCount(d.mmChar) + lpCount(d.lookPiercings)
                          + ccCount(d.consumables) + consCount(d.missingAmmo) + ofCount(d.outfits) + eqCount(d.equip) + oeCount(d.outfitEditor);
   const stable = v => v && typeof v === 'object' && !Array.isArray(v) ? `{${Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',')}}` : JSON.stringify(v);
   const worldKey = w => stable(w || {});
@@ -5368,7 +5370,7 @@
   const scKey = c => scCount(c) ? '/sc:' + [...c.bankRows].sort().join(',') : '';   // the unused bank rows out (1.57.1)
   const norm = e => JSON.stringify(['money', 'ammo', 'stats'].map(k => (e?.[k] || []).map(c => [c.inv, c.idx, c.group, c.row, c.newValue]).sort())) + worldKey(e?.world)
     + JSON.stringify((e?.raw || []).map(c => [rawKey(c.section, c.path), c.newValue]).sort()) + worldKey(e?.completion) + gunsKey(e?.guns) + '|' + itemsKey(e?.items) + '|' + rmKey(e?.removeItems) + '|' + rcKey(e?.removeClothing) + scKey(e?.slotsCleanup) + '|' + ggKey(e?.gunGear) + '|' + gaSig(e?.garage)
-    + '|' + stable(shEdit(e?.storyHair)) + '|' + ttKey(e) + '|' + stable(bbEdit(e?.barber)) + '|' + stable(nlEdit(e?.nails)) + '|' + stable(clEdit(e?.charLooks)) + (lpCount(e?.lookPiercings) ? '|lp' + stable(lpEdit(e.lookPiercings)) : '') + (ndCount(e?.npcDress) ? '|nd' + (e.npcDress?.force ? 'F' : '') + stable(ndEdit(e.npcDress)) : '') + (e?.mmChar ? '|mc' + stable(e.mmChar) : '')
+    + '|' + stable(shEdit(e?.storyHair)) + '|' + ttKey(e) + '|' + stable(bbEdit(e?.barber)) + '|' + stable(nlEdit(e?.nails)) + '|eye' + stable(eyeEdit(e?.eyeColour)) + '|' + stable(clEdit(e?.charLooks)) + (lpCount(e?.lookPiercings) ? '|lp' + stable(lpEdit(e.lookPiercings)) : '') + (ndCount(e?.npcDress) ? '|nd' + (e.npcDress?.force ? 'F' : '') + stable(ndEdit(e.npcDress)) : '') + (e?.mmChar ? '|mc' + stable(e.mmChar) : '')
     + '|' + stable(ccEdit(e?.consumables)) + '|' + gunsKey(e?.missingAmmo) + '|' + ofKey(e?.outfits) + '|' + stable(eqEdit(e?.equip)) + '|' + stable(oeEdit(e?.outfitEditor)) + '|' + (e?.fixVariants === true ? 'v' : '') + '|' + [...(e?.fixInventory?.characters || [])].sort().join(',') + '|' + [...(e?.giveTools?.give || [])].sort().join(',');          // missing ammo's picks have the guns' shape {who: [ids]}; consumables' {who: {id: count | 'max'}} (ccEdit); outfits add {who: {add, clear}}
   const dirty = s => norm(draftList(draftOf(s.file))) !== norm(s.applied);
 
@@ -5386,7 +5388,7 @@
     const out = {...d};
     for (const k of DRAFT_PARTS) if (!out[k] || typeof out[k] !== 'object' || Array.isArray(out[k])) out[k] = {};
     if (out.fixInventory != null && !Array.isArray(out.fixInventory)) delete out.fixInventory;
-    for (const k of ['garage', 'storyHair', 'tattoos', 'barber', 'nails', 'charLooks', 'lookPiercings', 'npcDress', 'slotsCleanup', 'removeClothes', 'gunGear', 'mmChar']) if (out[k] != null && (typeof out[k] !== 'object' || Array.isArray(out[k]))) delete out[k];
+    for (const k of ['garage', 'storyHair', 'tattoos', 'barber', 'nails', 'eyeColour', 'charLooks', 'lookPiercings', 'npcDress', 'slotsCleanup', 'removeClothes', 'gunGear', 'mmChar']) if (out[k] != null && (typeof out[k] !== 'object' || Array.isArray(out[k]))) delete out[k];
     if (out.garage?.add && typeof out.garage.add === 'object') gaPspecClean(out.garage);   // a 1.56.0 police spec pick also called (1.57.0)
     try { norm(draftList(out)); editCount(out, ''); } catch { return null; }
     return out;
@@ -8959,7 +8961,7 @@
       ['weapons', 'Weapons & gear', 'gun', 'Weapons and parts for your guns', nf.format(wepAvail), wepStaged],
       ['outfits', 'Saved outfits', 'hanger', 'Ready-made and story outfits', nf.format(outfitAvail), outfitStaged],
       ['editor', 'Outfit editor', 'sliders', 'Make your own outfit in 3D', edCount, edStaged],
-      ['barber', 'Barber & salon', 'scissors', 'Hairstyles, colours, beards and nails', '', bbStaged(s.file, who) + nlStaged(s.file, who) + clStaged(s.file, who)],
+      ['barber', 'Barber & salon', 'scissors', 'Hairstyles, colours, beards and nails', '', bbStaged(s.file, who) + nlStaged(s.file, who) + eyeStaged(s.file, who) + clStaged(s.file, who)],
       ['tools', 'Tools & hair', 'wrench', 'Hair and repairs', tools.avail ? nf.format(tools.avail) : '', tools.staged],
     ];
     return `<nav class="ga-tabs wd-tabs wd3-tabs" role="tablist" aria-label="Wardrobe sections">${tabs.map(([id, label, icon, line, count, staged]) => `
@@ -9107,7 +9109,7 @@
       : sub === 'outfits' ? `<div class="group wd-stage-card">${ofMain(s, who)}</div>`
       : sub === 'editor' ? `<div class="group wd-stage-card">${nw3Switch()}${nw3On() ? nw3Html() : oeMain(s, who)}</div>`
       : sub === 'tools' ? wdToolsStage(s, who)
-      : sub === 'barber' ? `${clPromo(s, who, 'barber')}<div class="wd-barber">${wdBarberStage(s, who)}</div><div class="cl-stage">${wdCharLooksStage(s, who)}</div>`
+      : sub === 'barber' ? `${clPromo(s, who, 'barber')}<div class="wd-barber">${wdBarberStage(s, who)}</div><div class="wd-eyes">${wdEyesStage(s, who)}</div><div class="cl-stage">${wdCharLooksStage(s, who)}</div>`
       : wdClothingStage(s, gunsHere);
     return head + wdExpPanel() + `<h3 class="wd3-step-h wd3-what-h">What do you want to do?</h3>` + wdSubTabs(s, gunsHere, sub)
       + (sub === 'editor' ? '' : wd3Who(s, who))
@@ -10484,6 +10486,57 @@
     $(`[data-bb="${CSS.escape(kind)}"][data-bb-who="${CSS.escape(who)}"][data-bb-id="${CSS.escape(id || '')}"]`)?.focus({preventScroll: true});
   }
 
+  // ---- Eye colour (engine/eyecolour.py, 1.66.0, experimental): each character's worn eye kit swapped to one of a short
+  // curated list of eye-colour kits the engine can build the render cache for offline (eyecolour.EYE_COLOURS). What each
+  // character wears now and the colours on offer come with GET /api/items (eyeColour); the pick is d.eyeColour =
+  // {who: {kit: hash}}, no key while none is picked, and it rides out as {experimental: true, who: {kit}} (draftList).
+  // Not console tested in Save Garage yet, so picking needs the Wardrobe's Experimental options on (wdExp), like the Barber.
+  function eyeEdit(x) {
+    return Object.fromEntries(Object.entries(x || {}).filter(([w, v]) => (w === 'lucia' || w === 'jason')
+      && v && typeof v === 'object' && typeof v.kit === 'string' && /^[0-9a-f]{8}$/.test(v.kit)).map(([w, v]) => [w, {kit: v.kit}]));
+  }
+  function eyeCount(x) { return Object.keys(eyeEdit(x)).length; }
+  function eyeStaged(file, who) { return eyeEdit(draftOf(file).eyeColour)[who] ? 1 : 0; }
+  function eyeReview(x, file) {
+    const R = S.items[file]?.eyeColour;
+    return Object.entries(eyeEdit(x)).map(([w, v]) => {
+      const c = R?.[w], cur = (c?.offer || []).find(o => o.hash === c?.current), pick = (c?.offer || []).find(o => o.hash === v.kit);
+      return {label: w === 'lucia' ? 'Eye colour (Lucia)' : 'Eye colour (Jason)', value: cur?.label || '', newValue: pick?.label || v.kit};
+    });
+  }
+  function eyeSection(s, who, R, c, on) {
+    const d = draftOf(s.file), pick = d.eyeColour?.[who]?.kit || '';
+    const radio = (kit, checked, label, noI18n) => `<label class="bb-col${checked ? ' on' : ''}"><input type="radio" class="sg-radio" name="eye-${who}" data-eye-who="${who}" data-eye-kit="${esc(kit)}" ${checked ? 'checked' : ''} ${on ? '' : 'disabled'}><span class="bb-col-nm"${noI18n ? ' data-no-i18n' : ''}>${esc(label)}</span></label>`;
+    const now = c.currentLabel ? `<p class="bb-now"><span>Now:</span> <b data-no-i18n>${esc(c.currentLabel)}</b></p>` : `<p class="bb-now note">${esc('None in the looks now.')}</p>`;
+    const keep = `<li>${radio('', !pick, T('Keep as it is'))}</li>`;
+    const opts = (c.offer || []).map(o => `<li>${radio(o.hash, pick === o.hash, o.label, true)}${o.hash === c.current ? `<span class="sub">${esc('Has it now')}</span>` : ''}</li>`).join('');
+    return `<section class="group bb-sec" aria-labelledby="eye-h-${who}"><div class="section-head"><h3 id="eye-h-${who}">${esc('Eye colour')}</h3></div>${now}
+      <ul class="bb-cols eye-cols">${keep}${opts}</ul></section>`;
+  }
+  function wdEyesStage(s, who) {
+    const R = S.items[s.file]?.eyeColour, c = R?.[who];
+    const intro = wd3Intro('user', 'Change the eye colour each character wears. A short list is offered: each character’s own eyes, so a colour can always be put back, and the blue the community confirmed on a PS5 for Lucia.');
+    if (!R || !c) return intro + `<div class="callout">${esc('The eye colour can’t be read in this save.')}</div>`;
+    const d = draftOf(s.file), on = wdExp() || !!eyeCount(d.eyeColour);
+    const head = `<div class="bb-head">${riskTag('experimental')}${on ? '' : `<p class="note">${esc(WD_EXP_GO)}</p>`}</div>`;
+    if (!c.on) return intro + head + `<p class="note">${esc('No eye colour to change on this character in this save.')}</p>`;
+    return intro + head + eyeSection(s, who, R, c, on)
+      + `<p class="note">${esc('Eye colour is experimental and not tested on a console in Save Garage yet, so it may not show in the game. Keep a backup of your save.')}</p>`;
+  }
+  function onEyes(el) {
+    const s = slotOf(S.slot);
+    if (!s) return;
+    const d = draftOf(s.file), who = el.dataset.eyeWho, kit = el.dataset.eyeKit;
+    if (who !== 'lucia' && who !== 'jason') return;
+    if (kit) (d.eyeColour ||= {})[who] = {kit};
+    else if (d.eyeColour?.[who]) {
+      delete d.eyeColour[who];
+      if (!eyeCount(d.eyeColour)) delete d.eyeColour;
+    }
+    wdRender(true);
+    $(`[data-eye-who="${CSS.escape(who)}"][data-eye-kit="${CSS.escape(kit || '')}"]`)?.focus({preventScroll: true});
+  }
+
   // ---- EXPCODES' FORK: CHARACTER GLITCHES (engine/mmchar.py), ported in 1.57.0 from expcodes' fork (github.com/expcodes/save-garage, GPL-3.0) with permission of the licence; credited in CREDITS.md and in
   // MC_MINE. Any look kit on Lucia or Jason (the other one's tattoos and clothes, other characters' hair, NPC-only hair,
   // colours and tattoos the story doesn't sell; 1.61.0, GitHub #408: a hairstyle added replaces the one worn, mmchar.py ONE
@@ -10847,6 +10900,10 @@
   const CL_STEP_AGAIN = 'Still look like Jason or Lucia, or have the old hair? Load that same save once more. The game sometimes builds the old look on the first load. Nothing in the save changes between loads.';
   const CL_STEP_KEEP = 'Then make a manual save in the game as the new look, and load that save from now on.';
   const CL_STEP_WRONG = 'If anything still looks wrong, put the own look back.';
+  // the honest expectation for a face or NPC swap on console: the look is written to the save, but the game may show it
+  // only after a reload, and it can go back to the default after a story mission or the next game launch. The console
+  // rewrites the character on its own save and load, which a save edit cannot force.
+  const CL_REVERT_NOTE = 'The look is saved, but on console the game may only show it after you reload the save, and it can go back to the default after a story mission or the next time you start the game. That is the game rewriting the character on its own, which a save edit can’t force. Keep a backup of your save.';
   // 1.61.0 (GitHub #400: Lucia's piercings on Vicki, back after every restart): another character's face takes the
   // shop's face piercings out of the look records, as the working saves hold none (charlooks.py THE PLAYER'S SHOP PIERCINGS)
   const CL_PIERCE_OFF = 'Face piercings bought at the shop come off with another character’s face, as in the saves that work on PS5 and Xbox. Putting the own look back returns them.';
@@ -11340,7 +11397,7 @@
     const room = !!mdFreeSlot(s.file, who) && ofLeft(s.file, who) > 0;
     return body + intro + nsLink(who) + warn + how + gate + now + partsHtml + back + bsLink(who, c, on)
       + (list.length ? clList(s, who, list, pick, on, room) : `<p class="note">${esc('No character looks for this body yet.')}</p>`)
-      + `<div class="note cl-after">${clSteps(clAuto(s))}<p>${esc(CL_STEP_WRONG)}</p></div></section>`;
+      + `<div class="note cl-after">${clSteps(clAuto(s))}<p>${esc(CL_STEP_WRONG)}</p><p class="cl-revert">${esc(CL_REVERT_NOTE)}</p></div></section>`;
   }
   // BODY SLIDERS (from expcodes' fork, PR #332, experimental, tested on PS5 by players; charlooks.py BODY SLIDERS): the game's own body controls as sliders.
   // 1.60.0 (slidertested): confirmed working on a PS5 by Hasta187 (GitHub #312) and MartinXJason (GitHub #202, Jason's
@@ -32024,6 +32081,7 @@
       .concat(lpReview(d.lookPiercings))
       .concat(ndReview(d.npcDress))
       .concat(nlReview(d.nails, s.file))
+      .concat(eyeReview(d.eyeColour, s.file))
       .concat((d.fixInventory || []).map(k => { const R = S.items[s.file]?.invRepair?.characters?.find(x => x.key === k);
         return {label: k === 'lucia' ? 'Inventory fixed (Lucia)' : 'Inventory fixed (Jason)', value: '', newValue: R?.changes ? R.changes.rows + R.changes.items + (R.changes.orphans || 0) + (R.changes.reparented || 0) : 'yes'}; }))
       .concat(d.fixVariants && S.items[s.file]?.variantStates?.garments ? [{label: 'Owned garments shown in the wardrobe', value: '', newValue: S.items[s.file].variantStates.garments}] : [])
@@ -34036,6 +34094,7 @@
     }
     if (el.dataset.bb !== undefined && el.type === 'radio') onBarber(el);   // the Barber
     if (el.dataset.nl !== undefined && el.type === 'radio') onNails('nl-pick', el);   // the nail salon
+    if (el.dataset.eyeWho !== undefined && el.type === 'radio') onEyes(el);   // eye colour (1.66.0)
     if (el.dataset.ndModel !== undefined) ndPick(el.dataset.who, el.value);   // 1.60.0 (npcdress): the Outfit editor's model picker
     if (el.dataset.clPart !== undefined && el.type === 'checkbox') onCharLooksPart(el);   // Character looks: which parts
     if (el.dataset.clOwnskin !== undefined && el.type === 'checkbox') onCharLooksOwnSkin(el);   // Character looks: keep the own skin (1.60.0)

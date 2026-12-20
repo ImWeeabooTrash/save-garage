@@ -883,10 +883,11 @@ LOOK_NOTES[('jason', 'drequan')] = {
 # so the row names it alongside the hand mark. Still display only; the look writes the same bytes.
 LOOK_NOTES[('lucia', 'vicki')] = {
     'tattoos': frozenset(),
-    'note': 'Vicki now comes with her own skin, so her tattoos carry over, and her hair is written as her own magenta '
-            'and black two-tone, the way her confirmed save holds it, instead of coming out blonde. This is as close to '
-            'Vicki as the save data allows (the two-tone is not tested on a console yet). To take everything off again, '
-            'put Lucia’s own look back. Thanks to dari.anis for testing this with us and sticking with it.'}
+    'note': 'Vicki is written with her own skin and her own magenta and black two-tone hair, the way her confirmed save '
+            'holds it, so her tattoos carry over instead of her loading blonde. This is experimental and console '
+            'dependent: it is not tested on every console, and on some you may still see her blonde with no tattoos. To '
+            'take everything off again, put Lucia’s own look back. Thanks to dari.anis for testing this with us and '
+            'sticking with it.'}
 # 1.63.0 (mandydecal; GitHub #424, EstVsq): the two skin decals Mandy's make-up carries (bdee046e and a28df068, a mark
 # on the right hand among them). The community Mandy save and the Lucia looks built on it (Mandy, Sexyy Red, Valentina,
 # Vicki and Nicole) draw them in the Face and make-up part, in the look records' face group, not as tattoo kits (their
