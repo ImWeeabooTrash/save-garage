@@ -53,38 +53,22 @@
 }
 .edit-nav .round[aria-selected="true"] .disc .icon { color: var(--sg-coral); }
 
-/* ---- the page as a "Leonida dusk" surface: a Vice City identity, not generic near-black.
-   Signature = a sunset glow rising from the horizon + a fine film grain (the tactile, anti-sameness move).
-   Second accent = turquoise, from the game's water. Applied to pages rebuilt to this system (.mx-page). ---- */
+/* ---- the page as a clean WinUI / Windows 11 Settings surface: neutral cards, tidy rows, expanders.
+   No gradients, no texture, no display-size drama. Accent used sparingly like a system accent.
+   Content is a centred column; the CARDS carry the surface. Applied to pages on this system (.mx-page). ---- */
 .mx-page {
-  --vice-teal: #38ddc2;
-  --vice-ink: #f3eee8;         /* warm off-white, not sterile pure white */
-  --vice-ink-2: #b7afc0;
-  --vice-ink-3: #837c90;
-  --vice-line: rgb(243 238 232 / .08);
-  position: relative;
-  max-width: 60rem;
+  --w-card: #2a2a2c;          /* Fluent neutral card on the dark page */
+  --w-card-hi: #323235;       /* hover / expander body */
+  --w-stroke: rgb(255 255 255 / .09);
+  --w-stroke-2: rgb(255 255 255 / .06);
+  --w-text: #f3f3f4;
+  --w-text-2: #a9a9ae;
+  --w-text-3: #818187;
+  --w-accent: var(--sg-coral);
+  --w-radius: 8px;
+  max-width: 46rem;
   margin-inline: auto;
-  padding: clamp(2rem, 1.5rem + 2vw, 3.75rem) clamp(1.5rem, 1rem + 3vw, 3.75rem) clamp(2.5rem, 2rem + 2vw, 4rem);
-  color: var(--vice-ink);
-  background:
-    radial-gradient(130% 90% at 50% 118%, rgb(255 94 120 / .20), rgb(255 164 79 / .07) 42%, transparent 66%),
-    linear-gradient(177deg, #17121f 0%, #110c17 62%, #0e0a14 100%);
-  border: 1px solid rgb(243 238 232 / .07);
-  border-radius: 22px;
-  box-shadow: 0 34px 90px -46px rgb(0 0 0 / .85), inset 0 1px 0 rgb(255 255 255 / .04);
-  overflow: hidden;
+  padding-block: var(--sg-space-5) var(--sg-space-7);
+  color: var(--w-text);
 }
-/* film grain overlay: subtle tactile texture so it reads crafted, not AI-flat */
-.mx-page::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: .045;
-  mix-blend-mode: soft-light;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-.mx-page > * { position: relative; z-index: 1; }
 .mx-page .mx-head { margin-top: 0; }
