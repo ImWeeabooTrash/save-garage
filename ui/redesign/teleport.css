@@ -1,1 +1,60 @@
-/* 1.67.0 declutter: teleport page. Scoped page CSS, loaded after styles.css so it overrides. */
+/* 1.67.0 declutter: teleport page. Scoped page CSS, loaded after styles.css so it overrides.
+   Both my pages live here: the Teleport 3D map and the read-only Missions list.
+   Rules stay scoped to each page's own class hooks (.tp-*, .tp3d, .st3-tp; .ms-*).
+   The 3D map widget itself (.lm3, ui/map3d/map3d.css) is a self-contained component and is
+   left untouched: its places overlay belongs to that stylesheet, not this one. */
+
+/* ======================= Teleport ======================= */
+
+/* The map was up to 56rem tall (76vh) and swallowed the whole screen, pushing the marker,
+   the floor picker and the named spots far below the fold. A tighter, calmer map keeps the
+   heading, the map and the controls in view together, with far less scrolling. */
+.tp3d { height: clamp(20rem, 48vh, 32rem); margin-top: var(--sg-space-3); }
+@media (max-width: 52rem) { .tp3d { height: clamp(18rem, 58vh, 28rem); } }
+
+/* The two columns under the map: tighter gap, aligned to the top, matched card padding. */
+.tp3d-under { gap: var(--sg-space-4); align-items: start; margin-top: var(--sg-space-4); }
+.st3-tp .tp-read, .st3-tp .tp-spots { padding: var(--sg-space-4); }
+.st3-tp .tp-read h3, .st3-tp .tp-spots h3 { margin: 0 0 var(--sg-space-2); }
+
+/* Named spots: a shorter list so the tall right column stops towering over the short marker
+   column, and the empty band between them collapses. It still scrolls for the rest. */
+.st3-tp .tp-list { max-height: 17rem; }
+.st3-tp .tp-spots .note { margin-top: 0; }
+
+/* The help folds at the foot sat far apart with wide empty bands between them. Pull the whole
+   tail into one tight stack so the page ends cleanly instead of trailing off. */
+.st3-tp + details.st3-fold { margin: var(--sg-space-4) 0 0; }
+.st3-tp + details.st3-fold + .tp-custom,
+.tp-custom { margin-top: var(--sg-space-3); }
+.st3-tp details.st3-fold.other-save { margin-bottom: 0; }
+
+/* Flat, aligned focus everywhere on the page. */
+.st3-tp .tp-spot:focus-visible,
+.st3-tp [data-tp]:focus-visible,
+.tp-custom summary:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
+
+/* ======================= Missions ======================= */
+
+/* The hero carries the identity (progress ring, chapter art), so it stays, just a touch
+   shorter and tighter so the chapter road and the list start sooner. */
+.ms-hero { min-height: clamp(12rem, 20vw, 17rem); padding: var(--sg-space-5); margin-block-end: var(--sg-space-4); }
+.ms-road { margin-block-end: var(--sg-space-4); }
+.ms-ch-head { margin-block-end: var(--sg-space-3); }
+.ms-tools { margin-block-end: var(--sg-space-4); gap: var(--sg-space-2) var(--sg-space-3); }
+
+/* The picture bands were a tall 16:9 on every card, so each mission tile ran long and the
+   grid became a lot of scroll. A slim, uniform banner keeps the loading-screen art but makes
+   every row the same tidy height and far more scannable. */
+.ms-band.has-pic { height: 5.25rem; aspect-ratio: auto; }
+.ms-band.has-pic .ms-band-n { font-size: 2.25rem; }
+
+/* Tighter card interior: the title, pill, meta and bio sit closer without feeling cramped. */
+.ms-card-b { gap: var(--sg-space-2); padding: var(--sg-space-3) var(--sg-space-4) var(--sg-space-4); }
+.ms-grid { gap: var(--sg-space-4); }
+
+/* A slightly narrower minimum so wide screens fit one more column (denser, still readable). */
+@media (min-width: 70rem) { .ms-grid { grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); } }
+
+/* The tail (how-it-reads fold and the credit line) pulled in tight to the list. */
+.ms-how { margin-block-start: var(--sg-space-4); }
