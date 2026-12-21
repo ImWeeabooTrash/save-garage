@@ -200,6 +200,7 @@ import re
 
 import equip
 import featurelib as fl
+import fursuit
 import gamelabels
 import garmentdata
 import garmentdrops
@@ -389,6 +390,8 @@ class _Evidence:
         self.known_states = (set(equip.STATES) | {x for v in self.states.values() for x in v} | {st for _, st in PS5_SEEN[who]}
                              | {x for _, sts in wearstates.GAME[who].values() for x in sts}
                              | {x for v in self.story_states.values() for x in v})
+        if who == 'jason':                              # the fursuit heads' expressions (fursuit.HEAD_STATES)
+            self.known_states |= {int(x, 16) for x in fursuit.HEAD_STATES}
         self.labels = {GENERIC: 'Outfit'}
         for lab, name in BUNDLED_LABELS.items():
             self.labels.setdefault(lab, name)

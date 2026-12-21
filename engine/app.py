@@ -4448,6 +4448,12 @@ def slot_items(slot):
         except Exception as e:                  # a save this can't read leaves the rest of the section working
             out['nails'] = None
             out['errors']['nails'] = repr(e)[:200]
+        try:                                    # Jason's fursuit: whether it can go on, and its colours now (fursuit.py)
+            import fursuit
+            out['fursuit'] = fursuit.read(b)
+        except Exception as e:                  # a save this can't read leaves the rest of the section working
+            out['fursuit'] = None
+            out['errors']['fursuit'] = repr(e)[:200]
         try:                                    # 1.66.0 (eyecolour.py, experimental): each character's worn eye kit now and the colours on offer
             import eyecolour
             out['eyeColour'] = eyecolour.read(b)
@@ -6227,6 +6233,11 @@ def patch_edits(body):
         # 1.64.0 (noshow-164, GitHub #297): the save's platform, set here from the session; a noshow='xbox' piece stays
         # refused on Xbox, let through (with force) on a non-Xbox target.
         edits['npcDress'] = {**body['npcDress'], 'xbox': not is_ps5_session()}
+    if body.get('fursuit'):                     # Jason's fursuit in the player's colours (fursuit.py, experimental)
+        if not isinstance(body['fursuit'], dict):
+            raise ValueError('fursuit must be an object')
+        plat = STATE.get('platform')
+        edits['fursuit'] = {**body['fursuit'], 'xbox': bool(STATE.get('xboxCloudSession')) or (isinstance(plat, dict) and str(plat.get('source')).lower() == 'xbox')}
     if body.get('nails'):                       # the nail salon: keep one manicure/pedicure, or take them off (nails.py, experimental)
         if not isinstance(body['nails'], dict):
             raise ValueError('nails must be an object')
