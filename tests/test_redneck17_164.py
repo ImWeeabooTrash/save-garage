@@ -84,7 +84,7 @@ class Present(unittest.TestCase):
 
     def test_catalogue_entry_has_the_experimental_note(self):
         e = next(x for x in L.read(TC.save())['presets'][WHO] if x['id'] == PID)
-        self.assertEqual(e['name'], 'Redneck Pool (F)')
+        self.assertEqual(e['name'], 'Sable (Redneck Pool)')
         self.assertTrue(e.get('gen'))
         self.assertFalse(e.get('tested'))
         self.assertEqual(e['parts'], ['face', 'hair', 'body'])

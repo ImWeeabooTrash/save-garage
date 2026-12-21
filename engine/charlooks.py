@@ -1113,7 +1113,11 @@ def skin_fill(who, group):
 
 # 1.64.0 (redneck17b-164) / 1.65.0 (redneckfull-165): a HAND-BUILT, BEST-EFFORT experimental full look for a
 # heavily-requested female redneck ambient ped (model 0x5d4c75e3a4f64366, her look 17 of 20; the "white hair"
-# redneck). Her ped-variation data is not on this machine and the mod menu could not give a per-slot dump, so
+# redneck). The community (PxrpXO and the "RedneckF2NudePoolWhiteHair" thread) know her as "Sable", so 1.68.0 names
+# the look "Sable (Redneck Pool)" (sablename-168) so she is findable by that name while still reading as the redneck;
+# the look's kits, write and safety are unchanged. Her pool/nude outfit kits from that dump (883a2724, 87f58d72,
+# 11a1bdcf) stay deliberately dropped, not console-proven and byte-unsafe to add blind (see the dropped list below).
+# Her ped-variation data is not on this machine and the mod menu could not give a per-slot dump, so
 # tools/gen_charlooksnpc.py cannot build her and this look is NOT in the generated engine/charlooksnpc.py block (the
 # generator's --check is untouched). It is carried here, in the hand-maintained module, like the other hand-made looks.
 # 1.64.0 wrote her face and hair only (a 'people' look); that left her with the player's own skin tone and Lucia's
@@ -1145,7 +1149,7 @@ def skin_fill(who, group):
 # says the rest. Safety is proven here: it applies on the synth save, round-trips byte for byte, a reapply is a no-op,
 # and it writes only her own face, hair and body and no other look (tests/test_redneck17_164.py).
 EXPERIMENTAL = (
-    {'id': 'redneck17b', 'model': '0x5d4c75e3a4f64366', 'who': 'lucia', 'fit': 'fr1', 'name': 'Redneck Pool (F)',
+    {'id': 'redneck17b', 'model': '0x5d4c75e3a4f64366', 'who': 'lucia', 'fit': 'fr1', 'name': 'Sable (Redneck Pool)',
      'about': '', 'src': 'gen', 'gen': True, 'kind': 'cast', 'outfits': 20,
      'face': [['9aafe86d', BASE], ['9a20772d', BASE], ['adb206b7', BASE], ['85b3e49b', BASE], ['da4d2c04', BASE],
               ['ed030e9a', BASE], ['69967828', BASE]],
