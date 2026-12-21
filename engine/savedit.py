@@ -593,10 +593,21 @@ def _apply(b, edits, items0):
         import npcwear                               # worn now on the outfit the character has on, WITH its render-cache
         b, wlog = _step('npcWear', npcwear.apply, b, edits['npcWear'])   # entry so the game has its drawing data; after
         log += wlog                                  # npcDress, so it is the last word on the worn record
+    eye_deferred = None
     if edits.get('eyeColour'):                       # 1.66.0 (eyecolour.py, experimental): swap the worn eye kit in the
         import eyecolour                             # head-set look records to a chosen colour, with its render-cache
-        b, elog = _step('eyeColour', eyecolour.apply, b, edits['eyeColour'])   # entry; holes-only, cannot corrupt a save
-        log += elog
+        try:                                         # entry; holes-only, cannot corrupt a save
+            b, elog = _step('eyeColour', eyecolour.apply, b, edits['eyeColour'])
+            log += elog
+        except SaveError as e:
+            # 1.68.0 (GitHub #681): an eye-colour pick the save's own look records cannot take (no_eye_kit, bad_state,
+            # looks_layout, no_cache_room, verify_failed, all common after an NPC swap) must NOT sink the other edits in
+            # the same save. Defer it: if anything else changed, it is skipped with a note at the end; if it was the only
+            # edit, its reason is surfaced there. A request-shape error (experimental_off, bad_request) still raises here.
+            if str(e) in ('no_eye_kit', 'bad_state', 'looks_layout', 'no_cache_room', 'verify_failed'):
+                eye_deferred = e
+            else:
+                raise
     if edits.get('mmChar'):                          # Character glitches (mmchar.py, expcodes' fork, experimental):
         import mmchar                                # any look kit in the look records, the player model; after the
     if edits.get('mmChar'):                          # Character glitches (mmchar.py, expcodes' fork, experimental):
@@ -666,6 +677,15 @@ def _apply(b, edits, items0):
         guns.check_kept(held, guns.held_weapons(b), strict=False)
     if log:
         log += item_note(items0, money.item_counts(b))
+    if eye_deferred is not None:                     # 1.68.0 (GitHub #681): the eye-colour pick this save could not take
+        if log:                                      # other edits changed the save: keep them, skip the eye pick, say so
+            log.append({'what': 'eyeColour', 'feature': 'eyecolour', 'step': 'eyecolour', 'skipped': True,
+                        'skippedPicks': ['eye colour'],
+                        'label': 'Eye colour was not applied to this save (%s), so your other edits were saved without '
+                                 'it. Eye colour is experimental and does not fit every save (often after an NPC swap).'
+                                 % str(eye_deferred)})
+        else:                                        # eye colour was the only edit: surface why it could not apply
+            raise eye_deferred
     return b, log
 
 

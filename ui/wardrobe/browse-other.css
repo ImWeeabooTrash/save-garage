@@ -22,7 +22,10 @@
 .wdx .wdx-oc-q:focus-visible { outline: 2px solid var(--sg-accent-solid); outline-offset: 1px; }
 .wdx .wdx-oc-qx { position: absolute; inset-inline-end: .4rem; display: inline-flex; padding: .3rem; border: 0; border-radius: 50%; background: transparent; color: var(--sg-text-2); cursor: pointer; }
 .wdx .wdx-oc-qx[hidden] { display: none; }
-.wdx .wdx-oc-filters { display: flex; flex-wrap: wrap; gap: 4px; }
+/* wardroberoom-168 (Discord, darl.anis: "theres barely any room to see the clothes"): in a bounded host the category
+   chips used to grow to as many rows as they needed (flex 0 0 auto) and starved the tile grid down to its 8rem floor.
+   Cap the chip bar at about two rows with its own scroll, so the clothes grid keeps the room it frees. */
+.wdx .wdx-oc-filters { display: flex; flex-wrap: wrap; gap: 4px; max-block-size: 4.6rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .wdx .wdx-oc-chip { display: inline-flex; align-items: center; gap: .3rem; min-block-size: 30px; padding-block: .2rem; padding-inline: .55rem; border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-pill); background: var(--sg-surface-2); color: var(--sg-text-2); font: inherit; font-size: .84em; font-weight: 600; cursor: pointer; }
 .wdx .wdx-oc-chip .icon { inline-size: 1em; block-size: 1em; }
 .wdx .wdx-oc-chip.wdx-is-on { border-color: var(--sg-accent-solid); background: var(--sg-surface-3); color: var(--sg-text-1); }

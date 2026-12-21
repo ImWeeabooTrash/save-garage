@@ -51,8 +51,14 @@ class Data(unittest.TestCase):
         self.assertNotIn('532cd958', ents, 'the Delights tank is a runtime_field kit, no entry')
 
     def test_pieces_match_kit_list(self):
-        self.assertEqual(set(W.PIECES), set(L.NPC_WEAR_KITS))
-        # each piece is offered only on its own body (the entry is body-specific)
+        # 1.68.0 (wardrobeeverything): the curated proven set is in charlooks' shared cache (NPC_WEAR_KITS); the full
+        # expansion is in npcwear's own NW_CACHE. Every offered piece must have a built render-cache entry in one of them.
+        self.assertTrue(set(L.NPC_WEAR_CURATED) <= set(W.PIECES))
+        self.assertTrue(all(W._entry(k) for k in W.PIECES), 'every PIECE must have a render-cache entry')
+        # the proven set draws from charlooks' shared cache, the expansion from npcwear's separate cache (not shared)
+        self.assertTrue(set(L.NPC_WEAR_CURATED) <= set(L.ALL_CACHE))
+        self.assertEqual(set(W.NW_CACHE) & set(L.NPC_WEAR_KITS), set())
+        # each curated piece is offered only on its own body (the entry is body-specific)
         self.assertEqual(W.PIECES['c3eec7e4']['who'], 'jason')
         self.assertEqual(W.PIECES['10591fb9']['who'], 'lucia')
         self.assertEqual(W.PIECES['d59862c3']['who'], 'lucia')
@@ -69,10 +75,15 @@ class Apply(unittest.TestCase):
     def test_read_offers_per_character(self):
         r = W.read(self.lb)
         self.assertTrue(r['lucia']['on'])
-        self.assertEqual({o['hash'] for o in r['lucia']['offer']},
-                         {'10591fb9', 'd59862c3', 'feaf853e', 'a1f5ca2e', 'cb5ba5db', '4d64dcd4'})
-        self.assertEqual({o['hash'] for o in r['jason']['offer']},
-                         {'c3eec7e4', 'f3b237ff', '9a02f875', '9f6df893', '63bdda43'})
+        loff = {o['hash'] for o in r['lucia']['offer']}
+        joff = {o['hash'] for o in r['jason']['offer']}
+        # the curated, reported pieces are still offered on their character
+        self.assertTrue({'10591fb9', 'd59862c3', 'feaf853e', 'a1f5ca2e', 'cb5ba5db', '4d64dcd4'} <= loff)
+        self.assertTrue({'c3eec7e4', 'f3b237ff', '9a02f875', '9f6df893', '63bdda43'} <= joff)
+        # 1.68.0 (wardrobeeverything): the offer is now the full player-body set, split by character with no overlap
+        self.assertGreater(len(loff), 1000)
+        self.assertGreater(len(joff), 1000)
+        self.assertEqual(loff & joff, set())
 
     def test_wear_chain_on_lucia(self):
         before = _worn(self.lb, 'lucia')

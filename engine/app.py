@@ -4454,6 +4454,12 @@ def slot_items(slot):
         except Exception as e:                  # a save this can't read leaves the rest of the section working
             out['eyeColour'] = None
             out['errors']['eyeColour'] = repr(e)[:200]
+        try:                                    # 1.66.0 (npcwear.py, experimental): the curated NPC garments (Chrome Hearts
+            import npcwear                       # pants, chains) that can be worn now WITH their render-cache entry, per character
+            out['npcWear'] = npcwear.read(b)
+        except Exception as e:                  # a save this can't read leaves the rest of the section working
+            out['npcWear'] = None
+            out['errors']['npcWear'] = repr(e)[:200]
         try:                                    # Character looks: the looks on offer and what each character's looks hold (charlooks.py)
             import charlooks
             with charlooks.session_scope(charlooks_customs()):  # 1.65.0: recognise a this-session custom look as 'now'
@@ -6227,6 +6233,10 @@ def patch_edits(body):
         # 1.64.0 (noshow-164, GitHub #297): the save's platform, set here from the session; a noshow='xbox' piece stays
         # refused on Xbox, let through (with force) on a non-Xbox target.
         edits['npcDress'] = {**body['npcDress'], 'xbox': not is_ps5_session()}
+    if body.get('npcWear'):                     # 1.66.0 (npcwear.py, experimental): a curated NPC garment worn now (Chrome
+        if not isinstance(body['npcWear'], dict):   # Hearts pants, the reported chains), WITH its render-cache entry so the
+            raise ValueError('npcWear must be an object')   # game draws it. npcwear._norm rejects any key but experimental
+        edits['npcWear'] = body['npcWear']      # and the characters, so this is passed through plain (no xbox flag).
     if body.get('nails'):                       # the nail salon: keep one manicure/pedicure, or take them off (nails.py, experimental)
         if not isinstance(body['nails'], dict):
             raise ValueError('nails must be an object')

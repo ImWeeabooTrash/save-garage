@@ -803,9 +803,18 @@ PIECE_KITS = frozenset(k for d in list(LOOK_PIECES.values()) + list(RECIPE_PIECE
 # (the other "Raymond" hash: no f795e8ba record in the game data at all), and 2262edaf ("S4S alt": its record builds,
 # but the garment is necklacependant_mo1_000 on the NPC ped body mo1, not Jason's mr1 or Lucia's fr1, so its entry is
 # body-specific to an NPC and would not draw on a player character).
-NPC_WEAR_KITS = frozenset({'c3eec7e4', '10591fb9', 'd59862c3',
-                           'f3b237ff', '9a02f875', 'feaf853e', 'a1f5ca2e', '9f6df893', 'cb5ba5db', '63bdda43',
-                           '4d64dcd4'})
+# The curated, reported-and-included set above is the proven tier (each hand-labelled in npcwear.PIECES).
+NPC_WEAR_CURATED = frozenset({'c3eec7e4', '10591fb9', 'd59862c3',
+                             'f3b237ff', '9a02f875', 'feaf853e', 'a1f5ca2e', '9f6df893', 'cb5ba5db', '63bdda43',
+                             '4d64dcd4'})
+# NPC_WEAR_KITS is ONLY the curated proven set, so their entries are built into charlookscache.py (GEN_CACHE -> ALL_CACHE)
+# and charlooks presets and the playaswrite round-trip are unchanged. 1.68.0 (wardrobeeverything): the full 4,074
+# player-body expansion (engine/npcweardata.py) is built into a SEPARATE cache (engine/npcwearcache.py via
+# tools/gen_npcwearcache.py) that ONLY npcwear.py consults, so it never enters the shared ALL_CACHE that charlooks
+# presets use (folding it in there made a preset apply fill render-cache holes that restore does not clean up, i.e. it
+# reintroduced the render-cache bloat 1.67.0 fixed). npcwear can place an entry from either cache; it only ever fills an
+# empty slot, so it cannot corrupt a save.
+NPC_WEAR_KITS = NPC_WEAR_CURATED
 # 1.66.0 (eyecolour, EXPERIMENTAL, NOT console tested in Save Garage): the eye-colour kits the "change eye colour"
 # feature (eyecolour.py) can swap a character's worn eye kit to. Eye colour is baked into the eye kit (its Drawable and
 # Albedo asset, not a tint), so changing colour means swapping the whole eye kit in the character's look records (the
