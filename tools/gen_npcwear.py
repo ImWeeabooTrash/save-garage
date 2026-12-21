@@ -106,8 +106,8 @@ def _label(e, cat, h):
     accurately from the game's own model code without inventing a wrong store name."""
     src = (e.get('name_src') or '')
     name = (e.get('name') or '').strip()
-    if name and src.startswith(('npc-names.json', 'items.tsv')):
-        return name                                  # a real curated name: keep it
+    if name and src.startswith(('npc-names.json', 'items.tsv', 'catalogue')):
+        return name                                  # a real curated or game catalogue name: keep it
     model = (e.get('model') or '').lower()
     stem = _PFX.sub('', _BODY.sub('', model))
     noun = STEM_NOUN.get(stem) or _from_component(stem) or CAT_NOUN.get(cat) or 'Item'
