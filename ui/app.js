@@ -1418,11 +1418,18 @@
     return got.length ? ['GarlicSaves right now:', ...got] : [];
   }
   const gsSpans = parts => `<span>${esc(parts[0])}</span> ${parts.slice(1).map(t => `<span>${esc(t)}</span>`).join(' · ')}`;
+  // 1.68.0: the open-but-waiting confusion. GarlicSaves' free queue can be open AND have a line, so a user reads "free
+  // queue open" and still waits, then blames Save Garage. Say plainly, only then, that the wait is GarlicSaves' line and
+  // the app is fine. Not for an account with Priority (its jobs do not wait on the free queue).
+  const gsOpenWait = d => d && d.closed === false && !d.cooldown && Number.isFinite(d.freeQueued) && d.freeQueued > 0 && !gsPrio();
   // in a waiting line: ask for it, and show it once it is there
   function gsLine(cls = 'detail gs-live') {
     gsWant(false);
-    const parts = gsParts(gsNow());
-    return parts.length ? `<div class="${cls}">${gsSpans(parts)}</div>` : '';
+    const d = gsNow();
+    const parts = gsParts(d);
+    if (!parts.length) return '';
+    const note = gsOpenWait(d) ? `<p class="detail gs-why">${esc(T('Open means GarlicSaves is taking jobs again, but there is a line, so you still wait your turn. The wait is GarlicSaves, the free key service, not Save Garage. Your PS5 and your saves are fine.'))}</p>` : '';
+    return `<div class="${cls}">${gsSpans(parts)}</div>${note}`;
   }
   // a "down" card, when GarlicSaves' workers are online: up, with its free queue closed, or up and this request failed.
   // Down stays down when no worker is online, or when there are no stats.
