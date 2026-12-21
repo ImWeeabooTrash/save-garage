@@ -1818,10 +1818,9 @@ def _choice(who, c):
         if (who, pid) not in REDRAW_ZONE1:
             raise fl.FeatureError('bad_request', who)
         p = {**p, 'redraw': True, 'id': pid}
-    if hashes:                        # 1.62.0 (anyhash-162): the custom hashes written before come out with the look's parts
-        if recipe_of(p):
-            raise fl.FeatureError('bad_request', who)
-        p = {**p, 'hashes': hashes}
+    if hashes and not recipe_of(p):   # 1.62.0 (anyhash-162): the custom hashes written before come out with the look's
+        p = {**p, 'hashes': hashes}    # parts. GitHub #693 (1.67.0): a recipe look is written whole (records, worn
+                                       # record, cache), the hashes out with the rest: the pick is taken, as Niko alone
     return ('preset', (p, parts), None, None, shape)
 
 
