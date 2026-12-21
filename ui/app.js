@@ -1431,6 +1431,16 @@
     const note = gsOpenWait(d) ? `<p class="detail gs-why">${esc(T('Open means GarlicSaves is taking jobs again, but there is a line, so you still wait your turn. The wait is GarlicSaves, the free key service, not Save Garage. Your PS5 and your saves are fine.'))}</p>` : '';
     return `<div class="${cls}">${gsSpans(parts)}</div>${note}`;
   }
+  // 1.68.0 (queuewarn-168): GarlicSaves is very busy right now for a free account (queue closed, paused, no workers, or
+  // a long line). Used to warn people BEFORE they delete their PS5 save at the send-back step, so they do not delete
+  // into a long queue and then wait with no save to play. Priority accounts do not wait on the free queue, so never.
+  const gsBusyNow = d => !!d && d.ok !== false && !gsPrio() && (d.closed || d.cooldown || d.workers === 0 || (Number.isFinite(d.freeQueued) && d.freeQueued >= 25));
+  // the warning shown at the delete step while GarlicSaves is very busy; '' when not busy, when overwriting (no delete),
+  // or when the live status is not known yet. Reuses the live status line (gsLine).
+  function gsDeleteWarn() {
+    if (S.overwrite || !gsBusyNow(gsNow())) return '';
+    return `<div class="callout warn gs-delete-warn"><p><strong>${esc(T('GarlicSaves is very busy right now, so sending your save back may take a while.'))}</strong> ${esc(T('You can keep the GTA VI save on your PS5 until it is your turn, then delete it right before you send. Your edits stay safe on this computer the whole time.'))}</p>${gsLine('detail gs-live')}</div>`;
+  }
   // a "down" card, when GarlicSaves' workers are online: up, with its free queue closed, or up and this request failed.
   // Down stays down when no worker is online, or when there are no stats.
   const GS_CLOSED = {title: 'GarlicSaves is up, but its free queue is closed',
@@ -29752,7 +29762,7 @@
         ${uploading ? '' : prepCard(st, job, target)}
         ${uploading ? '' : keyBlock(st) ? keyBusyCard(keyBlock(st)) : !S.keyCheck?.done ? '<p class="note" role="status">Checking GarlicSaves…</p>' : ''}
         ${uploading || keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true || !prepReady(st) ? '' : sendSafeNotice()}
-        ${!uploading && (keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true || !prepReady(st) || !S.sendSafe) ? '' : `<div class="st3-steps"><ol class="how">
+        ${!uploading && (keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true || !prepReady(st) || !S.sendSafe) ? '' : `${gsDeleteWarn()}<div class="st3-steps"><ol class="how">
           ${S.overwrite ? '<li><strong>Leave the GTA VI save on the PS5.</strong></li>' : `<li><strong>${target ? 'Switch the PS5 to that account and delete its GTA VI save.' : 'Delete the GTA VI save on the PS5.'}</strong>
             <span class="path">Do it now, right before you send. Your backup is checked and kept on this computer.</span>${st3Screen(st3Menu([...PS5_MENU_DELETE, 'Grand Theft Auto VI']))}
             <label class="check"><input type="checkbox" data-act="deleted" ${S.deleted ? 'checked' : ''}><span>I deleted the GTA VI save on my PS5</span></label></li>`}
