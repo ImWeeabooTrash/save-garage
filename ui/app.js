@@ -9141,7 +9141,7 @@
       ${wdLegend()}`;
   }
   // what the labels on the items mean, folded (1.53.0: it was always open under the list)
-  const wdLegend = () => wd3Fold('wd3-legend', 'What the labels mean', `<dl class="wd-legend">${Object.keys(WD_TAG).map(t => `<div><dt>${wdTag(t)}</dt><dd>${WD_LEGEND[t]}</dd></div>`).join('')}</dl>`);
+  const wdLegend = () => wd3Fold('wd3-legend', 'What the labels mean', `<p class="note">${esc(T('These labels say how sure Save Garage is that a piece shows in the game. A piece seen in a game-written save is safe. A piece only seen in edited saves, or in the game’s data but never in a save, can still show, but the game may drop it, and whether it shows can depend on your console. They are offered so you can try them, not as a promise, so keep a backup of your save.'))}</p><dl class="wd-legend">${Object.keys(WD_TAG).map(t => `<div><dt>${wdTag(t)}</dt><dd>${WD_LEGEND[t]}</dd></div>`).join('')}</dl>`);
   function wdToolsStage(s, who) {
     const fixes = [wdWornFix(s, who), wdSlotsPanel(s, who), wdRemoveShops(s, who), wdRemoveClothes(s, who), wdFixVariants(s), wdFixInventory(s, who)].filter(Boolean).join('');
     return wd3Intro('wrench', 'Add an item by its code, change hairstyles, and fix the shops and the wardrobe.', '', `<button type="button" class="link" data-act="wd-tattoos">Tattoos are under Clothing &amp; style</button>`) + `<div class="wd-tools-grid">
