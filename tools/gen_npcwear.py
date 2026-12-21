@@ -54,21 +54,63 @@ STEM_NOUN = {
     'undiesswimming': 'Swim trunks', 'undiesgstring': 'G-string', 'brabikini': 'Bikini top',
     'fingernailsbeauty': 'Nails', 'tanktopcropped': 'Cropped tank', 'tanktopcasual': 'Tank top',
     'jacketsuit': 'Suit jacket', 'neckweartie': 'Tie', 'badgepoliceofficer': 'Police badge',
+    'shoesclogs': 'Clogs', 'shoesflippers': 'Flippers', 'shoesnovelty': 'Novelty shoes', 'backpacktank': 'Backpack',
+    'wrapneckgaiter': 'Neck gaiter', 'shirtcrop': 'Crop top', 'headphonesinner': 'Earbuds',
+    'tshirtcrewneck': 'Crew-neck T-shirt', 'shadesround': 'Round shades', 'shadesrectangle': 'Rectangle shades',
+    'fullbodyboilersuit': 'Boiler suit', 'fullbodyromper': 'Romper', 'fullbodysport': 'Sports outfit',
+    'swimsuithalter': 'Halter swimsuit', 'brabalcony': 'Balcony bra', 'bodicebustier': 'Bustier',
+    'shortsjeans': 'Denim shorts', 'bootslogger': 'Logger boots', 'bootstactical': 'Tactical boots',
+    'bootscombat': 'Combat boots', 'bootshiking': 'Hiking boots', 'headphonesover': 'Over-ear headphones',
+    'helmetmotor': 'Motorcycle helmet', 'armortorsoswat': 'SWAT body armor', 'armorarmswat': 'SWAT arm armor',
+    'armortorsomotorcross': 'Motocross body armor', 'armorarmmotorcross': 'Motocross arm armor',
+    'gogglesnovelty': 'Novelty goggles', 'gilettactical': 'Tactical gilet', 'towelshower': 'Shower towel',
+    'toenailsnatural': 'Toenails', 'fingernailsbeauty': 'Nails',
 }
 _BODY = _re.compile(r'_(mr1|fr1|mo1|mb1|fo1|mi1|fb1)(_.*)?$')
+_PFX = _re.compile(r'^garment_s\d+_|^garment_')       # the store-garment model prefix (garment_s01_...)
+
+# Component prefixes the model name starts with, longest first, mapped to a readable noun. When the stem is not a known
+# STEM_NOUN compound, split it into <component><style> and render '<Style> <component noun>' (accurate from the model
+# code, never an invented store name). STEM_NOUN still wins for the compounds it names (e.g. shoessneakers -> Sneakers).
+_COMPONENT = [
+    ('beltattachment', 'Belt accessory'), ('basebottoms', 'Bottoms'), ('headphones', 'Headphones'),
+    ('swimsuit', 'Swimsuit'), ('fullbody', 'Outfit'), ('tanktop', 'Tank top'), ('wrapneck', 'Neck gaiter'),
+    ('wrapbandana', 'Bandana'), ('necklace', 'Necklace'), ('bracelet', 'Bracelet'), ('piercings', 'Piercing'),
+    ('piercing', 'Piercing'), ('backpack', 'Backpack'), ('costume', 'Costume'), ('armortorso', 'Body armor'),
+    ('armorarm', 'Arm armor'), ('armor', 'Armor'), ('helmet', 'Helmet'), ('bodice', 'Bodice'), ('tshirt', 'T-shirt'),
+    ('shirt', 'Shirt'), ('shades', 'Sunglasses'), ('specs', 'Glasses'), ('masks', 'Mask'), ('gloves', 'Gloves'),
+    ('socks', 'Socks'), ('shorts', 'Shorts'), ('pants', 'Pants'), ('shoes', 'Shoes'), ('boots', 'Boots'),
+    ('hatcap', 'Cap'), ('hat', 'Hat'), ('bra', 'Bra'), ('undies', 'Underwear'), ('belt', 'Belt'),
+    ('jacket', 'Jacket'), ('apron', 'Apron'), ('lights', 'Lights'),
+]
+_STYLE = {
+    'flipflops': 'Flip-flop', 'crewneck': 'Crew-neck', 'cateye': 'Cat-eye', 'fannypack': 'Fanny-pack',
+    'gstring': 'G-string', 'motorcross': 'Motocross', 'boilersuit': 'Boiler suit',
+}
+
+
+def _from_component(stem):
+    """Fallback readable name from the <component><style> model stem, e.g. pantstactical -> 'Tactical pants'."""
+    for comp, noun in _COMPONENT:
+        if stem.startswith(comp):
+            style = stem[len(comp):]
+            if not style:
+                return noun
+            return '%s %s' % (_STYLE.get(style, style.capitalize()), noun.lower())
+    return None
 
 
 def _label(e, cat, h):
-    """A readable label. Keep the game/community name when there is one; otherwise build '<noun> (worn by <NPC>)'
-    from the garment category and the first character who wears it, which is accurate and readable without inventing
-    a wrong name (the NPC-worn ped-component pieces have no store name in any catalogue)."""
+    """A readable label. Keep the game/community name when there is one; otherwise build a name from the model code:
+    first a known STEM_NOUN compound, then a <component><style> split, then the category noun. These describe the piece
+    accurately from the game's own model code without inventing a wrong store name."""
     src = (e.get('name_src') or '')
     name = (e.get('name') or '').strip()
     if name and src.startswith(('npc-names.json', 'items.tsv')):
         return name                                  # a real curated name: keep it
     model = (e.get('model') or '').lower()
-    stem = _BODY.sub('', model)
-    noun = STEM_NOUN.get(stem) or CAT_NOUN.get(cat) or 'Item'
+    stem = _PFX.sub('', _BODY.sub('', model))
+    noun = STEM_NOUN.get(stem) or _from_component(stem) or CAT_NOUN.get(cat) or 'Item'
     who = next((c for c in (e.get('characters') or []) if c), None)
     return '%s (worn by %s)' % (noun, who) if who else noun
 
