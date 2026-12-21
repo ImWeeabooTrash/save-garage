@@ -126,17 +126,46 @@ CLOSED_PAGE = ('<!doctype html><meta charset="utf-8"><meta name="color-scheme" c
 # back out through the new GET /api/webedit/download. Multi-user isolation is a DEPLOY concern (one ephemeral instance
 # per session; see the build-plan note), not done here: this is the single-instance proof. Default (unset) is unchanged.
 WEBEDIT = os.environ.get('SAVEGARAGE_WEBEDIT') == '1'
-# In web-edit mode, every endpoint that pairs, transfers, reaches GarlicSaves/Velocity, runs save crypto, reads this
-# machine's own files or quits/controls the host is refused. This is a denylist for the prototype; the production build
-# should invert it to an allowlist of the edit/read endpoints (see the plan). /api/webedit/* and /api/local-open stay open.
+# In web-edit mode the engine is an upload, edit, download editor for an already-decrypted save, for a hosted public
+# deployment. The gate is an ALLOWLIST (webedit-168b): only the upload, the save-reading and edit endpoints, and the
+# edited-save download are reachable; EVERYTHING else under /api/ is refused with web_edit_disabled. That refuses, by
+# default, not only the console, network, GarlicSaves/Velocity, crypto and host-control endpoints but also the ones that
+# browse or manage THIS machine's own save files (the save library, history, backups, folder pickers), which a hosted
+# instance must never expose. WEBEDIT_BLOCK stays as a deny-first second layer so a dangerous path can never slip in
+# even if the allowlist is later widened by mistake. Static (non-/api) UI assets are always served. Default (unset) off.
 WEBEDIT_BLOCK = ('/api/pair', '/api/download', '/api/upload', '/api/send-prep', '/api/retry-decrypt', '/api/decrypt-slot',
                  '/api/cloud-fix', '/api/signin', '/api/network', '/api/recover-slot', '/api/open-history', '/api/quit',
                  '/api/xbox-cloud/', '/api/xbox/', '/api/platform/', '/api/vodka/', '/api/local-enc/', '/api/mymods/hq')
+# The only /api paths web-edit mode allows: the upload (local-open), ending the session (local-close), the edited bytes
+# (local-file, webedit/download), the edit and preview writes, and the save-data reads each editor tab needs. Exact
+# matches, plus a few safe families by prefix. Anything not here is refused. local-open is EXACT so local-open-folder,
+# local-reopen, local-delete (host filesystem) are NOT allowed; mymods/char and mymods/origwords are exact so mymods/hq
+# (the remote Save Garage HQ) is NOT allowed.
+WEBEDIT_ALLOW = frozenset((
+    '/api/state', '/api/drafts', '/api/slot', '/api/slot-note', '/api/savedata', '/api/world', '/api/teleport/ground',
+    '/api/completion', '/api/completion/reapply', '/api/progress-export', '/api/trophies', '/api/missions',
+    '/api/items', '/api/items/catalog', '/api/garments', '/api/garment-names', '/api/models3d', '/api/outfit-art',
+    '/api/outfit-editor', '/api/item-code', '/api/equip', '/api/story-hair', '/api/modded-looks', '/api/wardrobe-check',
+    '/api/garage', '/api/mymods/char', '/api/mymods/origwords', '/api/local-open', '/api/local-close', '/api/local-file',
+    '/api/preview', '/api/patch', '/api/patch-many', '/api/stash-edits', '/api/stunt-edits', '/api/cancel',
+    '/api/webedit/download', '/api/webedit/guide',
+))
+WEBEDIT_ALLOW_PREFIX = ('/api/charlooks/', '/api/garage/', '/api/outfit-art/', '/api/webedit/')
 
 
 def webedit_blocked(path):
     """True when, in web-edit mode, this /api path must be refused (console, network, GarlicSaves, crypto or host)."""
     return any(path == p or path.startswith(p) for p in WEBEDIT_BLOCK)
+
+
+def webedit_allowed(path):
+    """True when, in web-edit mode, this /api path is on the allowlist (the upload, edit and save-read endpoints)."""
+    return path in WEBEDIT_ALLOW or path.startswith(WEBEDIT_ALLOW_PREFIX)
+
+
+def webedit_refused(path):
+    """Web-edit gate: refuse any /api path that is on the deny-first list, or that is not on the allowlist."""
+    return path.startswith('/api/') and (webedit_blocked(path) or not webedit_allowed(path))
 # the page's own file types, named here rather than by the system's MIME table (Windows can map .js to text/plain, which
 # a module script with nosniff refuses)
 STATIC_TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -9288,6 +9317,7 @@ def public_state(polling=False):
         s['rememberPairing'] = remember_pairing()
         s['canQuit'] = DESKTOP
         s['shell'] = SHELL or None
+        s['webEdit'] = WEBEDIT                           # webedit-168: the hosted upload/edit/download page (no console, network or crypto)
         s['version'] = VERSION
         s['update'] = update_state()
         s['garlic'] = garlic_state()
@@ -10684,7 +10714,7 @@ class H(BaseHTTPRequestHandler):
                 return self._send(404, {'error': 'no_session'})
             return self._send(200, raw=data, ctype='application/octet-stream',
                               headers={'Content-Disposition': content_disposition(slot['inner']), 'X-Content-Type-Options': 'nosniff'})
-        if WEBEDIT and path.startswith('/api/') and webedit_blocked(path):
+        if WEBEDIT and webedit_refused(path):               # webedit-168b: allowlist (deny-first) of the edit and read endpoints
             return self._send(403, {'error': 'web_edit_disabled'})
         if path.startswith(('/api/xbox/', '/api/platform/', '/api/vodka/')):
             return self._xbox('GET', url)
@@ -11134,7 +11164,7 @@ class H(BaseHTTPRequestHandler):
     def _do_post(self):
         if not self._local_only():
             return self._send(403, {'error': 'forbidden'})
-        if WEBEDIT and webedit_blocked(urlsplit(self.path).path):      # webedit-168: no console, network, GarlicSaves, crypto or host
+        if WEBEDIT and webedit_refused(urlsplit(self.path).path):      # webedit-168b: allowlist (deny-first), no console/network/crypto/host/filesystem
             return self._send(403, {'error': 'web_edit_disabled'})
         try:
             n = int(self.headers.get('Content-Length') or 0)

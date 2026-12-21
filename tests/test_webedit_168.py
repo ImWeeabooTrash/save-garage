@@ -93,5 +93,50 @@ class RoundTrip(unittest.TestCase):
             self.assertEqual(request('GET', '/api/webedit/download'), (404, {'error': 'no_session'}))
 
 
+class Allowlist(unittest.TestCase):
+    """webedit-168b: the gate is an allowlist of the edit/read endpoints; everything else under /api/ is refused."""
+
+    def test_permits_the_edit_and_read_endpoints(self):
+        for p in ('/api/local-open', '/api/local-close', '/api/local-file', '/api/patch', '/api/patch-many',
+                  '/api/preview', '/api/drafts', '/api/state', '/api/slot-note', '/api/slot', '/api/savedata',
+                  '/api/completion', '/api/trophies', '/api/missions', '/api/garage', '/api/garage/mods', '/api/garments',
+                  '/api/charlooks/now', '/api/charlooks/check', '/api/outfit-art/anything', '/api/webedit/download'):
+            self.assertTrue(app.webedit_allowed(p), p)
+            self.assertFalse(app.webedit_refused(p), p)
+
+    def test_refuses_console_network_crypto_and_the_host_filesystem(self):
+        # including the local save-library, history, backups and folder-picker endpoints the denylist alone did not catch
+        for p in ('/api/pair', '/api/signin', '/api/download', '/api/send-prep', '/api/xbox/export',
+                  '/api/local-enc/download', '/api/mymods/hq/ls', '/api/local-library', '/api/local-history',
+                  '/api/offline-backups', '/api/open-history', '/api/local-open-folder', '/api/local-reopen',
+                  '/api/local-delete', '/api/open-backup-slot', '/api/recover-slot', '/api/decrypt-slot',
+                  '/api/key-check', '/api/garlic/stats', '/api/firewall', '/api/update/install', '/api/restore'):
+            self.assertFalse(app.webedit_allowed(p), p)
+            self.assertTrue(app.webedit_refused(p), p)
+
+    def test_mymods_char_allowed_but_hq_refused(self):
+        self.assertTrue(app.webedit_allowed('/api/mymods/char'))
+        self.assertFalse(app.webedit_allowed('/api/mymods/hq'))
+        self.assertTrue(app.webedit_refused('/api/mymods/hq'))
+
+    def test_non_api_static_is_never_gated(self):
+        for p in ('/', '/app.js', '/styles.css', '/i18n/fr.json'):
+            self.assertFalse(app.webedit_refused(p), p)
+
+    def test_guard_refuses_host_filesystem_over_http(self):
+        with patch.object(app, 'WEBEDIT', True):
+            self.assertEqual(request('GET', '/api/local-library'), (403, {'error': 'web_edit_disabled'}))
+            self.assertEqual(request('GET', '/api/offline-backups'), (403, {'error': 'web_edit_disabled'}))
+            self.assertEqual(request('POST', '/api/local-open-folder', {}), (403, {'error': 'web_edit_disabled'}))
+
+
+class StateFlag(unittest.TestCase):
+    def test_state_reports_web_edit(self):
+        with patch.object(app, 'WEBEDIT', True):
+            self.assertIs(request('GET', '/api/state')[1].get('webEdit'), True)
+        with patch.object(app, 'WEBEDIT', False):
+            self.assertIs(request('GET', '/api/state')[1].get('webEdit'), False)
+
+
 if __name__ == '__main__':
     unittest.main()

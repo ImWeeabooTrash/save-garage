@@ -6396,3 +6396,13 @@ details.sp-fold > summary .cp3-picked { margin-inline-start: auto; }
 .wd3-who .wd-who-sub { font-size: var(--sg-text-label); color: var(--sg-text-3); }
 .wd3-who .wd-who-card.is-on { border-color: color-mix(in srgb, var(--sg-coral) 65%, var(--sg-line-2)); box-shadow: none; background: var(--sg-surface-2); }
 /* ==== end 1.67.0 wardrobe declutter ==== */
+
+/* webedit-168: the hosted browser editor (SAVEGARAGE_WEBEDIT). Its own upload, download bar and guides, sized for touch
+   and comfortable on a phone. The rest of the editor is already responsive. */
+.webedit-bar .row { flex-wrap: wrap; gap: .5rem; }
+.webedit-bar .btn, .webedit-bar a.btn { min-height: 44px; }
+@media (max-width: 560px) {
+  .webedit-bar .btn, .webedit-bar a.btn,
+  .local-picker .file-btn,
+  .st3-body .file-btn { width: 100%; justify-content: center; }
+}

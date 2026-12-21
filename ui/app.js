@@ -2043,6 +2043,7 @@
   const xboxUI = () => window.SGPlatformChoice?.getPlatform() === 'xbox';
   const viewFor = st => SIDE.includes(S.manualView) ? S.manualView : flowView(st);
   function flowView(st) {
+    if (st.webEdit) return st.localEdit ? 'edit' : 'download';   // webedit-168: the hosted editor is upload, then edit; no console flow
     if (xboxUI()) return window.SGXboxFlow.getStep();
     if (st.xboxCloudSession && S.manualView === 'connect') return 'connect';
     if (st.localEdit) return 'edit';
@@ -4681,7 +4682,46 @@
     } finally { delete box.dataset.busy; }
   }
 
+  // webedit-168: the hosted browser editor (savegarage.dev). No console, no transfer, no crypto: upload an ALREADY
+  // decrypted save, edit it, download the edited save, then send it back with the downloadable app or another tool.
+  function viewWebEdit() {
+    const busy = running() ? 'disabled' : '';
+    return `
+      <section class="title-card st3-head"><h1>Edit your GTA VI save in your browser</h1>
+        <p>This page edits a save you already have on your device. It does not talk to a console, and it does not unlock (decrypt) saves. Upload a decrypted save, make your edits, download the edited save, then put it back on your PS5 or Xbox with the Save Garage app or another tool.</p></section>
+      <div class="stack st3-body">
+        <section class="panel">
+          <h2 class="h3">1. Upload your decrypted save</h2>
+          <p class="note">It must already be decrypted: a file like memory.dat or SARC0001, or an Xbox, VIctory or Whiplash save. This page does not decrypt saves.</p>
+          <div class="row"><label class="btn primary file-btn">${ic('upload')}<span>Choose your save file</span><input type="file" data-local-open ${busy}></label></div>
+          <div data-pick-msg>${pickNote()}</div>
+        </section>
+        <details class="other-save adv st3-fold" data-keep="webGetSave" ${S.keep.webGetSave ? 'open' : ''}><summary>${ic('chevron-down')}How do I get a decrypted save?</summary><div class="adv-body">
+          <ul class="how">
+            <li><strong>Save Garage app (easiest).</strong> Download the free Save Garage app from <a href="https://savegarage.dev" target="_blank" rel="noopener">savegarage.dev</a>, download your save from your PS5 with it, and it keeps a decrypted copy on your computer that you can upload here.</li>
+            <li><strong>GarlicSaves.</strong> If you decrypt your save through GarlicSaves, upload the decrypted file it gives you.</li>
+            <li><strong>Jailbroken PS5.</strong> Copy the decrypted save off the console over FTP, then upload it here.</li>
+          </ul></div></details>
+        <details class="other-save adv st3-fold" data-keep="webPutBack" ${S.keep.webPutBack ? 'open' : ''}><summary>${ic('chevron-down')}How do I put the edited save back?</summary><div class="adv-body">
+          <ul class="how">
+            <li><strong>PS5.</strong> Use the Save Garage app on a computer: Download your save, open the edited file you got here, then Send back over Data Transfer.</li>
+            <li><strong>Xbox Series.</strong> Use the Save Garage app on a Windows PC: choose Xbox Series, then put the edited save in its slot through your Xbox cloud saves.</li>
+            <li><strong>VIctory or Whiplash (PC).</strong> Replace the save file in your game's save folder with the edited one, following that tool's own steps.</li>
+          </ul>
+          <p class="note">Keep a copy of your original save first.</p></div></details>
+      </div>`;
+  }
+
+  // webedit-168: in the hosted editor, the bar at the top of the edit screen to save edits then download the edited save.
+  function webEditBar() {
+    return `<div class="callout info webedit-bar" role="note">
+        <p><strong>Editing in your browser.</strong> Make your edits, use Save edits to apply them, then download the edited save and put it back on your console with the Save Garage app.</p>
+        <div class="row"><a class="btn primary" href="/api/webedit/download" download>${ic('download')}Download edited save</a></div>
+        <p class="note">Keep a copy of your original save. Save your edits first, then download.</p></div>`;
+  }
+
   function viewDownload() {
+    if (S.state.webEdit) return viewWebEdit();
     const st = S.state, again = st.hasSession, job = st.job || {};
     // 1.60.0 (nostory-160): edits saved and not sent (a download now, after the PS5's save was deleted, finds nothing);
     // a download that just found nothing on the PS5, or no download open with edits in one kept here: where they are
@@ -5004,6 +5044,7 @@
       <section id="panel" class="dec-panel" aria-live="polite">${decPanel(s)}</section>`;
     // in a section the slim bar names the save (its h1), and the other saves wait one click away under Change save
     return `
+      ${st.webEdit ? webEditBar() : ''}
       ${home ? head + stepGuide('edit') + autoNote + (multi ? row : '') + removedList(st) : sectionNav(sel) + (multi ? `<details class="other-save change-save" data-keep="changeSave" ${S.keep.changeSave ? 'open' : ''}><summary>${ic('chevron-down')}Change save</summary>${row}</details>` : '')}
       ${st.reuseSummary?.localGroup ? `<div class="callout info reused">Save Garage used an earlier download again instead of copying the saves from the PS5.${st.reuseSummary.sourceDate ? ` Download date: ${when(st.reuseSummary.sourceDate)}` : ''}</div>` : ''}
       ${snapshotNote(st)}
