@@ -16,7 +16,7 @@ COLOUR ZONES (the pieces' own colour textures: neither red nor blue is tint 0, r
   tints 1 and 2 were tried on them and changed nothing, so those stay 255 (off).
   A saved outfit slot has no field for colours at all, so custom colours live only on the outfit he has on. 'slot' also
   puts the suit, with its head's expression, into a saved outfit slot in the game's own colours (outfiteditor.py).
-  NOT IN A SAVE: paint on single places of a painted head (its texture file) and the colour of the long loose fur (the
+  NOT IN A SAVE: paint on single places of a painted head (its texture file; the page's 'paint' is checked and left out) and the colour of the long loose fur (the
   game's ped files); no field of the two records holds either.
 
 THE HEAD'S EXPRESSION is the StateName of the head's kit (HEAD_STATES: the head's own states in the game's wardrobe
@@ -146,13 +146,19 @@ def _norm(edit):
         if part not in parts:
             continue
         p = parts[part]
-        if not isinstance(p, dict) or set(p) - ({'rows', 'kit', 'state'} if part == 'head' else {'rows', 'kit'}):
+        if not isinstance(p, dict) or set(p) - ({'rows', 'kit', 'state', 'paint', 'strand'} if part == 'head' else {'rows', 'kit', 'strand'}):
             raise fl.FeatureError('bad_request', part)
         kit, state, rows = p.get('kit', KIT[part]), p.get('state', STATE.get(part, BASE)), p.get('rows')
         if kit not in KITS[part] or (part == 'head' and state not in HEAD_STATES):
             raise fl.FeatureError('bad_request', part)
         if kit == NOT_ON_XBOX and edit.get('xbox'):
             raise fl.FeatureError('not_shown', kit)
+        paint = p.get('paint')                                # shown in the 3D view only (NOT IN A SAVE)
+        if paint is not None and not (kit != ZONED and isinstance(paint, list) and len(paint) == 14
+                                      and all(type(x) is int and 0 <= x <= 255 for x in paint)):
+            raise fl.FeatureError('bad_request', part)
+        if not (type(p.get('strand', 0)) is int and 0 <= p.get('strand', 0) <= 13):       # the loose fur's colour: shown only, too
+            raise fl.FeatureError('bad_request', part)
         colour = stock(kit)
         if rows is not None:
             if not (isinstance(rows, list) and len(rows) == tints(part, kit)

@@ -2,7 +2,8 @@
 // The Wardrobe's Fursuit part (engine/fursuit.py, experimental): Jason's Mascot suit, or Chase's, in any colours, with the Wardrobe's
 // 3D view (ui/wardrobe/viewer.js) wearing it as it is coloured. The page (app.js, fsHost) hands over the save's reading
 // and the draft; nothing here writes a save. Colours are rows of one 256-colour palette (ui/fursuit-data.js).
-import {SWATCH, SHADE, LIGHT as PALE, ZONES, HEADS as PAINT} from './fursuit-data.js';
+import {SWATCH, SHADE, LIGHT as PALE, ZONES, HEADS as PAINT, FACE} from './fursuit-data.js';
+import {grow, trim, tint} from './fursuit-strands.js';
 
 export const BASE = '44e21c90';
 export const ZONED = '86d1eaad';                       // the head made for three tints; its eyeballs are one flat colour
@@ -65,6 +66,40 @@ const SORTED = Object.fromEntries(GROUPS.map(g => [g, []]));
 for (let n = 0; n < 255; n++) SORTED[groupOf(n)].push(n);
 for (const g of GROUPS) SORTED[g].sort((a, b) => lum(b) - lum(a));
 
+// ---- face paint: the 14 places and 255 colours of the FURVERTS menu (0 is stock). It is paint in the head's picture file,
+// which no save holds: it shows in the 3D view and goes into a FURVERTS preset for the PC (furFile)
+export const FACE_PLACES = ['Main coat', 'Cheeks', 'Muzzle', 'Nose', 'Inner ears', 'Brows and eye rims', 'Tongue', 'Irises', 'Pupils', 'Eye whites', 'Outer ears', 'Muzzle spots', 'Teeth', 'Crown'];
+const hex6 = s => s.split(' ').map(x => [0, 2, 4].map(i => parseInt(x.slice(i, i + 2), 16)));
+const TONE_SET = hex6('171719 808187 eaeaea 704127 e56a14 c5282c ca2684 ba89e3 224ed7 78bbee 1ea6a4 99cd36 f3cb35');
+const TONE_NAMES = ['Black', 'Grey', 'White', 'Brown', 'Orange', 'Red', 'Magenta', 'Lilac', 'Blue', 'Sky blue', 'Teal', 'Lime', 'Yellow'];
+const NATURAL = hex6('fff6e5 f3e5c8 d8b98a c39a6b e0a040 b5763a d2691e b4471c 7b3f1d 4e2a16 33200f 6b5b4e 8b7d6b e8b4b8');
+const NATURAL_NAMES = ['Ivory', 'Cream', 'Sand', 'Tan', 'Honey', 'Caramel', 'Ginger', 'Rust', 'Chestnut', 'Chocolate', 'Dark brown', 'Ash brown', 'Taupe', 'Blush'];
+const DEEP = [[100, 35], [95, 55], [90, 75], [85, 95], [60, 100], [40, 100], [22, 100], [45, 70], [30, 50]];
+const HUES = ['red', 'vermilion', 'orange', 'amber', 'yellow', 'lime yellow', 'lime', 'leaf green', 'green', 'emerald', 'spring green', 'aquamarine', 'cyan', 'sky', 'azure', 'cornflower', 'blue', 'indigo', 'violet', 'purple', 'magenta', 'fuchsia', 'rose', 'crimson'];
+const DEEP_NAMES = ['Deep', 'Dark', 'Rich', 'Vivid', 'Bright', 'Soft', 'Pastel', 'Muted', 'Dusky'];
+export function toneRgb(n) {
+  if (n < 14) return TONE_SET[n - 1];
+  if (n < 26) return Array(3).fill(16 + Math.trunc((n - 14) * 218 / 11));
+  if (n < 40) return NATURAL[n - 26];
+  const h = ((n - 40) % 24) * 15 / 60, [s, w] = DEEP[Math.trunc((n - 40) / 24)], v = w * 2.55, i = Math.trunc(h) % 6, f = h - i;
+  const p = v * (1 - s / 100), q = v * (1 - s / 100 * f), t = v * (1 - s / 100 * (1 - f));
+  return [[v, t, p], [q, v, p], [p, v, t], [p, q, v], [t, p, v], [v, p, q]][i].map(x => Math.trunc(x + 0.5));
+}
+const toneName = n => (n < 14 ? TONE_NAMES[n - 1] : n < 26 ? `Grey ${n - 13}` : n < 40 ? NATURAL_NAMES[n - 26] : `${DEEP_NAMES[Math.trunc((n - 40) / 24)]} ${HUES[(n - 40) % 24]}`);
+const toneHex = n => '#' + toneRgb(n).map(x => x.toString(16).padStart(2, '0')).join('');
+const TONES = Object.fromEntries(GROUPS.map(g => [g, []]));
+for (let n = 1; n < 256; n++) TONES[groupRgb(toneRgb(n))].push(n);
+for (const g of GROUPS) TONES[g].sort((a, b) => lumRgb(toneRgb(b)) - lumRgb(toneRgb(a)));
+// the fur strands (the long loose hairs): the game's 13 hair colours the FURVERTS menu has, 0 is stock. A game file, so no
+// save holds it; Mascot and Chase share it part by part
+const STRAND_STOCK = [16, 14, 13];
+const strandRgb = n => (n ? TONE_SET[n - 1] : STRAND_STOCK);
+// the length of the fur at a face paint place (0 none: nose, tongue, eyes, teeth), and at the pads and soles of the paws
+const FACE_FUR = [0, 1, 1, 0.45, 0, 0.5, 0.4, 0, 0, 0, 0, 0.8, 0.4, 0, 1];
+const BARE = {[KIT.hands]: [0, 1], [CHASE.hands]: [0], [KIT.feet]: [0, 1]};
+// the palette row nearest a colour
+const nearRow = rgb => { let at = 0, best = Infinity; for (let n = 0; n < 255; n++) { const d = rgbOf(n).reduce((s, v, i) => s + (v - rgb[i]) ** 2, 0); if (d < best) { best = d; at = n; } } return at; };
+
 // the colours the game has each piece in; a painted head has its paint instead
 const STOCK = {[KIT.body]: [0, 0, 0], [CHASE.body]: [57, 6, 0], [KIT.hands]: [0, 0, 0], [CHASE.hands]: [0, 0, 6], [KIT.feet]: [0, 0, 0], [KIT.tail]: [0, 0], [ZONED]: [0, 0, 0]};
 const shown = (parts, p) => parts[p]?.rows || STOCK[kitOf(p, parts[p])] || null;
@@ -90,6 +125,8 @@ export function clean(x) {
     const kit = kitOf(p, v);
     if (BASES[p]) o.kit = kit;
     if (p === 'head') o.state = FACES.some(f => f[0] === v.state) ? v.state : BASE;
+    if (p === 'head' && painted(kit) && Array.isArray(v.paint) && v.paint.length === 14 && v.paint.every(n => Number.isInteger(n) && n >= 0 && n <= 255) && v.paint.some(n => n)) o.paint = [...v.paint];
+    if (Number.isInteger(v.strand) && v.strand > 0 && v.strand <= TONE_SET.length) o.strand = v.strand;
     if (Array.isArray(v.rows) && v.rows.length === PLACES[kit].length && v.rows.every(n => Number.isInteger(n) && n >= 0 && n <= 254)) o.rows = [...v.rows];
   }
   return {parts, ...(/^[0-9a-f]{8}$/.test(x.slot || '') ? {slot: x.slot} : {})};
@@ -171,11 +208,75 @@ function paintInto(g, m, rows, detail) {
   for (let i = 0; i < detail.length; i++) { const k = Math.min(1, detail[i]); if (k < 1) for (let h = 0; h < 3; h++) f.data[i * 4 + h] *= k; }
   g.putImageData(f, 0, 0);
 }
-const KEEP = 'sg-fursuit-presets';
+// face paint over a head's picture, each place as light or dark against its own average as the picture is there
+const faceMaps = new Map();
+async function faceMap(kit) {
+  if (!faceMaps.has(kit)) {
+    const img = new Image();
+    img.src = 'data:image/png;base64,' + FACE[kit];
+    await img.decode();
+    const c = document.createElement('canvas'), w = c.width = img.width, h = c.height = img.height, g = c.getContext('2d', {willReadFrequently: true});
+    g.drawImage(img, 0, 0);
+    const px = g.getImageData(0, 0, w, h).data, at = new Uint8Array(w * h);
+    for (let i = 0; i < at.length; i++) at[i] = Math.round(px[i * 4] / 17);
+    faceMaps.set(kit, {w, h, at});
+  }
+  return faceMaps.get(kit);
+}
+function faceInto(g, W, H, map, picks, row) {
+  const f = g.getImageData(0, 0, W, H), px = f.data, sum = new Float64Array(15), n = new Uint32Array(15);
+  const zone = (x, y) => map.at[(y * map.h / H | 0) * map.w + (x * map.w / W | 0)], light = j => (px[j] * 3 + px[j + 1] * 5 + px[j + 2] * 2) / 10;
+  for (let y = 0, j = 0; y < H; y++) for (let x = 0; x < W; x++, j += 4) { const z = zone(x, y); sum[z] += light(j); n[z]++; }
+  const to = picks.map(v => (v ? toneRgb(v) : null));
+  const put = (j, z, k, out) => {                       // the colour at j as it is when that spot is of place z, k ninths of it
+    const c = z && to[z - 1], l = light(j), d = l - sum[z] / n[z], glint = z === 8 && l > 216;
+    for (let h = 0; h < 3; h++) out[h] += (c && !glint ? Math.min(255, Math.max(0, c[h] + d * (d < 0 ? c[h] + 55 : 287 - c[h]) / 230)) : px[j + h]) * k;
+  };
+  const r = Math.ceil(W / map.w), out = [0, 0, 0];      // soft edges: a spot near one is a mix of the places around it
+  for (let y = 0, j = 0; y < H; y++) for (let x = 0; x < W; x++, j += 4) {
+    const xs = [Math.max(0, x - r), x, Math.min(W - 1, x + r)], ys = [Math.max(0, y - r), y, Math.min(H - 1, y + r)], z = zone(x, y);
+    out.fill(0);
+    if (zone(xs[0], ys[0]) === z && zone(xs[2], ys[0]) === z && zone(xs[0], ys[2]) === z && zone(xs[2], ys[2]) === z) { if (!z || !to[z - 1]) continue; put(j, z, 1, out); }
+    else for (const b of ys) for (const a of xs) put(j, zone(a, b), 1 / 9, out);
+    px[j] = out[0]; px[j + 1] = out[1]; px[j + 2] = out[2];
+  }
+  if (row !== undefined) {                             // the whole-head tint goes over the paint
+    const lin = Array.from({length: 256}, (_, v) => depthOf(row, v <= 10 ? v / 3294.6 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+    for (let j = 0; j < px.length; j += 4) { const c = lin[px[j + 1]]; px[j] = c[0]; px[j + 1] = c[1]; px[j + 2] = c[2]; }
+  }
+  g.putImageData(f, 0, 0);
+}
+
+// a design as a saved preset of the FURVERTS mod on PC (wardrobe-1.fur to wardrobe-4.fur): 'FUR', version 3, five parts of
+// source, expression, palette and three rows, the face paint of three heads, the fur strands, a name, a checksum
+export function furFile(parts, name) {
+  const b = new Uint8Array(109), rowsOf = (p, stock) => (parts[p]?.rows ? [1, ...parts[p].rows, ...(p === 'head' ? [255, 255] : [0])].slice(0, 4) : [0, ...stock]);
+  b.set([70, 85, 82, 3]);
+  const src = p => (p === 'head' && parts.head?.kit === ZONED ? 3 : parts[p] && kitOf(p, parts[p]) === CHASE[p] ? 1 : 0), head = src('head');
+  const face = FACES.findIndex(f => f[0] === (parts.head?.state || BASE)), usual = head === 1 ? 4 : 0;
+  const stock = {body: [[0, 0, 0], [57, 6, 0]], hands: [[255, 255, 255], [0, 0, 6]], head: [[255, 255, 255], [255, 255, 255], , [0, 0, 0]]};
+  ['body', 'head', 'hands', 'feet', 'tail'].forEach((p, i) => {
+    const s = src(p), [pal, ...rows] = rowsOf(p, stock[p]?.[s] || [0, 0, 0]);
+    b[76 + i] = parts[p]?.strand || 0;
+    b.set([s, p === 'head' && face !== usual ? (face + 1) << 1 : 0, pal, ...rows], 4 + i * 6);
+  });
+  if (head < 2 && parts.head?.paint) b.set(parts.head.paint, 34 + head * 14);
+  b.set([...String(name || '').normalize('NFKD').replace(/[^\x20-\x7e]/g, '')].slice(0, 20).map(c => c.charCodeAt(0)), 86);
+  let sum = 0;
+  for (let i = 0; i < 107; i++) sum = (sum * 31 + b[i]) & 0xffff;
+  b[107] = sum & 255; b[108] = sum >> 8;
+  return b;
+}
+
+const KEEP = 'sg-fursuit-presets', THICK = 'sg-fursuit-strand-density';
+const PHONE = () => typeof matchMedia === 'function' && matchMedia('(max-width: 720px), (pointer: coarse)').matches;
+// the live view's density slider (kept in this browser): 100 is as thick as the tail's, close to the game. Only that share
+// is grown, so a lower one is lighter for the computer; the full fur picture grows them all for one still
+const thick = () => { let v = NaN; try { v = Number(localStorage.getItem(THICK)); } catch { /* none */ } return v >= 10 && v <= 100 ? v : PHONE() ? 15 : 40; };
 
 export function create(root, host) {
   const {T, esc} = host;
-  const ui = {part: 'body', zone: 0};
+  const ui = {part: 'body', zone: 0, face: -1};       // face: a face paint place instead of a zone
   let view = null, gone = false, building = null, sig = '';
   const partAt = {};                                   // piece id -> suit part, for the viewer's paint calls
   for (const p of PARTS) for (const k of BASES[p]?.map(b => b[0]) || [KIT[p]]) partAt[k] = p;
@@ -185,23 +286,39 @@ export function create(root, host) {
   const set = x => { host.set(x ? clean(x) : null); draw(); };
 
   // ---- the 3D view
-  const jobs = new Map();
-  async function paint(id, obj, THREE) {
+  const jobs = new Map(), pending = new Set(), grownIn = new Set();
+  let growShare = thick() / 100;
+  function paint(id, obj, THREE, how) {
+    const p = paintNow(id, obj, THREE, how);
+    pending.add(p);
+    p.finally(() => pending.delete(p));
+    return p;
+  }
+  async function settled() { await new Promise(r => setTimeout(r, 60)); while (pending.size) await Promise.allSettled([...pending]); }
+  // every grown hair taken away, to be grown again at another share
+  function dropHairs() {
+    const gone = [];
+    for (const obj of grownIn) obj.traverse(o => { if (o.userData?.fsHairs) { if (o.userData.fsHairs.isMesh) gone.push(o.userData.fsHairs); delete o.userData.fsHairs; } });
+    for (const m of gone) { m.parent?.remove(m); m.geometry.dispose(); m.material.dispose(); }
+    grownIn.clear();
+  }
+  function regrow(share) { if (share === growShare) return; growShare = share; dropHairs(); view?.repaint(id => !!partAt[id.replace(/#hd$/, '')]); }
+  async function paintNow(id, obj, THREE, {v = view, share = growShare, live = true} = {}) {
     const part = partAt[id];
     if (!part) return;
-    const parts = now().parts, paint = painted(id), stock = paint && !parts.head?.rows;
+    const parts = now().parts, paint = painted(id), picks = paint ? parts.head?.paint : null, stock = paint && !parts.head?.rows;
     const mine = {};
     const list = [];
-    obj.traverse(o => { if (o.isMesh) list.push(o); });
+    obj.traverse(o => { if (o.isMesh && !o.userData.fsStrands) list.push(o); });
     if (part === 'head') for (const o of list) express(o, parts.head?.state || BASE);
     jobs.set(obj, mine);
-    const m = paint ? await paintMap(id) : await zoneMap(ZONES[id] ? id : part);
+    const m = paint ? await paintMap(id) : await zoneMap(ZONES[id] ? id : part), places = picks ? await faceMap(id) : null;
     if (gone || jobs.get(obj) !== mine) return;         // a newer colour, or gone
     for (const o of list) for (const mat of [].concat(o.material)) {
       const old = mat.map;
       if (!old) continue;
       let k = mat.userData.fsPaint;
-      if (stock && id === CHASE.head) { if (k) mat.map = k.old; continue; }   // its model has the game's own picture
+      if (stock && !picks && id === CHASE.head) { if (k) mat.map = k.old; continue; }   // its model has the game's own picture
       if (!k) {
         const c = document.createElement('canvas');
         c.width = m.W; c.height = m.H;
@@ -214,29 +331,58 @@ export function create(root, host) {
       }
       mat.map = k.t;
       const g = k.c.getContext('2d', {willReadFrequently: true});
-      if (paint) paintInto(g, m, stock ? null : parts.head.rows, id === CHASE.head ? null : k.detail);
+      if (picks) {
+        if (id === CHASE.head) g.drawImage(k.old.image, 0, 0, m.W, m.H); else paintInto(g, m, null, k.detail);
+        faceInto(g, m.W, m.H, places, picks, parts.head.rows?.[0]);
+      }
+      else if (paint) paintInto(g, m, stock ? null : parts.head.rows, id === CHASE.head ? null : k.detail);
       else colourInto(g, m, shown(parts, part), part === 'body' || part === 'hands' ? null : k.detail);
       k.t.needsUpdate = true;
     }
-    view?.redraw?.();
+    const grown = await strands(id, part, obj, list, THREE, share, live);
+    if (gone || jobs.get(obj) !== mine) return;
+    v?.redraw?.(grown);
+  }
+  // the loose hairs of a piece, grown once; true when they were
+  async function strands(id, part, obj, list, THREE, share, live) {
+    let fresh = false;
+    if (live) grownIn.add(obj);
+    if (!list[0]?.userData.fsHairs) {
+      const face = part === 'head' ? await faceMap(FACE[id] ? id : KIT.head) : null, bare = BARE[id], z = bare ? await zoneMap(ZONES[id] ? id : part) : null;
+      if (gone || !obj.parent) return false;
+      const cell = (x, n) => Math.min(n - 1, Math.floor((x - Math.floor(x)) * n));
+      for (const o of list) {
+        if (o.userData.fsHairs) continue;
+        const t = [].concat(o.material)[0]?.map, at = t ? (u, v) => [u * t.repeat.x + t.offset.x, v * t.repeat.y + t.offset.y] : (u, v) => [u, v];
+        const fur = face ? (u, v) => { const [x, y] = at(u, v); return FACE_FUR[face.at[cell(y, face.h) * face.w + cell(x, face.w)]]; }
+          : z ? (u, v) => { const [x, y] = at(u, v), i = cell(y, z.H) * z.W + cell(x, z.W); return bare.some(b => z.share[b][i] > 100) ? 0 : 1; } : () => 1;
+        const m = await grow(THREE, o, part, {fur, U: obj.userData.sgU, share});
+        if (gone) return false;
+        o.userData.fsHairs = m || true;
+        if (m) { fresh = true; if (o.userData.fsFaces) trim(m, o.userData.fsFaces.off[o.userData.fsFaces.now]); }
+      }
+    }
+    for (const o of list) if (o.userData.fsHairs?.isMesh) tint(THREE, o.userData.fsHairs, strandRgb(now().parts[part]?.strand));
+    return fresh;
   }
   // an expression: only its own brows and eyelids are drawn, and "No ears" leaves out the triangles whose picture is the ears'
   function express(o, state) {
     const g = o.geometry, id = g.attributes.color_1, uv = g.attributes.uv, t = [].concat(o.material)[0]?.map, u = o.userData;
     if (!g.index || !uv || !t) return;
-    if (!u.fsFaces) u.fsFaces = {full: g.index.array.slice(), now: ''};
+    if (!u.fsFaces) u.fsFaces = {full: g.index.array.slice(), off: {}, now: ''};
     const F = u.fsFaces;
     if (F.now === state) return;
     F.now = state;
     if (!F[state]) {
       const ix = F.full, mask = HIDDEN[state], part = i => { const v = id ? id.getY(i) : 0; return v > 0 && v < 1 ? Math.round(v * 255) : v; };
       const off = i => { const n = part(i); return n > 10 && n < 29 && (mask >>> (n - 1)) & 1; }, ear = state === NO_EARS ? earsOf(g, ix, uv, t) : () => false;
-      const keep = [];
-      for (let i = 0; i < ix.length; i += 3) if (!off(ix[i]) && !(ear(ix[i]) && ear(ix[i + 1]) && ear(ix[i + 2]))) keep.push(ix[i], ix[i + 1], ix[i + 2]);
+      const keep = [], gone = F.off[state] = new Uint8Array(ix.length / 3);
+      for (let i = 0; i < ix.length; i += 3) if (!off(ix[i]) && !(ear(ix[i]) && ear(ix[i + 1]) && ear(ix[i + 2]))) keep.push(ix[i], ix[i + 1], ix[i + 2]); else gone[i / 3] = 1;
       F[state] = ix.slice().fill(ix[0]);                // the left-out triangles shrink to a point, so the count stays
       F[state].set(keep);
     }
     g.index.array.set(F[state]); g.index.needsUpdate = true;
+    if (u.fsHairs?.isMesh) trim(u.fsHairs, F.off[state]);
   }
   function earsOf(g, ix, uv, t) {
     const tr = [t.repeat.x, t.offset.x, t.repeat.y, t.offset.y];
@@ -258,21 +404,23 @@ export function create(root, host) {
     if (s !== sig) { sig = s; view.dress(w); }
     if (repaint) view.repaint(id => partAt[id] === repaint || repaint === 'all');
   }
-  // the suit's 3D view
-  async function makeView() {
+  // a 3D view of the suit: the live one, or a hidden one for the full fur picture (arms out, every hair, no idle)
+  async function makeView(shot) {
     const m = await import('./wardrobe/viewer.js' + host.ver);
     const bus = {on: () => () => {}, emit(n, d) { if (n === 'error') console.error('Fursuit 3D:', d); }};
     host.css('viewer.css');
-    return m.create({bus, host: {...host.models, npcLook: () => null}, t: T, css: host.css, prefs: {get: (k, d) => (k === 'armsOut' ? false : d), set() {}}, paint,
+    let v = null;
+    const own = shot ? (id, obj, THREE) => paint(id, obj, THREE, {v, share: 1, live: false}) : paint;
+    return (v = m.create({bus, host: {...host.models, npcLook: () => null}, t: T, css: host.css, prefs: {get: (k, d) => (k === 'armsOut' ? !!shot : k === 'idle' && shot ? false : d), set() {}}, paint: own,
         // Chase's suit and paws and the three-colour head are the Mascot models in another texture
         data: {item: id => { const g = host.models.models3d()?.manifest?.items?.jason?.[id === CHASE.head ? id : KIT[partAt[id]]];
-          return g && partAt[id] ? {part: g.slot || '', m3d: {web: g.src?.web || null, hd: g.src?.hd || null, hdp: g.src?.hdp || null, tint: null, layer: g.layer || '', hides: g.hides || []}} : null; }}});
+          return g && partAt[id] ? {part: g.slot || '', m3d: {web: g.src?.web || null, hd: g.src?.hd || null, hdp: g.src?.hdp || null, tint: null, layer: g.layer || '', hides: g.hides || []}} : null; }}}));
   }
   async function startView() {
     const stage = root.querySelector('[data-fs-stage]');
     if (!stage || view || building) return;
     building = (async () => {
-      const v = await makeView();
+      const v = await makeView(false);
       if (gone) { v.dispose(); return; }
       v.mount(stage);
       view = v;
@@ -284,6 +432,8 @@ export function create(root, host) {
 
   // ---- the panel
   const chip = c => `<span class="fs-chip" style="--c:${c}" aria-hidden="true"></span>`;
+  const tones = (F, tone, dis) => `<p class="fs-now"><strong>${tone ? `${esc(T(toneName(tone)))}</strong> · ${tone} · ${toneHex(tone).toUpperCase()}` : `${esc(T('Stock'))}</strong>`}${tone ? ` <button type="button" class="btn small quiet" data-fs-tone="0"${dis}>${esc(T('This colour back to stock'))}</button>` : ''}</p>
+        <div class="fs-pal">${GROUPS.map(g => `<div class="fs-grp"><h4>${esc(T(g))}</h4><div class="fs-sws">${TONES[g].map(n => `<button type="button" class="fs-sw${tone === n ? ' is-on' : ''}" style="--c:${toneHex(n)}" data-fs-tone="${n}" aria-pressed="${tone === n}" aria-label="${esc(T(toneName(n)))}" title="${esc(T(toneName(n)))}"${dis}></button>`).join('')}</div></div>`).join('')}</div>`;
   function panel() {
     const R = host.read(), on = host.exp(), x = now(), p = ui.part, v = x.parts[p], staged = !!pick(), dis = on ? '' : ' disabled';
     if (!R) return `<div class="callout">${esc(T('The outfit he has on can’t be read in this save.'))}</div>`;
@@ -292,6 +442,7 @@ export function create(root, host) {
     if (!R.on) return `<div class="callout" role="note">${esc(T(why || 'The outfit he has on can’t be read in this save.'))}</div>`;
     const kit = kitOf(p, v), places = placesOf(kit), rows = shown(x.parts, p);
     if (ui.zone >= places.length) ui.zone = 0;
+    const faces = p === 'head' && v && painted(kit), F = faces ? ui.face : -1, tone = F < 0 ? 0 : v.paint?.[F] || 0;
     const at = rows?.[ui.zone], sel = v?.rows ? at : -1;
     const tabs = PARTS.map(k => `<button type="button" class="ga-pill${k === p ? ' is-on' : ''}" data-fs-part="${k}" aria-pressed="${k === p}">${esc(T(NAME[k]))}</button>`).join('');
     const base = !v || !BASES[p] ? '' : `<label class="fs-field"><span>${esc(T('Base'))}</span><select data-fs-base${dis}>${BASES[p].map(([k, n]) => `<option value="${k}"${kit === k ? ' selected' : ''}>${esc(T(n))}</option>`).join('')}</select></label>`;
@@ -299,13 +450,27 @@ export function create(root, host) {
       : kit === ZONED ? 'This head has no iris in the game: its eyeballs are one flat colour.' : painted(kit) ? '' : p === 'tail' || p === 'feet' ? 'Mascot and Chase have the same one, in other colours.' : '';
     const face = p !== 'head' || !v ? '' : `<label class="fs-field"><span>${esc(T('Expression'))}</span><select data-fs-face${dis}>${FACES.map(([k, n]) => `<option value="${k}"${v.state === k ? ' selected' : ''}>${esc(T(n))}</option>`).join('')}</select></label>`;
     const zones = !v ? `<p class="note">${esc(T('This part is off.'))}</p>`
-      : `<div class="fs-zones" role="group" aria-label="${esc(T('Places to colour'))}">${places.map(([n], i) => `<button type="button" class="fs-zone${i === ui.zone ? ' is-on' : ''}" data-fs-zone="${i}" aria-pressed="${i === ui.zone}">${rows ? chip(hexOf(rows[i])) : ''}<span>${esc(T(n))}</span></button>`).join('')}</div>
-        <p class="note">${esc(T(places[ui.zone][1]))}</p>
+      : `<div class="fs-zones" role="group" aria-label="${esc(T('Places to colour'))}">${places.map(([n], i) => `<button type="button" class="fs-zone${F < 0 && i === ui.zone ? ' is-on' : ''}" data-fs-zone="${i}" aria-pressed="${F < 0 && i === ui.zone}">${rows ? chip(hexOf(rows[i])) : ''}<span>${esc(T(n))}</span></button>`).join('')}</div>
+        ${faces ? `<h3 class="fs-h">${esc(T('Face paint'))} <span class="fs-tag">${esc(T('PC with FURVERTS only'))}</span></h3>
+        <div class="fs-zones" role="group" aria-label="${esc(T('Face paint'))}">${FACE_PLACES.map((n, i) => `<button type="button" class="fs-zone" data-fs-sect="${i}" aria-pressed="${i === F}">${v.paint?.[i] ? chip(toneHex(v.paint[i])) : ''}<span>${esc(T(n))}</span></button>`).join('')}</div>` : ''}
+        ${faces && (F >= 0 || v.paint) ? `<p class="note">${esc(T('A save can’t hold face paint, so on a console this head keeps the game’s own paint. For your own colours on a console, use the head with three colour places. For PC, save a preset below and get its PC file.'))}</p>
+        <button type="button" class="btn small" data-fs-three${dis}>${esc(T('Use the three-colour head'))}</button>` : ''}
+        ${F >= 0 ? tones(F, tone, dis) : `<p class="note">${esc(T(places[ui.zone][1]))}</p>
         <p class="fs-now"><strong>${rows ? `${esc(T(NAMED[at] || groupOf(at)))}</strong> · ${at} · ${hexOf(at).toUpperCase()}` : `${esc(T('The game’s own paint'))}</strong>`}${v.rows ? ` <button type="button" class="btn small quiet" data-fs-stock${dis}>${esc(T('This colour back to stock'))}</button>` : ''}</p>
-        <div class="fs-pal">${GROUPS.map(g => `<div class="fs-grp"><h4>${esc(T(g))}</h4><div class="fs-sws">${SORTED[g].map(n => `<button type="button" class="fs-sw${sel === n ? ' is-on' : ''}" style="--c:${hexOf(n)}" data-fs-row="${n}" aria-pressed="${sel === n}" aria-label="${esc(T(NAMED[n] || g))} ${n}" title="${esc(T(NAMED[n] || g))} ${n}"${dis}></button>`).join('')}</div></div>`).join('')}</div>`;
+        <div class="fs-pal">${GROUPS.map(g => `<div class="fs-grp"><h4>${esc(T(g))}</h4><div class="fs-sws">${SORTED[g].map(n => `<button type="button" class="fs-sw${sel === n ? ' is-on' : ''}" style="--c:${hexOf(n)}" data-fs-row="${n}" aria-pressed="${sel === n}" aria-label="${esc(T(NAMED[n] || g))} ${n}" title="${esc(T(NAMED[n] || g))} ${n}"${dis}></button>`).join('')}</div></div>`).join('')}</div>`}`;
+    const hairs = !v ? '' : `<div class="fs-hairs"><h3 class="fs-h">${esc(T('Fur strands'))} <span class="fs-tag">${esc(T('PC with FURVERTS only'))}</span></h3>
+        <p class="note">${esc(T('The long loose hairs that stick out of the fur, not the fur under them. The game has 13 colours for them. A save can’t hold it, so a console shows the stock ones.'))}</p>
+        <p class="fs-now"><strong>${esc(T(v.strand ? TONE_NAMES[v.strand - 1] : 'Stock'))}</strong></p>
+        <div class="fs-sws" role="group" aria-label="${esc(T('Fur strands'))}">${[0, ...TONE_SET.keys()].map((_, n) => `<button type="button" class="fs-sw${n ? '' : ' fs-none'}${(v.strand || 0) === n ? ' is-on' : ''}" style="--c:rgb(${strandRgb(n)})" data-fs-strand="${n}" aria-pressed="${(v.strand || 0) === n}" aria-label="${esc(T(n ? TONE_NAMES[n - 1] : 'Stock'))}" title="${esc(T(n ? TONE_NAMES[n - 1] : 'Stock'))}"${dis}></button>`).join('')}</div>
+        <label class="fs-field fs-thick"><span>${esc(T('Fur strand density in the live 3D view'))} <output data-fs-thick-out>${thick()}%</output></span><input type="range" min="10" max="100" step="5" value="${thick()}" data-fs-thick aria-describedby="fs-thick-help"></label>
+        <p class="note" id="fs-thick-help">${esc(T('Only the 3D view. 100% is as thick as the tail, close to the game, and the heaviest for your computer.'))}</p>
+        <button type="button" class="btn small" data-fs-shot${ui.shooting ? ' disabled' : ''}>${esc(T(ui.shooting ? 'Drawing the picture…' : 'Full fur picture'))}</button>
+        <p class="note">${esc(T('Like a screenshot in the game: one still picture drawn in the background, arms out, with every hair at full density. The live view doesn’t change.'))}</p>
+        ${ui.shot ? `<figure class="fs-shot"><img src="${ui.shot}" alt="${esc(T('Jason in the fursuit, arms out, with full fur strands'))}"><figcaption><a class="btn small quiet" href="${ui.shot}" download="fursuit.png">${esc(T('Download picture'))}</a></figcaption></figure>` : ''}</div>`;
     const mine = presets();
     const saved = `<details class="fs-saved"${ui.saved ? ' open' : ''}><summary>${esc(T('Saved presets'))}</summary>${mine.map((m, i) => `<div class="fs-slot"><input type="text" maxlength="20" data-fs-name="${i}" value="${esc(m?.name || '')}" placeholder="${esc(T('Preset'))} ${i + 1}" aria-label="${esc(T('Name of preset'))} ${i + 1}">
-        <button type="button" class="btn small" data-fs-load="${i}"${m ? dis : ' disabled'}>${esc(T('Wear'))}</button><button type="button" class="btn small quiet" data-fs-keep="${i}">${esc(T(m ? 'Replace' : 'Save'))}</button></div>`).join('')}</details>`;
+        <button type="button" class="btn small" data-fs-load="${i}"${m ? dis : ' disabled'}>${esc(T('Wear'))}</button><button type="button" class="btn small quiet" data-fs-keep="${i}">${esc(T(m ? 'Replace' : 'Save'))}</button><button type="button" class="btn small quiet" data-fs-pc="${i}"${m ? '' : ' disabled'}>${esc(T('PC file'))}</button></div>`).join('')}
+      <p class="note">${esc(T('PC file: put it in the FURVERTS folder (VODKA, plugins, Kerosene, addons, furverts). It takes the place of the saved preset with that number in the mod’s menu, and it keeps the face paint and the fur strands.'))}</p></details>`;
     const slots = (host.slots() || []).filter(s => s.listed);
     return `${on ? '' : `<p class="note fs-exp">${esc(T(host.expText))}</p>`}
       <label class="toggle fs-wear"><input type="checkbox" role="switch" data-fs-wear ${staged ? 'checked' : ''}${dis}><span class="track" aria-hidden="true"></span> <strong>${esc(T('Put this fursuit on Jason'))}</strong></label>
@@ -313,11 +478,42 @@ export function create(root, host) {
       <div class="fs-tabs" role="group" aria-label="${esc(T('Parts of the suit'))}">${tabs}</div>
       ${p === 'body' ? `<button type="button" class="btn small" data-fs-match${dis}>${esc(T('Match every part to the body'))}</button>`
         : `<label class="toggle"><input type="checkbox" role="switch" data-fs-has ${v ? 'checked' : ''}${dis}><span class="track" aria-hidden="true"></span> ${esc(T('Wear this part'))}</label>`}
-      ${base}${about ? `<p class="note">${esc(T(about))}</p>` : ''}${face}${zones}
-      ${v?.rows ? `<button type="button" class="btn small quiet" data-fs-reset>${esc(T('Reset this part’s colours to stock'))}</button>` : ''}
+      ${base}${about ? `<p class="note">${esc(T(about))}</p>` : ''}${face}${zones}${hairs}
+      ${v?.rows || v?.paint || v?.strand ? `<button type="button" class="btn small quiet" data-fs-reset>${esc(T('Reset this part’s colours to stock'))}</button>` : ''}
       ${saved}
       ${slots.length ? `<label class="fs-field"><span>${esc(T('Also keep the suit as a saved outfit'))}</span><select data-fs-slot${staged ? dis : ' disabled'}><option value="">${esc(T('No'))}</option>${slots.map(s => `<option value="${esc(s.slot)}"${x.slot === s.slot ? ' selected' : ''}>${esc(T('Outfit {0}').replace('{0}', s.number))}${s.empty ? ' · ' + esc(T('Empty')) : s.name ? ' · ' + esc(s.name) : ''}</option>`).join('')}</select></label>
       <p class="note">${esc(T('A saved outfit keeps the suit and the expression, but in the game’s own colours: the game has no place for custom colours there.'))}</p>` : ''}`;
+  }
+  // the full fur picture, as a screenshot in the game: a hidden 3D view of its own, arms out and the whole body from the
+  // front, every hair grown (as thick as the tail's), drawn once and thrown away. The live view is left as it is
+  async function shoot() {
+    if (ui.shooting) return;
+    ui.shooting = true; draw();
+    const box = document.createElement('div');
+    box.className = 'wdx fs-offstage';
+    box.setAttribute('aria-hidden', 'true');
+    document.body.append(box);
+    let v = null;
+    try {
+      v = await makeView(true);
+      if (gone) return;
+      v.mount(box);
+      const dressed = v.dress(worn());
+      await v.setCharacter('jason');
+      await dressed;
+      await v.dress(worn());
+      await settled();
+      v.camera('full', {instant: true});
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const blob = await v.renderTo(1000, 1500, {scale: PHONE() ? 1 : 2});
+      if (gone) return;
+      if (blob) { if (ui.shot) URL.revokeObjectURL(ui.shot); ui.shot = URL.createObjectURL(blob); }
+    } catch (e) { console.error('Fursuit picture:', e); }
+    finally {
+      try { v?.dispose(); } catch { /* gone */ }
+      box.remove();
+      if (!gone) { ui.shooting = false; draw(); }
+    }
   }
   // four presets kept in this browser, as many as the game's menu has
   function presets() {
@@ -345,8 +541,20 @@ export function create(root, host) {
     const b = e.target.closest?.('button');
     if (!b || !root.contains(b)) return;
     const d = b.dataset;
-    if (d.fsPart) { ui.part = d.fsPart; ui.zone = 0; view?.camera(CAMERA[ui.part]); draw(); }
-    else if (d.fsZone !== undefined) { ui.zone = Number(d.fsZone); draw(); }
+    if (d.fsPart) { ui.part = d.fsPart; ui.zone = 0; ui.face = -1; view?.camera(CAMERA[ui.part]); draw(); }
+    else if (d.fsZone !== undefined) { ui.zone = Number(d.fsZone); ui.face = -1; draw(); }
+    else if (d.fsSect !== undefined) { ui.face = Number(d.fsSect); draw(); }
+    else if (d.fsTone !== undefined) { change(x => { const h = x.parts.head, a = h.paint || Array(14).fill(0); a[ui.face] = Number(d.fsTone); h.paint = a; }); show('head'); }
+    else if ('fsShot' in d) shoot();
+    else if (d.fsStrand !== undefined) { change(x => { x.parts[ui.part].strand = Number(d.fsStrand); }); show(ui.part); }
+    else if ('fsThree' in d) {                          // the face paint's coat, cheeks and brows as that head's three tints
+      change(x => { const h = x.parts.head, own = matched(bodyOf(x.parts), ZONED); kept[h.kit] = {rows: h.rows, paint: h.paint}; x.parts.head = {kit: ZONED, state: h.state, ...(h.strand ? {strand: h.strand} : {}), rows: [0, 1, 5].map((s, i) => (h.paint?.[s] ? nearRow(toneRgb(h.paint[s])) : own[i]))}; });
+      ui.zone = 0; ui.face = -1; show('head');
+    }
+    else if (d.fsPc !== undefined) {
+      const i = Number(d.fsPc), m = presets()[i];
+      if (m) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([furFile(m.parts, m.name)], {type: 'application/octet-stream'})); a.download = `wardrobe-${i + 1}.fur`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+    }
     else if (d.fsRow !== undefined) { change(x => { const r = [...(shown(x.parts, ui.part) || [0])]; r[ui.zone] = Number(d.fsRow); x.parts[ui.part].rows = r; }); show(ui.part); }
     else if (d.fsPreset !== undefined) { const slot = pick()?.slot; set({parts: JSON.parse(JSON.stringify(PRESETS[Number(d.fsPreset)][1])), slot}); show('all'); }
     else if ('fsMatch' in d) {                          // a head in its own paint keeps it
@@ -354,7 +562,7 @@ export function create(root, host) {
       show('all');
     }
     else if ('fsStock' in d) { change(x => { const v = x.parts[ui.part], s = STOCK[kitOf(ui.part, v)]; if (s) v.rows[ui.zone] = s[ui.zone]; if (!s || v.rows.every((n, i) => n === s[i])) delete v.rows; }); show(ui.part); }
-    else if ('fsReset' in d) { change(x => { delete x.parts[ui.part].rows; }); show(ui.part); }
+    else if ('fsReset' in d) { change(x => { delete x.parts[ui.part].rows; delete x.parts[ui.part].paint; delete x.parts[ui.part].strand; }); show(ui.part); }
     else if (d.fsLoad !== undefined) { const m = presets()[Number(d.fsLoad)], slot = pick()?.slot; if (m) { ui.saved = true; set({parts: m.parts, slot}); show('all'); } }
     else if (d.fsKeep !== undefined) { const i = Number(d.fsKeep); ui.saved = true; keepPreset(i, {name: root.querySelector(`[data-fs-name="${i}"]`)?.value.trim() || `${T('Preset')} ${i + 1}`, parts: now().parts}); draw(); }
   }
@@ -365,10 +573,11 @@ export function create(root, host) {
     else if ('fsBase' in d) {                           // each base keeps the colours it was given
       change(x => {
         const v = x.parts[ui.part], was = kitOf(ui.part, v), next = el.value;
-        kept[was] = {rows: v.rows};
+        kept[was] = {rows: v.rows, paint: v.paint};
         v.kit = next;
         const r = next in kept ? kept[next].rows : painted(next) ? null : v.rows || next === ZONED ? matched(ui.part === 'body' ? (was === CHASE.body ? [v.rows[0], v.rows[2], v.rows[1]] : v.rows) : bodyOf(x.parts), next) : null;
         if (r) v.rows = r; else delete v.rows;
+        if (kept[next]?.paint) v.paint = kept[next].paint; else delete v.paint;
       });
       show(ui.part);
     }
@@ -377,10 +586,20 @@ export function create(root, host) {
   }
   root.addEventListener('click', onClick);
   root.addEventListener('change', onChange);
+  function onInput(e) {
+    if (!('fsThick' in e.target.dataset)) return;
+    const n = Number(e.target.value);
+    try { localStorage.setItem(THICK, String(n)); } catch { /* not kept */ }
+    const o = root.querySelector('[data-fs-thick-out]');
+    if (o) o.textContent = `${n}%`;
+  }
+  root.addEventListener('input', onInput);
+  let thickTimer = 0;
+  root.addEventListener('change', e => { if ('fsThick' in e.target.dataset) { clearTimeout(thickTimer); thickTimer = setTimeout(() => regrow(Number(e.target.value) / 100), 150); } });
   draw();
   return {
     update() { draw(); show('all'); },
     stats: () => view?.stats() || null,
-    close() { gone = true; root.removeEventListener('click', onClick); root.removeEventListener('change', onChange); view?.dispose(); view = null; },
+    close() { gone = true; if (ui.shot) URL.revokeObjectURL(ui.shot); root.removeEventListener('click', onClick); root.removeEventListener('change', onChange); root.removeEventListener('input', onInput); view?.dispose(); view = null; },
   };
 }

@@ -1795,9 +1795,9 @@ export function create(ctx = {}) {
   function on(name, fn) { const n = name.includes(':') ? name : `viewer:${name}`; return bus ? bus.on(n, fn) : () => {}; }
   function wear(id) { if (!HEX8.test(id || '') || want.some(p => p.id === id)) return Promise.resolve(); return dress([...want, {id, hidden: false}]); }
 
-  // a drawn piece painted again (ctx.paint), and one frame for what it changed
+  // a drawn piece painted again (ctx.paint), and one frame for what it changed; more: meshes came with it (the layer masks again)
   function repaint(wanted) { for (const id of slots.keys()) { const r = view?.slots.get(id)?.root; if (r && wanted(id)) ctx.paint?.(id, r, M.THREE); } }
-  function redraw() { still.go = false; view?.render(); }
+  function redraw(more) { still.go = false; if (more) afterChange(); else view?.render(); }
 
   function dispose() {
     disposed = true;

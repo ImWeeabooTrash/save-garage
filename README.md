@@ -157,6 +157,8 @@ detail for each area is in [What you can change](#what-you-can-change).
   code** in Tools & hair.
 - **Fursuit** (experimental): Jason's Mascot or Chase fursuit in your own colours, part by part, with its expression,
   in its own 3D view. Not tested on a console yet; the colours stay until he changes clothes in the game.
+  Face paint and the fur strands' colours show in the 3D view only (no save holds them), and a design can go into a
+  preset file for the FURVERTS mod on PC.
 
 **Money, guns and stats**
 - Bank, Family Savings and cash for both characters, kept spendable; ammo refilled to a full load; consumables maxed.

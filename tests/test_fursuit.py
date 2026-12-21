@@ -114,6 +114,25 @@ class Write(unittest.TestCase):
             back, _ = F.apply(out, edit({**FOX, 'head': {'kit': kit}}))                  # and the game's own paint again
             self.assertEqual(F.colour_of(entries(back)[kit]), ('fcef23e3', (255, 255, 255)))
 
+    def test_face_paint_is_checked_and_left_out(self):
+        head = {'kit': 'c69879c5', 'state': '773228e0'}
+        want, _ = F.apply(save(), edit({**FOX, 'head': head}))
+        got, _ = F.apply(save(), edit({**FOX, 'head': {**head, 'paint': [0] * 7 + [88] + [0] * 6}}))
+        self.assertEqual(got, want)
+        for bad in ({**head, 'paint': [1] * 13}, {**head, 'paint': [256] * 14}, {'kit': F.ZONED, 'paint': [1] * 14}):
+            with self.assertRaises(fl.FeatureError) as x:
+                F.apply(save(), edit({**FOX, 'head': bad}))
+            self.assertEqual(str(x.exception), 'bad_request')
+
+    def test_fur_strands_are_checked_and_left_out(self):
+        want, _ = F.apply(save(), edit(FOX))
+        got, _ = F.apply(save(), edit({k: {**v, 'strand': 11} for k, v in FOX.items()}))
+        self.assertEqual(got, want)
+        for bad in (14, -1, True, '3', None):
+            with self.assertRaises(fl.FeatureError) as x:
+                F.apply(save(), edit({**FOX, 'body': {**FOX['body'], 'strand': bad}}))
+            self.assertEqual(str(x.exception), 'bad_request')
+
     def test_chase_pieces(self):
         chase = {'body': {'kit': '408405aa'}, 'head': {'kit': 'c69879c5', 'state': 'd9e5ee46'}, 'hands': {'kit': '31e1a092', 'rows': [1, 2, 3]}, 'tail': {'rows': [57, 6]}}
         out, _ = F.apply(save(), edit(chase))
