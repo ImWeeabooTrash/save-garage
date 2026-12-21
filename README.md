@@ -29,7 +29,7 @@
   and findings, and hear about new releases first.
 </p>
 
-**Save Garage is a free, open-source save editor for GTA VI (GTA 6) story mode.** Change your money, ammo and guns,
+**Save Garage is a free, open-source save editor for GTA VI (GTA 6) story mode, on PS5 and Xbox.** Change your money, ammo and guns,
 cars and their parts, Lucia's and Jason's clothes and looks, stats, levels and the 100% checklist, and even play as
 Mandy, Vicki and other characters (experimental). You run it on your own computer, it shows how far every edit has
 been tested, and it backs up your original save before anything changes.
