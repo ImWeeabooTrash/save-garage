@@ -19749,16 +19749,14 @@
   // 1.68.0 (jamiehexum, twice: "windshield to pure black is shown only and doesn't show in game"): these swatches set
   // the 3D preview, not the save. Written window tint comes from the game's own tint options (the Window tint group
   // that shows once Save Garage has this car's tint data). Pure black is a preview look only: the game does not store
-  // a fully black windscreen, so it can be looked at here but is never written. Said under the preview so the bare
-  // "Shown only" label stops reading as a bug.
-  const GE_TINT_NOTE = 'These change the 3D preview only; they are not saved. Save Garage saves window tint as the game’s own tint options, which show under Window tint once it has this car’s tint data. Pure black is a preview look: the game does not store a fully black windscreen, so it shows here but is not written.';
-  const geTintNote = () => `<p class="note ge-tint-note">${esc(T(GE_TINT_NOTE))}</p>`;
+  // a fully black windscreen, so it can be looked at here but is never written. The note below each window-tint
+  // preview (GE_TINT_NOTE) says so, so the bare "Shown only" label stops reading as a bug.
   // 1.68.0 (Discord: a user hunted for a police car's light colour and siren in the Lights tab and found them only
-  // under More tools, Workbench): for a police car, say where those controls are, so they are not hidden. The 3D
-  // preview's flashing pattern and siren sound are in the Workbench; the roof light bar, department livery and flash
-  // colour (Highway Patrol blue) are under Lights and siren in Customize.
-  const stPoliceSignpost = car => (car?.v?.sirenEdit || car?.a?.police)
-    ? `<p class="st-note st-police-signpost">${esc(T('Looking for the police lights or siren? The flashing light pattern and the siren sound are on this car’s 3D preview, under More tools, then Workbench. The roof light bar, the department livery and the flashing colour, such as the Highway Patrol’s blue, are under Lights and siren in Customize. They are not in this window tint list.'))}</p>` : '';
+  // under More tools, Workbench): the lights panels carry a signpost (POLICE_SIGNPOST) for a police car, saying the
+  // flashing pattern and siren sound are on the 3D preview in the Workbench, and the roof light bar, department livery
+  // and flash colour (Highway Patrol blue) are under Lights and siren in Customize.
+  // Both texts are inlined at each use (not shared consts or helpers): the studio node tests eval slices of this file,
+  // so anything a slice uses must live inside it or be a test stub, and GE_TINTS is already a stub.
   // the Mod shop's part groups (1.53.0): [key, name, the slots in it, icon]
   // 1.57.0 (garage.py MODS 1.57.0 SLOTS; experimental, not tested on a PS5): canards, roof scoop, side steps, induction,
   // hood catches, tyre lettering and the interior (steering wheel, seats, shifter, plaque, roll cage)
@@ -19986,7 +19984,7 @@
             paint: () => `${sw.length ? `<section class="ge-sec"><h4 class="ge-sec-h" id="ge-paint-h">${ic('palette')}Paint <span class="ge-only">${esc(T('Shown only, not written'))}</span></h4><div role="radiogroup" aria-labelledby="ge-paint-h" class="gp-swatches">${sw.map((c, i) => `<button type="button" class="gp-sw ge-sw" role="radio" aria-checked="${c === paint}" tabindex="${c === paint || (!sw.includes(paint) && i === 0) ? 0 : -1}" data-act="ge-paint" data-rgb="${c}" style="--sw:${c}" aria-label="${esc(`${T('Paint colour')} ${c}`)}" title="${c}" ${dis}></button>`).join('')}</div></section>` : ''}
               ${geFinishUi(s.file, car, false)}
               <section class="ge-sec"><h4 class="ge-sec-h" id="ge-tint-h">${ic('eye')}Window tint <span class="ge-only">${esc(T('Shown only, not written'))}</span></h4>
-                <div class="ge-chips" role="radiogroup" aria-labelledby="ge-tint-h">${GE_TINTS.map((t, i) => `<button type="button" class="ge-chip" role="radio" aria-checked="${(E.tint[car.id] || 0) === i}" data-act="ge-tint" data-tint="${i}" ${dis}>${esc(T(t))}</button>`).join('')}</div>${geTintNote()}</section>
+                <div class="ge-chips" role="radiogroup" aria-labelledby="ge-tint-h">${GE_TINTS.map((t, i) => `<button type="button" class="ge-chip" role="radio" aria-checked="${(E.tint[car.id] || 0) === i}" data-act="ge-tint" data-tint="${i}" ${dis}>${esc(T(t))}</button>`).join('')}</div><p class="note ge-tint-note">${esc(T('These change the 3D preview only; they are not saved. Save Garage saves window tint as the game’s own tint options, which show under Window tint once it has this car’s tint data. Pure black is a preview look: the game does not store a fully black windscreen, so it shows here but is not written.'))}</p></section>
               ${plate}`,
             more: () => `${pmPanel(s, car, src, 'more')}${details}<p class="ge-fine">${esc(T(GE_EXP))} Save edits, at the bottom of the page, writes them.</p>`,
           })[MMT.tab] || (() => ''))()}</div>
@@ -20200,7 +20198,7 @@
           <p class="st-note">${PM_BADGE} ${esc(T(ST_MINE))}</p>`,
         paint: (sw.length ? `<h4 class="st-gh">${esc(T('Paint'))} <span class="st-only">${esc(T('Shown only, not written'))}</span></h4><div class="st-sw">${sw.map(c => `<button type="button" class="st-swb${c === paint ? ' is-on' : ''}" data-act="ge-paint" data-rgb="${c}" style="--sw:${c}" aria-label="${esc(`${T('Paint colour')} ${c}`)}" title="${c}"></button>`).join('')}</div>` : '') + geFinishUi(s.file, car, true),
         presets: stPreUi(s, car, live, X) + stPresetUi(s, car),
-        lights: `${car.kind === 'add' && canWrite ? `<div class="st-siren">${gaSirenCtl(s.file, null, car.key, car.a)}</div>` : ''}${stPoliceSignpost(car)}<h4 class="st-gh">${esc(T('Window tint'))} <span class="st-only">${esc(T('Shown only, not written'))}</span></h4><div class="st-chips">${GE_TINTS.map((t, i) => `<button type="button" class="st-chip${(E.tint[car.id] || 0) === i ? ' is-on' : ''}" data-act="ge-tint" data-tint="${i}">${esc(T(t))}</button>`).join('')}</div>${geTintNote()}`,
+        lights: `${car.kind === 'add' && canWrite ? `<div class="st-siren">${gaSirenCtl(s.file, null, car.key, car.a)}</div>` : ''}${(car?.v?.sirenEdit || car?.a?.police) ? `<p class="st-note st-police-signpost">${esc(T('Looking for the police lights or siren? The flashing light pattern and the siren sound are on this car’s 3D preview, under More tools, then Workbench. The roof light bar, the department livery and the flashing colour, such as the Highway Patrol’s blue, are under Lights and siren in Customize. They are not in this window tint list.'))}</p>` : ''}<h4 class="st-gh">${esc(T('Window tint'))} <span class="st-only">${esc(T('Shown only, not written'))}</span></h4><div class="st-chips">${GE_TINTS.map((t, i) => `<button type="button" class="st-chip${(E.tint[car.id] || 0) === i ? ' is-on' : ''}" data-act="ge-tint" data-tint="${i}">${esc(T(t))}</button>`).join('')}</div><p class="note ge-tint-note">${esc(T('These change the 3D preview only; they are not saved. Save Garage saves window tint as the game’s own tint options, which show under Window tint once it has this car’s tint data. Pure black is a preview look: the game does not store a fully black windscreen, so it shows here but is not written.'))}</p>`,
         plate: stPlateUi(s, car),
         trunk: k === 'trunk' ? stTrunkUi(s, car) : '',
         more: `${stStatsUi(s, car)}<h4 class="st-gh">${PM_BADGE} ${esc(T('More tools'))}</h4><button type="button" class="st-row" data-act="st-exit" data-to="merge"><span class="st-row-n">${esc(T('Workbench: parts from other cars'))}</span><span class="st-row-v"></span>${ic('chevron-right')}</button>${stDetails(s, car)}`,
@@ -22367,8 +22365,8 @@
         presets: stPreUiHq(s, car, hq, CH, X),
         // PR #391 (zemabinks): a lamp tint the model's own lists leave out gets the Mod shop's row here; a slot the game
         // manages itself (locked) can't be opened from it, as the Mod shop's own list can't change it
-        lights: stPoliceSignpost(car) + (CH ? stLightUi(s, car, CH, sl => car.v?.mods?.slots?.[sl.slot]?.locked ? row(sl).replace('data-act="st-open"', `data-act="st-open" disabled title="${esc(T(ERR.save_mod_slot_locked))}"`) : row(sl)) : '') +
-          (CH && MMHQ.game?.tint ? '' : `<h4 class="st-gh">${esc(T('Window tint'))} <span class="st-only">${esc(T('Shown only'))}</span></h4><div class="st-chips">${GE_TINTS.map((t, i) => `<button type="button" class="st-chip${(E.tint[car.id] || 0) === i ? ' is-on' : ''}" data-act="ge-tint" data-tint="${i}">${esc(T(t))}</button>`).join('')}</div>${geTintNote()}`),
+        lights: ((car?.v?.sirenEdit || car?.a?.police) ? `<p class="st-note st-police-signpost">${esc(T('Looking for the police lights or siren? The flashing light pattern and the siren sound are on this car’s 3D preview, under More tools, then Workbench. The roof light bar, the department livery and the flashing colour, such as the Highway Patrol’s blue, are under Lights and siren in Customize. They are not in this window tint list.'))}</p>` : '') + (CH ? stLightUi(s, car, CH, sl => car.v?.mods?.slots?.[sl.slot]?.locked ? row(sl).replace('data-act="st-open"', `data-act="st-open" disabled title="${esc(T(ERR.save_mod_slot_locked))}"`) : row(sl)) : '') +
+          (CH && MMHQ.game?.tint ? '' : `<h4 class="st-gh">${esc(T('Window tint'))} <span class="st-only">${esc(T('Shown only'))}</span></h4><div class="st-chips">${GE_TINTS.map((t, i) => `<button type="button" class="st-chip${(E.tint[car.id] || 0) === i ? ' is-on' : ''}" data-act="ge-tint" data-tint="${i}">${esc(T(t))}</button>`).join('')}</div><p class="note ge-tint-note">${esc(T('These change the 3D preview only; they are not saved. Save Garage saves window tint as the game’s own tint options, which show under Window tint once it has this car’s tint data. Pure black is a preview look: the game does not store a fully black windscreen, so it shows here but is not written.'))}</p>`),
         plate: car.kind === 'car' && car.v.plateEdit && car.v.key ? `<h4 class="st-gh">${esc(T('Plate text'))}</h4><div class="st-plate">${gaPlateCtl(s.file, car.v, 'st-car')}</div>` : '',
         more: `<h4 class="st-gh">${PM_BADGE} ${esc(T('More tools'))}</h4><button type="button" class="st-row" data-act="st-exit" data-to="merge"><span class="st-row-n">${esc(T('Workbench: parts from other cars'))}</span><span class="st-row-v"></span>${ic('chevron-right')}</button>`,
       }[k] || '') + (k === 'car' && CH ? stHandUiHq(s, car, CH, X) : '') + (k === 'car' ? stArmorUi(s, car) : '');
