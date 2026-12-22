@@ -50,7 +50,9 @@ export const LIMIT_MSG = Object.freeze({
   unowned_garment: 'Turn on Experimental options to write this one.',
   unwritten_garment: 'Turn on Experimental options to write this one.'});
 export const HEX8 = /^[0-9a-f]{8}$/;
-const TILE_MIN = 108, TILE_GAP = 8, ROW_TEXT = 46, BUFFER = 2;     // grid metrics (a tile is square plus its text)
+// npcpanelredesign-168: the same generous metric as the "Your wardrobe" grid (browse.js GRID), so the two tabs size
+// their tiles the same: ~2-3 across depending on width, a square studio thumbnail over two lines of text.
+const TILE_MIN = 112, TILE_GAP = 12, ROW_TEXT = 50, BUFFER = 2;     // grid metrics (a tile is square plus its text)
 const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const icon = (name, cls = '') => `<svg class="icon${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
@@ -171,9 +173,9 @@ export function create(ctx = {}) {
         : `<span class="wdx-oc-pic wdx-is-ph">${icon(e.hasModel ? 'cube' : 'eyeoff', 'wdx-oc-ic')}</span>`;
     const no3d = e.hasModel ? '' : `<span class="wdx-oc-pill">${icon('eyeoff')}<span>No 3D</span></span>`;
     return `<button type="button" class="wdx-oc-tile${previewId === e.id ? ' wdx-is-preview' : ''}" role="gridcell" data-wdx-oc-try data-wdx-id="${esc(e.id)}" data-wdx-who="${esc(e.who)}" title="${esc(tr('Try on'))}: ${esc(e.name)}" data-no-i18n>
-      ${pic}
+      <span class="wdx-oc-picwrap">${pic}<span class="wdx-oc-badges">${no3d}</span></span>
       <span class="wdx-oc-txt"><span class="wdx-oc-name" data-no-i18n>${esc(e.name)}</span><span class="wdx-oc-hash" data-no-i18n>${esc(e.id)}</span></span>
-      <span class="wdx-oc-marks">${no3d}<span class="wdx-oc-limit" data-wdx-oc-limit hidden></span></span>
+      <span class="wdx-oc-limit" data-wdx-oc-limit hidden></span>
     </button>`;
   }
   function paint() {
@@ -287,28 +289,46 @@ export function create(ctx = {}) {
     el = hostEl;
     if (!el || typeof document === 'undefined') return;
     if (ctx.css) ctx.css('browse-other.css');
+    // npcpanelredesign-168: match the clean "Your wardrobe" tab. The non-scroll chrome (one short line, the two long
+    // intros and the red warning tucked into the app's own "How it works" folds, the character toggle, the search, the
+    // category cards and the add-by-code fold) stays on top; the windowed tile grid gets the rest of the panel as one
+    // smooth scroll, so there are no nested scroll strips and the clothes are the hero.
     el.insertAdjacentHTML('beforeend', `<div class="wdx-oc" data-wdx-oc-root hidden>
-      <p class="wdx-oc-intro">Every clothing item in the game, other characters’ pieces included. Try one on, or paste any item code below. Some have no 3D model yet. You can force a piece the game did not give you, so please read the warning below.</p>
-      <p class="wdx-oc-intro wdx-oc-hint">These are NPC-only and other non-shop garments, so a piece can be experimental and may not show in the game yet. A forced NPC piece only applies when you turn on Try NPC-only clothes in Wear it now.</p>
-      <div class="wdx-oc-chars" data-wdx-oc-chars role="group" aria-label="Character">${CHARS.map(([k, l]) => `<button type="button" class="wdx-oc-charb" data-wdx-oc-char="${k}" aria-pressed="false">${esc(l)}</button>`).join('')}</div>
-      <div class="wdx-oc-search">${icon('search', 'wdx-oc-sicon')}
-        <input type="search" class="wdx-oc-q" data-wdx-oc-q placeholder="Search every piece" aria-label="Search every piece" autocomplete="off" spellcheck="false" enterkeyhint="search">
-        <button type="button" class="wdx-oc-qx" data-wdx-oc-qx aria-label="Clear the search" hidden>${icon('x')}</button>
+      <div class="wdx-oc-top">
+        <p class="wdx-oc-lead">Every clothing item in the game, other characters’ pieces included. Try one on, or add a code.</p>
+        <div class="wdx-oc-meta">
+          <details class="wd3-fold wdx-oc-fold"><summary>${icon('chevron-down')}<span>How it works</span></summary>
+            <div class="wd3-fold-body">
+              <p>Every clothing item in the game, other characters’ pieces included. Try one on, or paste any item code below. Some have no 3D model yet. You can force a piece the game did not give you, so please read the warning below.</p>
+              <p>These are NPC-only and other non-shop garments, so a piece can be experimental and may not show in the game yet. A forced NPC piece only applies when you turn on Try NPC-only clothes in Wear it now.</p>
+            </div>
+          </details>
+          <details class="wd3-fold wdx-oc-fold wdx-oc-cautionfold"><summary>${icon('sign-caution')}<span>Warning: forcing a piece the game did not give you</span></summary>
+            <div class="wd3-fold-body">
+              <p>This can make the outfit not show in the game, load a default look or a wrong skin, not carry to a console, or in rare cases stop a save loading. It is best effort from community data, it changes the bytes in your save, and it is not tested on a console. Keep a backup first.</p>
+            </div>
+          </details>
+        </div>
+        <div class="wdx-oc-chars" data-wdx-oc-chars role="group" aria-label="Character">${CHARS.map(([k, l]) => `<button type="button" class="wdx-oc-charb" data-wdx-oc-char="${k}" aria-pressed="false">${esc(l)}</button>`).join('')}</div>
+        <div class="wdx-oc-search">${icon('search', 'wdx-oc-sicon')}
+          <input type="search" class="wdx-oc-q" data-wdx-oc-q placeholder="Search every piece" aria-label="Search every piece" autocomplete="off" spellcheck="false" enterkeyhint="search">
+          <button type="button" class="wdx-oc-qx" data-wdx-oc-qx aria-label="Clear the search" hidden>${icon('x')}</button>
+        </div>
+        <div class="wdx-oc-cats" data-wdx-oc-filters role="group" aria-label="Category"></div>
+        <details class="wd3-fold wdx-oc-fold wdx-oc-addfold"><summary>${icon('chevron-down')}<span>Add any item</span></summary>
+          <div class="wd3-fold-body">
+            <div class="wdx-oc-addrow">
+              <input type="text" id="wdx-oc-add" class="wdx-oc-addinput" data-wdx-oc-add placeholder="Type or paste an item code (8 hex)" aria-label="Add any item" autocomplete="off" spellcheck="false" maxlength="10">
+              <button type="button" class="btn small primary wdx-oc-addb" data-wdx-oc-addtry disabled>Try on</button>
+            </div>
+            <div class="wdx-oc-addinfo" data-wdx-oc-addinfo hidden></div>
+          </div>
+        </details>
       </div>
-      <div class="wdx-oc-filters" data-wdx-oc-filters role="group" aria-label="Category"></div>
       <div class="wdx-oc-scroll" data-wdx-oc-scroll tabindex="0">
         <div class="wdx-oc-space" data-wdx-oc-space role="grid" aria-label="NPC clothes"></div>
         <p class="wdx-oc-empty" data-wdx-oc-empty hidden>Nothing matches. Try fewer words, another category or fewer filters.</p>
         <p class="wdx-oc-loading" data-wdx-oc-loading>Loading the wardrobe…</p>
-      </div>
-      <div class="wdx-oc-add">
-        <div class="wdx-oc-force-warn" role="alert"><strong class="wdx-oc-force-head">Warning: forcing a piece the game did not give you</strong><span class="wdx-oc-force-body">This can make the outfit not show in the game, load a default look or a wrong skin, not carry to a console, or in rare cases stop a save loading. It is best effort from community data, it changes the bytes in your save, and it is not tested on a console. Keep a backup first.</span></div>
-        <label class="wdx-oc-addlabel" for="wdx-oc-add">Add any item</label>
-        <div class="wdx-oc-addrow">
-          <input type="text" id="wdx-oc-add" class="wdx-oc-addinput" data-wdx-oc-add placeholder="Type or paste an item code (8 hex)" aria-label="Add any item" autocomplete="off" spellcheck="false" maxlength="10">
-          <button type="button" class="btn small primary wdx-oc-addb" data-wdx-oc-addtry disabled>Try on</button>
-        </div>
-        <div class="wdx-oc-addinfo" data-wdx-oc-addinfo hidden></div>
       </div>
     </div>`);
     box = el.querySelector('[data-wdx-oc-root]');
