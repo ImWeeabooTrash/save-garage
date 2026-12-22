@@ -120,6 +120,7 @@
       <li><strong>${USER_DATA_ONLY}</strong> <span class="why">${USER_DATA_WHY}</span></li>
       <li><strong>Close GTA VI first.</strong> <span class="why">Close the game on the PS5 before you delete its save and send. A game left open or in rest mode still has the old save, and can save it again over your edits.</span></li>
       <li><strong>${esc(`Stopped at 0 of ${total} files?`)}</strong> <span>Your GTA VI saves are still on the PS5. Delete them on the PS5 first, then send again.</span></li></ul>
+    <p class="note send-musts-count">${esc(`The transfer counts ${total} files because that is every save slot inside your one GTA VI save. It does not mean ${total} saves are changed: only the save you edited is changed, the rest go back exactly as they were, and you delete the one GTA VI save on the PS5, not each slot.`)}</p>
     <button class="link musts-why" type="button" data-act="musts-why" aria-expanded="${!!S.mustsWhy}">${S.mustsWhy ? 'Less help' : 'Why?'}</button></div>`;
   // 1.52.0: an edited Autosave is the one edit players lost (presidentsdaughter, 6 Dec 2026: "Fix Lucia's look" on the
   // Autosave of Credit Check changed nothing on her PS5, the same fix on a manual save of it took the piercings away).
@@ -176,7 +177,8 @@
   const sendFailedSafe = (st, job) => job?.kind === 'upload' && job.status === 'error' && job.error?.code !== 'incomplete_backup' && st?.backupReady !== false
     ? `<div class="callout send-safe-after" role="status" data-send-failed-safe><strong>Your save is safe on this computer.</strong>
         <p>The send-back didn’t finish, but nothing is lost: your original save, its backup and your edits are still on this computer. If you already deleted the save on your PS5, send it again and the PS5 gets your edited save.</p>
-        <div class="row"><button class="btn primary" type="button" data-act="upload" ${running() || (keyBlock(st) && !keyGateable(st)) ? 'disabled' : ''}>${ic('send', 1)}Send it again</button>${onThisComputer() ? folderButton('open') : ''}</div></div>` : '';
+        <p>Save Garage keeps a dated backup of every download, so you can send this save again whenever the transfer is free. A failed send-back deletes nothing here. Your earlier downloads and backups are under Earlier downloads on the Download step.</p>
+        <div class="row"><button class="btn primary" type="button" data-act="upload" ${running() || (keyBlock(st) && !keyGateable(st)) ? 'disabled' : ''}>${ic('send', 1)}Send it again</button>${onThisComputer() ? folderButton('open') : ''}<button type="button" class="btn" data-act="pb-go" data-go="${esc(JSON.stringify({view: 'download', open: 'dlEarlier'}))}">${ic('restore')}<span>Earlier downloads</span></button></div></div>` : '';
   // 1.60.0 (GitHub #375): the game's save list shows a percentage in a save's title, such as (71%), which Save Garage
   // never rewrites, so players read an old one as an edit that failed. Also in the Xbox send's Done line (xbox-download.js)
   const PCT_NOTE = 'The percentage in a save’s title in the game’s save list, such as (71%), comes from the game. It changes only when the game saves again, so check your progress in the pause menu after you load.';
@@ -1086,9 +1088,10 @@
     // settings after the last save file; until 1.61.0 the send tool answered each with zeros (a black screen, no game
     // sound). Now it sends none and ends the transfer. _after: the save files had gone across first (error.afterFiles)
     console_settings_ticked: {title: 'Console Settings is ticked on the PS5', why: 'The PS5 asked for its console settings, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer before any save file went across.',
-      steps: ['On the PS5, untick Console Settings.', 'Tick only User data, then send again.'], fix: {retry: true}, help: ['send', 'user-data']},
+      steps: [['On the PS5, go back to the screen that asks what to transfer.', 'It is the first screen of Data Transfer. If you clicked past it, back out of Data Transfer and open it again: that screen comes first, so you can pick again.'],
+        'There, tick only User data and untick Console Settings.', 'Then send again.'], fix: {retry: true}, help: ['send', 'user-data']},
     console_settings_ticked_after: {tone: 'warn', title: 'Console Settings is ticked on the PS5', why: 'The PS5 asked for its console settings after the save files had gone across, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer there and sent none.',
-      steps: ['Load the save in GTA VI.', 'If your edits are there, you’re done.', 'If not, untick Console Settings on the PS5, tick only User data, and send again.'], fix: {retry: true}, help: ['send', 'user-data']},
+      steps: ['Load the save in GTA VI.', 'If your edits are there, you’re done.', ['If not, go back to the screen that asks what to transfer on the PS5, tick only User data and untick Console Settings, then send again.', 'That screen is the first of Data Transfer. If you clicked past it, back out of Data Transfer and open it again to pick again.']], fix: {retry: true}, help: ['send', 'user-data']},
     // GitHub #189: the PS5 read the save list and ran its speed check, then asked for nothing more (297 minutes there)
     upload_stalled: {title: 'The PS5 didn’t take the save', why: 'The PS5 connected and read the save list, then stopped asking for the save. Nothing came from it for several minutes, so Save Garage stopped waiting. Your edits are still on this computer.',
       steps: [['Back out of Data Transfer on the PS5, then turn the PS5 off fully and on again.', 'Power, then Turn Off PS5. Not rest mode.'],
@@ -5060,14 +5063,19 @@
     const row = `<div class="saves" role="group" aria-label="Choose a save">${manualFirst(sortedSlots(st)).map(x => `
         <button class="save" data-act="slot" data-file="${esc(x.file)}" aria-pressed="${x.file === s.file}">
           <span class="k">${pickTag(x)}${slotIdTag(x)}</span>${decInfo(x) && !missionName(x) ? '<span class="t dec-name">name shows once decrypted</span>' : `<span class="t" data-no-i18n>${esc(missionName(x))}</span>`}${noteTag(x, true)}${x.xboxContainer && x.percent != null ? `<span>${nf2.format(x.percent)}%</span>` : ''}${saved(x.savedAt, newest)}${x.modified ? '<span class="m">Edited</span>' : ''}${decState(x)}</button>`).join('')}</div>`;
+    // 1.68.0 (data-loss surge): the page opens the Autosave by default, so people who do not see their named save first
+    // think their progress is gone. A one-line hint above the picker marks the real/latest save against the Autosave,
+    // shown only when the list has both so it is never noise. The per-save Autosave warning (autoNote) still stands.
+    const pickHint = !st.localEdit && (st.slots || []).some(isAuto) && (st.slots || []).some(x => !isAuto(x))
+      ? `<p class="note pick-hint" role="note">${esc('Your progress is in your manual saves, Newest being the one you played last. The Autosave is the one the game writes automatically and loads with Continue; editing it is easy to lose. Nothing here is gone: pick the save you want below.')}</p>` : '';
     // 1.56.0: a save not decrypted yet is decrypted when it is opened; until then its state takes the place of the tasks
-    if (pendingDec(s) && !st.localEdit) return `${home ? head : sectionNav(sel)}${multi ? row : ''}${home ? removedList(st) : ''}
+    if (pendingDec(s) && !st.localEdit) return `${home ? head : sectionNav(sel)}${multi ? pickHint + row : ''}${home ? removedList(st) : ''}
       ${returnFile ? returnPanel(s) : ''}
       <section id="panel" class="dec-panel" aria-live="polite">${decPanel(s)}</section>`;
     // in a section the slim bar names the save (its h1), and the other saves wait one click away under Change save
     return `
       ${st.webEdit ? webEditBar() : ''}
-      ${home ? head + stepGuide('edit') + autoNote + (multi ? row : '') + removedList(st) : sectionNav(sel) + (multi ? `<details class="other-save change-save" data-keep="changeSave" ${S.keep.changeSave ? 'open' : ''}><summary>${ic('chevron-down')}Change save</summary>${row}</details>` : '')}
+      ${home ? head + stepGuide('edit') + autoNote + (multi ? pickHint + row : '') + removedList(st) : sectionNav(sel) + (multi ? `<details class="other-save change-save" data-keep="changeSave" ${S.keep.changeSave ? 'open' : ''}><summary>${ic('chevron-down')}Change save</summary>${row}</details>` : '')}
       ${st.reuseSummary?.localGroup ? `<div class="callout info reused">Save Garage used an earlier download again instead of copying the saves from the PS5.${st.reuseSummary.sourceDate ? ` Download date: ${when(st.reuseSummary.sourceDate)}` : ''}</div>` : ''}
       ${snapshotNote(st)}
       ${st.localEdit ? '' : `${WDC_HOST}
