@@ -18366,6 +18366,14 @@
     if (ownerHtml) secs.push(ownerHtml);
     const sirenHtml = gaSirenCtl(file, v);
     if (sirenHtml) secs.push(sirenHtml);
+    // 1.68.0 (Discord: a NOOSE slicktop Buffalo, "where is the blue light colour, it is not in the Lights tab"): when a
+    // police car's siren controls are hidden only because Experimental is off, say where they are, so the control is
+    // findable rather than silently missing. The roof light bar (including removing it), the department livery and the
+    // flash colour (Highway Patrol blue) all live in this section.
+    else if (v?.sirenEdit && (S.garage[file]?.sirens?.options || []).length && !gaExpOn(file)) {
+      secs.push(`<div class="ga-mod-sec ga-siren-sec"><div class="ga-mod-sec-head"><span class="ga-mod-sec-title">Lights and siren ${riskTag('experimental')}</span></div>
+        <p class="ga-mod-note">${esc('This is where a police car’s roof light bar (including taking it off for a bare roof), its department livery and its flashing light colour, such as the Highway Patrol’s blue, are set. These are not in the Lights tab. Turn on Experimental options to show them.')}</p></div>`);
+    }
     const specHtml = gaSpecCtl(file, v);
     if (specHtml) secs.push(specHtml);
     if (v.plateEdit && v.key) {
@@ -22982,7 +22990,10 @@
       if (!o && k[0] === 'z') val = esc(`${T(ST_ZT[ST_ZDEF[k.slice(1)]])} (${T('as usual')})`);
       return `<button type="button" class="st-row st-row-wide${now?.pending ? ' is-changed' : now ? ' is-mod' : ''}" data-act="st-light" data-k="${k}"><span class="st-row-n">${esc(T(label))}</span><span class="st-row-v" data-no-i18n>${val}</span>${ic('chevron-right')}</button>`;
     };
-    return ST_LIGHT.map(([head, note, rows]) => { const body = rows.map(row).join('');
+    // 1.68.0 (Discord: players look for a headlight-colour control and set Lamp tint by mistake): say which control is
+    // the headlight colour and which only tints the glass, before the groups.
+    const colourIntro = G?.tint ? `<p class="st-note st-light-intro">${esc(T('To change the headlight colour, use Headlight bulbs: it sets the colour of the bulbs themselves, and the 3D view lights them in that colour. Lamp tint only lays a tinted film over the lamp glass, so it darkens or tints the lamp but does not change the bulb colour.'))}</p>` : '';
+    return colourIntro + ST_LIGHT.map(([head, note, rows]) => { const body = rows.map(row).join('');
       return body ? `<h4 class="st-gh">${PM_BADGE} ${esc(T(head))} <span class="st-only">${esc(T('Experimental'))}</span></h4><p class="st-note">${esc(T(note))}</p>${body}` : ''; }).join('')
       + (G?.tint ? `<p class="st-note">${esc(T('Written as the game keeps them: one word in the car’s record. Only the headlight and tail light tints have been seen in a save so far, so keep a backup.'))}</p>` : '');
   }
