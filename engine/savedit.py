@@ -464,7 +464,8 @@ def apply(b, edits):
     looks, experimental); 'npcDress' is npcdress.py's ({'experimental': True, 'lucia': {'kits': [[garment, state]]}},
     the Wardrobe's clothes worn now over an NPC look, 1.60.0); 'npcWear' is npcwear.py's ({'experimental': True, 'lucia':
     {'kits': [[garment, state]]}}, a curated NPC garment worn now on the outfit the character has on, with its render-
-    cache entry so the game can draw it, 1.66.0, experimental); 'restoreSafehouse' is safehouse.py's ({'experimental':
+    cache entry so the game can draw it, 1.66.0, experimental); 'fursuit' is fursuit.py's ({'experimental': True, 'jason':
+    {'parts': {part: {'rows': [tints]}}, 'slot': hex}}, Jason's fursuit in any colours, experimental); 'restoreSafehouse' is safehouse.py's ({'experimental':
     True}, GitHub #499: restore Jason's Key Lento house as an owned safehouse after Chapter 1 - own property 0x85e736e9
     through the give machinery and switch the estate entry 0x4fdf20e8 on, experimental, idempotent); 'lookPiercings' is lookrepair.apply_piercings's
     ({'experimental': True, 'lucia': True}, NPC swap's and Character looks' "Take the piercings out of every look record",
@@ -620,6 +621,10 @@ def _apply(b, edits, items0):
         import npcwear                               # worn now on the outfit the character has on, WITH its render-cache
         b, wlog = _look_defer('npcWear', npcwear.apply, b, edits['npcWear'], deferred)   # entry so the game has its
         log += wlog                                  # drawing data; after npcDress, so it is the last word on the worn record
+    if edits.get('fursuit'):                         # fursuit.py (experimental): Jason's Mascot suit worn now in the player's
+        import fursuit                               # colours, written into its render-cache entries; after every other part
+        b, flog = _step('fursuit', fursuit.apply, b, edits['fursuit'])   # that writes the outfit he has on
+        log += flog
     if edits.get('eyeColour'):                       # 1.66.0 (eyecolour.py, experimental): swap the worn eye kit in the
         import eyecolour                             # head-set look records to a chosen colour, with its render-cache
         b, elog = _look_defer('eyeColour', eyecolour.apply, b, edits['eyeColour'], deferred)   # entry; holes-only,
