@@ -7,7 +7,15 @@ PY="${PYTHON:-python3}"
 [ -x .venv/bin/python ] || "$PY" -m venv .venv
 .venv/bin/pip install -q -r requirements.txt pyinstaller
 
-.venv/bin/python -m PyInstaller "$ROOT/engine/main.py" --name SaveGarage --windowed --onedir --noconfirm --clean \
+# Universal2 (Intel and Apple Silicon): PyInstaller only makes a universal2 app when every bundled binary extension is
+# universal2. cryptography ships a universal2 wheel, but cffi and psutil ship per-arch wheels, so rebuild just those
+# two from source as universal2 (ARCHFLAGS makes clang emit both slices). The venv uses the system's universal2 Python.
+CFFI_V=$(.venv/bin/pip show cffi 2>/dev/null | awk '/^Version/{print $2}')
+PSUTIL_V=$(.venv/bin/pip show psutil 2>/dev/null | awk '/^Version/{print $2}')
+ARCHFLAGS="-arch arm64 -arch x86_64" .venv/bin/pip install -q --force-reinstall --no-deps --no-binary :all: \
+  "cffi==$CFFI_V" "psutil==$PSUTIL_V"
+
+.venv/bin/python -m PyInstaller "$ROOT/engine/main.py" --name SaveGarage --windowed --onedir --noconfirm --clean --target-arch universal2 \
   --icon "$ROOT/assets/icon.icns" --osx-bundle-identifier io.github.nothgm.savegarage \
   --distpath build_out/dist --workpath build_out/work --specpath build_out \
   --paths "$ROOT/engine" \
