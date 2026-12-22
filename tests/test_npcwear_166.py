@@ -107,6 +107,68 @@ class Apply(unittest.TestCase):
         self.assertIn('c3eec7e4', {k for k, _ in st['kits'][1]})
         self.assertIn('c3eec7e4', _cache_ids(st))
 
+    def _distinct(self, who, n):
+        """n Jason/Lucia offered hashes with distinct wardrobe slots (no slot_clash), that aren't already worn."""
+        worn = {k for k, _ in _worn(self.jb if who == 'jason' else self.lb, who)['kits'][1]}
+        out, seen = [], set()
+        for h, d in W.PIECES.items():
+            if d['who'] != who or h in worn:
+                continue
+            sk = W._slotkey(h)
+            if sk in seen:
+                continue
+            seen.add(sk)
+            out.append(h)
+            if len(out) >= n:
+                break
+        return out
+
+    def test_read_free_slots(self):
+        # npcwearmerge-168: the read reports the per-character render-cache budget (cap) and how many empty slots are left
+        r = W.read(self.lb)
+        self.assertEqual(r['lucia']['cap'], L.CACHE_B)
+        self.assertIsInstance(r['lucia']['free'], int)
+        self.assertTrue(0 <= r['lucia']['free'] <= L.CACHE_B)
+        before = r['lucia']['free']
+        out, _ = W.apply(self.lb, {'experimental': True, 'lucia': {'kits': [['10591fb9', BASE]]}})
+        self.assertEqual(W.read(out)['lucia']['free'], before - 1)   # one slot filled
+
+    def test_wear_many_merges(self):
+        # npcwearmerge-168: a SET of pieces is placed together, each into its own empty hole; all kept, worn grows by the
+        # set size, every one of the save's own cache entries stays, and the same set again changes nothing.
+        pieces = self._distinct('jason', 3)
+        self.assertEqual(len(pieces), 3)
+        before = _worn(self.jb, 'jason')
+        kept0 = before['cache'][1]
+        out, log = W.apply(self.jb, {'experimental': True, 'jason': {'kits': [[h, BASE] for h in pieces]}})
+        st = _worn(out, 'jason')
+        worn_now = {k for k, _ in st['kits'][1]}
+        for h in pieces:
+            self.assertIn(h, worn_now)
+            self.assertIn(h, _cache_ids(st))
+        # each landed in its own second-zone hole, all distinct
+        idxs = [_cache_ids(st).index(h) for h in pieces]
+        self.assertEqual(len(set(idxs)), 3)
+        self.assertTrue(all(L.CACHE_A <= i < L.CACHE_A + L.CACHE_B for i in idxs))
+        self.assertEqual(len(st['kits'][1]), len(before['kits'][1]) + 3)
+        for e in kept0:                                   # holes only: every pre-existing entry survives byte for byte
+            if e != L.EMPTY_ENTRY:
+                self.assertIn(e, st['cache'][1])
+        self.assertEqual(log[0]['pieces'], pieces)
+        self.assertEqual(len(log[0]['pieces']), 3)
+        out2, log2 = W.apply(out, {'experimental': True, 'jason': {'kits': [[h, BASE] for h in pieces]}})
+        self.assertEqual(out2, out)                       # idempotent for the whole set
+        self.assertEqual(log2, [])
+
+    def test_budget_overflow_refused(self):
+        # more pieces than the free render-cache slots is refused cleanly (no_cache_room), nothing written, no silent drop
+        free = W.read(self.jb)['jason']['free']
+        pieces = self._distinct('jason', free + 1)
+        self.assertEqual(len(pieces), free + 1)
+        with self.assertRaises(fl.FeatureError) as cm:
+            W.apply(self.jb, {'experimental': True, 'jason': {'kits': [[h, BASE] for h in pieces]}})
+        self.assertEqual(str(cm.exception), 'no_cache_room')
+
     def test_only_looks_section_changes(self):
         out, _ = W.apply(self.lb, {'experimental': True, 'lucia': {'kits': [['10591fb9', BASE]]}})
         s0, s2 = fl.Save(self.lb), fl.Save(out)
@@ -175,6 +237,20 @@ class Apply(unittest.TestCase):
         self.assertIn('10591fb9', {k for k, _ in st['kits'][1]})
         self.assertIn('10591fb9', _cache_ids(st))
         self.assertTrue(any(e.get('feature') == 'npcwear' for e in log))
+
+    def test_through_savedit_many(self):
+        # npcwearmerge-168: the real Save edits path (savedit.apply, what /api/patch runs) writes a SET of merged NPC
+        # render-cache pieces, so the UI's growing set survives a save together.
+        pieces = self._distinct('jason', 3)
+        out, log = savedit.apply(self.jb, {'npcWear': {'experimental': True, 'jason': {'kits': [[h, BASE] for h in pieces]}}})
+        st = _worn(out, 'jason')
+        worn = {k for k, _ in st['kits'][1]}
+        cache = _cache_ids(st)
+        for h in pieces:
+            self.assertIn(h, worn)
+            self.assertIn(h, cache)
+        self.assertTrue(any(e.get('feature') == 'npcwear' for e in log))
+        self.assertEqual(W.read(out)['jason']['free'], W.read(self.jb)['jason']['free'] - 3)
 
 
 if __name__ == '__main__':

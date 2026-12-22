@@ -107,9 +107,14 @@ export function create(ctx = {}) {
   const tr = (s, ...a) => (typeof ctx.t === 'function' ? ctx.t(s, ...a) : String(s).replace(/\{(\d+)\}/g, (m, i) => a[i] ?? m));
   const emit = (n, d) => { try { return bus?.emit(n, d); } catch { return 0; } };
   const search = () => (typeof window !== 'undefined' ? window.SGSearch : globalThis.SGSearch) || null;
-  let el = null, box = null, scroller = null, spaceEl = null, offs = [], active = false;
+  // onescroll-168: scroller is the panel root (.wdx-oc) itself, so the chrome and the tile grid scroll as ONE region
+  // with no nested scroll strip; gridBox wraps the windowed rows and carries the full-list height.
+  let el = null, box = null, scroller = null, gridBox = null, spaceEl = null, offs = [], active = false;
   let cat = {lucia: null, jason: null}, filter = 'all', charFilter = null, q = '', list = [], lay = null, raf = 0, previewId = null;
   let addHash = '';
+  // npcwearmerge-168: the NPC pieces the user has tapped on here, per character (a growing set). Reconciled against what
+  // the builder actually has on, so a piece knocked off by a same-slot pick drops out of the set too.
+  const picked = {lucia: new Set(), jason: new Set()};
 
   const curWho = () => (typeof host.who === 'function' ? host.who() : 'lucia');
   function manifest() { try { return typeof host.models3d === 'function' ? (host.models3d() || {}).manifest || null : null; } catch { return null; } }
@@ -147,8 +152,9 @@ export function create(ctx = {}) {
   }
 
   // ---- the windowed grid: only the rows in view are in the DOM, so thousands of tiles stay smooth ----
+  // onescroll-168: the grid's own width drives the column count (the scroller is now the whole panel, chrome included).
   function metrics() {
-    const w = (scroller && scroller.clientWidth) || 320;
+    const w = (gridBox && gridBox.clientWidth) || (scroller && scroller.clientWidth) || 320;
     const cols = Math.max(2, Math.floor((w + TILE_GAP) / (TILE_MIN + TILE_GAP)));
     const tileW = Math.floor((w - (cols - 1) * TILE_GAP) / cols);
     const rowH = tileW + ROW_TEXT + TILE_GAP;
@@ -178,13 +184,18 @@ export function create(ctx = {}) {
       <span class="wdx-oc-limit" data-wdx-oc-limit hidden></span>
     </button>`;
   }
+  // onescroll-168: the grid is virtualised against the OUTER panel scroller (.wdx-oc), not a dedicated scroll box. The
+  // window of visible rows is worked out from how far the grid's own top has passed the top of the panel's viewport
+  // (live rects, so the chrome's height above the grid is accounted for automatically), and the panel's visible height.
+  // So only the rows on screen are ever in the DOM even though the chrome and the grid share one smooth scroll.
   function paint() {
-    if (!spaceEl || typeof document === 'undefined') return;
+    if (!spaceEl || !scroller || typeof document === 'undefined') return;
     lay = metrics();
     spaceEl.style.blockSize = lay.height + 'px';
-    const top = scroller.scrollTop, h = scroller.clientHeight || 600;
-    const first = Math.max(0, Math.floor(top / lay.rowH) - BUFFER);
-    const last = Math.min(lay.rows - 1, Math.ceil((top + h) / lay.rowH) + BUFFER);
+    const sTop = scroller.getBoundingClientRect().top, gTop = spaceEl.getBoundingClientRect().top;
+    const above = Math.max(0, sTop - gTop), h = scroller.clientHeight || 600;
+    const first = Math.max(0, Math.floor(above / lay.rowH) - BUFFER);
+    const last = Math.min(lay.rows - 1, Math.ceil((above + h) / lay.rowH) + BUFFER);
     let html = '';
     for (let r = first; r <= last; r++) {
       html += `<div class="wdx-oc-row" role="row" style="transform: translateY(${r * lay.rowH}px); block-size: ${lay.rowH - TILE_GAP}px; --wdx-oc-cols: ${lay.cols};">`;
@@ -195,6 +206,13 @@ export function create(ctx = {}) {
     markWorn();
   }
   function schedule() { if (raf || typeof requestAnimationFrame === 'undefined') return; raf = requestAnimationFrame(() => { raf = 0; paint(); }); }
+  // onescroll-168: on a category/character/search change, scroll the panel so the first results sit at the top of the
+  // view (the category cards stay just above), instead of leaving the user stranded deep in the old, longer list.
+  function toResults() {
+    if (!scroller || !spaceEl) return;
+    const gTopContent = spaceEl.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+    scroller.scrollTop = Math.max(0, gTopContent - 8);
+  }
   function draw() {
     if (!box) return;
     drawFilters();
@@ -203,6 +221,7 @@ export function create(ctx = {}) {
     const ready = !!manifest();
     if (loading) loading.hidden = ready;
     if (empty) empty.hidden = !(ready && !list.length);
+    syncWear();
     paint();
   }
   function drawFilters() {
@@ -229,6 +248,96 @@ export function create(ctx = {}) {
     }
   }
 
+  // ---- npcwearmerge-168: wear MULTIPLE NPC pieces for real, merged (engine npcwear.py, savedit 'npcWear') ----
+  // Tapping a tile tries the piece on through the builder, so it joins the growing "What you're wearing" set and shows on
+  // the model with the others (the builder already merges). Every worn piece that is an NPC-only garment with a buildable
+  // render-cache entry (the engine's `offer`) is mirrored into a per-character 'npcWear' save edit, so Save places each
+  // into its own empty second-zone render-cache slot and the game can DRAW it, not just hold the worn record. The engine
+  // keeps every guard: holes-only placement, read-back and round-trip verify, and 'no_cache_room' at the per-character
+  // slot budget (CACHE_B). Experimental, and whether the game draws a placed piece is NOT tested on a console yet.
+  const NAME_OF = {lucia: 'Lucia', jason: 'Jason'};
+  function npcInfo() { try { return typeof host.npcWearInfo === 'function' ? host.npcWearInfo() : null; } catch { return null; } }
+  function expOn() { try { return typeof host.experimental === 'function' ? !!host.experimental() : false; } catch { return false; } }
+  function wornKits(who) { try { return (ctx.builder && typeof ctx.builder.target === 'function' ? ctx.builder.target(who)?.kits : null) || []; } catch { return []; } }
+  const kitKey = kits => (kits || []).map(k => k[0] + ':' + k[1]).sort().join(',');
+  // a worn piece's friendly name (the catalogue's, so a dropped piece is named, not a bare hash), falling back to the hash
+  function nameOf(id, who) {
+    try { const hit = catalogue(who).find(e => e.id === id); if (hit && hit.name) return hit.name; } catch { /* hash then */ }
+    return id;
+  }
+  // a short, named list of pieces (up to 3, then "and N more"); the names are raw catalogue names, so data-no-i18n
+  function nameList(ids, who) {
+    const shown = ids.slice(0, 3).map(h => nameOf(h, who));
+    return esc(shown.join(', ')) + (ids.length > 3 ? esc(tr(' and {0} more', ids.length - 3)) : '');
+  }
+  // Classify each piece the user has picked here into: PLACED (written with render data, within the slot budget), over
+  // the slot budget (has render data but no free slot left), and NO render data (can never draw on a retail console).
+  // Stage only the placed set (so the engine never has to refuse the whole write), and report every class to the tray.
+  function syncWear() {
+    const info = npcInfo();
+    if (!info || typeof host.npcWearStage !== 'function') { drawWear(null); return; }
+    const exp = expOn(), view = {};
+    for (const who of ['lucia', 'jason']) {
+      const w = info[who] || {};
+      const offer = new Set((w.offer || []).map(x => x.hash));
+      const already = new Set(w.worn || []);                 // pieces already on in the save keep their own cache entry
+      const stateOf = {}; for (const k of wornKits(who)) if (HEX8.test(k[0] || '')) stateOf[k[0]] = k[1];
+      const set = picked[who] || (picked[who] = new Set());
+      for (const h of [...set]) if (!(h in stateOf)) set.delete(h);   // reconcile: drop any the builder no longer has on
+      const requested = [...set].filter(h => !already.has(h));        // the NPC pieces this picker is asking to wear
+      const withData = requested.filter(h => offer.has(h));           // has a render-cache entry
+      const noData = requested.filter(h => !offer.has(h));            // no entry: can never draw on a retail console
+      const cap = Number.isInteger(w.cap) ? w.cap : 0;
+      const free = Number.isInteger(w.free) ? Math.max(0, w.free) : cap;
+      const canWrite = exp && w.on === true;
+      const placed = canWrite ? withData.slice(0, free) : [];
+      const overBudget = canWrite ? withData.slice(free) : (canWrite ? [] : withData);   // has data, no free slot left
+      const kits = placed.map(h => [h, stateOf[h]]).filter(k => HEX8.test(k[1] || ''));
+      try { if (kitKey(host.npcWearGet ? host.npcWearGet(who) : []) !== kitKey(kits)) host.npcWearStage(who, kits.length ? kits : null); } catch { /* stays */ }
+      view[who] = {on: w.on === true, exp, free, cap, placed, overBudget, noData};
+    }
+    drawWear(view);
+  }
+  // the tray: exactly what will be written with render data, and for every piece that won't, the reason: no drawing data
+  // (can never draw on a console) vs the per-character render-cache slot budget being full. Never a silent drop.
+  function drawWear(view) {
+    const tray = box && box.querySelector('[data-wdx-oc-wear]');
+    if (!tray) return;
+    if (!view) { tray.hidden = true; tray.innerHTML = ''; return; }
+    const who = charFilter === 'both' ? curWho() : (charFilter || curWho());
+    const v = view[who] || {}, name = NAME_OF[who] || tr('This character');
+    const other = who === 'lucia' ? 'jason' : 'lucia', ov = view[other] || {};
+    const plural = (n, one, many) => tr(n === 1 ? one : many, n);
+    const placed = v.placed || [], over = v.overBudget || [], noData = v.noData || [];
+    let head, body = '', tone = 'info';
+    if (!v.exp) {
+      head = tr('Wear NPC pieces for real');
+      body = `<p class="wdx-oc-wear-line">${esc(tr('Turn on Experimental options to write worn NPC pieces with their render data, so the game can draw them.'))}</p>`;
+    } else if (!v.on) {
+      head = tr('Wear NPC pieces for real');
+      body = `<p class="wdx-oc-wear-line">${esc(tr('{0} is wearing a saved outfit. NPC pieces can be written with render data only onto the outfit the character has on.', name))}</p>`;
+    } else {
+      const freeAfter = Math.max(0, v.free - placed.length);
+      head = placed.length ? plural(placed.length, '{0} NPC piece will be written with its render data', '{0} NPC pieces will be written with their render data')
+        : tr('Tap NPC pieces to wear them on {0} for real', name);
+      if (placed.length) body += `<p class="wdx-oc-wear-list" data-no-i18n>${nameList(placed, who)}</p>`;
+      body += `<p class="wdx-oc-wear-budget" data-no-i18n>${esc(tr('{0} can hold about {1} more.', name, freeAfter))}</p>`;
+      // Class B: has render data but the per-character render-cache budget is full
+      if (over.length) { tone = 'warn';
+        body += `<p class="wdx-oc-wear-warn">${icon('sign-caution')}<span>${esc(plural(over.length,
+          'The render cache is full, so this one is not written (take one off to fit it):', 'The render cache is full, so these are not written (take some off to fit them):'))} <span data-no-i18n>${nameList(over, who)}</span></span></p>`; }
+      // Class A: no render-cache data at all, so it can never draw on a retail console
+      if (noData.length) { if (tone !== 'warn') tone = 'warn';
+        body += `<p class="wdx-oc-wear-warn">${icon('eyeoff')}<span>${esc(plural(noData.length,
+          'This one has no drawing data, so it shows here but can’t draw in the game on a console:', 'These have no drawing data, so they show here but can’t draw in the game on a console:'))} <span data-no-i18n>${nameList(noData, who)}</span></span></p>`; }
+      body += `<p class="wdx-oc-wear-note">${esc(tr('Experimental: placement is not tested on a console yet, so a piece may not show in game.'))}</p>`;
+      if (ov.placed && ov.placed.length) body += `<p class="wdx-oc-wear-other" data-no-i18n>${esc(tr('{0}: {1} also set.', NAME_OF[other], ov.placed.length))}</p>`;
+    }
+    tray.hidden = false;
+    tray.dataset.wdxTone = tone;
+    tray.innerHTML = `<p class="wdx-oc-wear-h">${icon('user')}<span>${esc(head)}</span></p>${body}`;
+  }
+
   async function ensureWho(w) {
     if (w === 'both' || w === curWho()) return;
     if (typeof ctx.setWho === 'function') { try { await ctx.setWho(w); } catch { /* stays */ } }
@@ -245,6 +354,11 @@ export function create(ctx = {}) {
     // hides_outfit, garment_dropped) still refuse an impossible write, and the red warning carries the risk.
     // forcelocalscope-166: skin tells the builder (and the classic editor's oeAddHash, which re-checks) that this is a
     // body/skin or full-outfit piece, which keeps needing the outfit's Experimental switch (it would reset the face/body).
+    // npcwearmerge-168: tapping toggles this piece in the per-character picked set, so the render-cache merge grows and
+    // shrinks with the taps; syncWear (on the builder's outfit:change) then stages and reports it.
+    const onNow = wornKits(w).some(k => k[0] === id);
+    if (!picked[w]) picked[w] = new Set();
+    if (onNow) picked[w].delete(id); else picked[w].add(id);
     emit('item:try', {id, who: w, force: true, skin: skinFull(id, w)});
     setTimeout(markWorn, 0);
   }
@@ -270,9 +384,9 @@ export function create(ctx = {}) {
 
   function onClick(e) {
     const f = e.target.closest && e.target.closest('[data-wdx-oc-filter]');
-    if (f) { filter = f.dataset.wdxOcFilter; if (scroller) scroller.scrollTop = 0; draw(); return; }
+    if (f) { filter = f.dataset.wdxOcFilter; draw(); toResults(); return; }
     const c = e.target.closest && e.target.closest('[data-wdx-oc-char]');
-    if (c) { charFilter = c.dataset.wdxOcChar; const w = charFilter; if (w !== 'both') ensureWho(w).then(() => { cat = {lucia: null, jason: null}; if (scroller) scroller.scrollTop = 0; draw(); }); else { if (scroller) scroller.scrollTop = 0; draw(); } return; }
+    if (c) { charFilter = c.dataset.wdxOcChar; const w = charFilter; if (w !== 'both') ensureWho(w).then(() => { cat = {lucia: null, jason: null}; draw(); toResults(); }); else { draw(); toResults(); } return; }
     if (e.target.closest && e.target.closest('[data-wdx-oc-qclear]')) { q = ''; const i = box.querySelector('[data-wdx-oc-q]'); if (i) i.value = ''; box.querySelector('[data-wdx-oc-qx]').hidden = true; draw(); return; }
     if (e.target.closest && e.target.closest('[data-wdx-oc-addtry]')) { if (HEX8.test(addHash)) tryOn(addHash, curWho()); return; }
     const t = e.target.closest && e.target.closest('[data-wdx-oc-try]');
@@ -324,15 +438,17 @@ export function create(ctx = {}) {
             <div class="wdx-oc-addinfo" data-wdx-oc-addinfo hidden></div>
           </div>
         </details>
+        <div class="wdx-oc-wear" data-wdx-oc-wear role="status" hidden></div>
       </div>
-      <div class="wdx-oc-scroll" data-wdx-oc-scroll tabindex="0">
+      <div class="wdx-oc-grid" data-wdx-oc-scroll>
         <div class="wdx-oc-space" data-wdx-oc-space role="grid" aria-label="NPC clothes"></div>
         <p class="wdx-oc-empty" data-wdx-oc-empty hidden>Nothing matches. Try fewer words, another category or fewer filters.</p>
         <p class="wdx-oc-loading" data-wdx-oc-loading>Loading the wardrobe…</p>
       </div>
     </div>`);
     box = el.querySelector('[data-wdx-oc-root]');
-    scroller = box.querySelector('[data-wdx-oc-scroll]');
+    scroller = box;                                        // onescroll-168: the panel root is the single scroll region
+    gridBox = box.querySelector('[data-wdx-oc-scroll]');
     spaceEl = box.querySelector('[data-wdx-oc-space]');
     const sig = ctx.signal ? {signal: ctx.signal} : {};
     const on = (t, n, f, o) => { t.addEventListener(n, f, {...sig, ...(o || {})}); offs.push(() => t.removeEventListener(n, f, o)); };
@@ -346,7 +462,7 @@ export function create(ctx = {}) {
       offs.push(bus.on('char:change', () => { if (!charFilter || charFilter !== 'both') { previewOff(); q = ''; const i = box && box.querySelector('[data-wdx-oc-q]'); if (i) i.value = ''; } if (active) draw(); }));
       offs.push(bus.on('host:update', () => { cat = {lucia: null, jason: null}; if (active) draw(); }));
       offs.push(bus.on('check:result', () => { if (active) markWorn(); }));
-      offs.push(bus.on('outfit:change', () => { if (active) markWorn(); }));
+      offs.push(bus.on('outfit:change', () => { if (active) { markWorn(); syncWear(); } }));
     }
   }
   async function activate() {
@@ -367,7 +483,7 @@ export function create(ctx = {}) {
     raf = 0;
     for (const f of offs.splice(0)) { try { f(); } catch { /* gone */ } }
     if (box && box.remove) box.remove();
-    el = box = scroller = spaceEl = null;
+    el = box = scroller = gridBox = spaceEl = null;
     active = false;
   }
   return {NAME, mount, activate, deactivate, refresh, focusSearch, dispose};
