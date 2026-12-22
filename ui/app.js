@@ -19652,6 +19652,13 @@
   // each saying whether it is written to the save or only shown. Undo puts the car back as it was.
   const GE_ICON = {livery: 'sparkles', rims: 'gauge', tyres: 'gauge', exhaust: 'wrench', bonnet: 'car', roof: 'car', roof_attachments: 'car'};
   const GE_TINTS = ['Stock', 'Light smoke', 'Dark smoke', 'Limo', 'Pure black'];
+  // 1.68.0 (jamiehexum, twice: "windshield to pure black is shown only and doesn't show in game"): these swatches set
+  // the 3D preview, not the save. Written window tint comes from the game's own tint options (the Window tint group
+  // that shows once Save Garage has this car's tint data). Pure black is a preview look only: the game does not store
+  // a fully black windscreen, so it can be looked at here but is never written. Said under the preview so the bare
+  // "Shown only" label stops reading as a bug.
+  const GE_TINT_NOTE = 'These change the 3D preview only; they are not saved. Save Garage saves window tint as the game’s own tint options, which show under Window tint once it has this car’s tint data. Pure black is a preview look: the game does not store a fully black windscreen, so it shows here but is not written.';
+  const geTintNote = () => `<p class="note ge-tint-note">${esc(T(GE_TINT_NOTE))}</p>`;
   // the Mod shop's part groups (1.53.0): [key, name, the slots in it, icon]
   // 1.57.0 (garage.py MODS 1.57.0 SLOTS; experimental, not tested on a PS5): canards, roof scoop, side steps, induction,
   // hood catches, tyre lettering and the interior (steering wheel, seats, shifter, plaque, roll cage)
@@ -19879,7 +19886,7 @@
             paint: () => `${sw.length ? `<section class="ge-sec"><h4 class="ge-sec-h" id="ge-paint-h">${ic('palette')}Paint <span class="ge-only">${esc(T('Shown only, not written'))}</span></h4><div role="radiogroup" aria-labelledby="ge-paint-h" class="gp-swatches">${sw.map((c, i) => `<button type="button" class="gp-sw ge-sw" role="radio" aria-checked="${c === paint}" tabindex="${c === paint || (!sw.includes(paint) && i === 0) ? 0 : -1}" data-act="ge-paint" data-rgb="${c}" style="--sw:${c}" aria-label="${esc(`${T('Paint colour')} ${c}`)}" title="${c}" ${dis}></button>`).join('')}</div></section>` : ''}
               ${geFinishUi(s.file, car, false)}
               <section class="ge-sec"><h4 class="ge-sec-h" id="ge-tint-h">${ic('eye')}Window tint <span class="ge-only">${esc(T('Shown only, not written'))}</span></h4>
-                <div class="ge-chips" role="radiogroup" aria-labelledby="ge-tint-h">${GE_TINTS.map((t, i) => `<button type="button" class="ge-chip" role="radio" aria-checked="${(E.tint[car.id] || 0) === i}" data-act="ge-tint" data-tint="${i}" ${dis}>${esc(T(t))}</button>`).join('')}</div></section>
+                <div class="ge-chips" role="radiogroup" aria-labelledby="ge-tint-h">${GE_TINTS.map((t, i) => `<button type="button" class="ge-chip" role="radio" aria-checked="${(E.tint[car.id] || 0) === i}" data-act="ge-tint" data-tint="${i}" ${dis}>${esc(T(t))}</button>`).join('')}</div>${geTintNote()}</section>
               ${plate}`,
             more: () => `${pmPanel(s, car, src, 'more')}${details}<p class="ge-fine">${esc(T(GE_EXP))} Save edits, at the bottom of the page, writes them.</p>`,
           })[MMT.tab] || (() => ''))()}</div>
@@ -20093,7 +20100,7 @@
           <p class="st-note">${PM_BADGE} ${esc(T(ST_MINE))}</p>`,
         paint: (sw.length ? `<h4 class="st-gh">${esc(T('Paint'))} <span class="st-only">${esc(T('Shown only, not written'))}</span></h4><div class="st-sw">${sw.map(c => `<button type="button" class="st-swb${c === paint ? ' is-on' : ''}" data-act="ge-paint" data-rgb="${c}" style="--sw:${c}" aria-label="${esc(`${T('Paint colour')} ${c}`)}" title="${c}"></button>`).join('')}</div>` : '') + geFinishUi(s.file, car, true),
         presets: stPreUi(s, car, live, X) + stPresetUi(s, car),
-        lights: `${car.kind === 'add' && canWrite ? `<div class="st-siren">${gaSirenCtl(s.file, null, car.key, car.a)}</div>` : ''}<h4 class="st-gh">${esc(T('Window tint'))} <span class="st-only">${esc(T('Shown only, not written'))}</span></h4><div class="st-chips">${GE_TINTS.map((t, i) => `<button type="button" class="st-chip${(E.tint[car.id] || 0) === i ? ' is-on' : ''}" data-act="ge-tint" data-tint="${i}">${esc(T(t))}</button>`).join('')}</div>`,
+        lights: `${car.kind === 'add' && canWrite ? `<div class="st-siren">${gaSirenCtl(s.file, null, car.key, car.a)}</div>` : ''}<h4 class="st-gh">${esc(T('Window tint'))} <span class="st-only">${esc(T('Shown only, not written'))}</span></h4><div class="st-chips">${GE_TINTS.map((t, i) => `<button type="button" class="st-chip${(E.tint[car.id] || 0) === i ? ' is-on' : ''}" data-act="ge-tint" data-tint="${i}">${esc(T(t))}</button>`).join('')}</div>${geTintNote()}`,
         plate: stPlateUi(s, car),
         trunk: k === 'trunk' ? stTrunkUi(s, car) : '',
         more: `${stStatsUi(s, car)}<h4 class="st-gh">${PM_BADGE} ${esc(T('More tools'))}</h4><button type="button" class="st-row" data-act="st-exit" data-to="merge"><span class="st-row-n">${esc(T('Workbench: parts from other cars'))}</span><span class="st-row-v"></span>${ic('chevron-right')}</button>${stDetails(s, car)}`,
@@ -22261,7 +22268,7 @@
         // PR #391 (zemabinks): a lamp tint the model's own lists leave out gets the Mod shop's row here; a slot the game
         // manages itself (locked) can't be opened from it, as the Mod shop's own list can't change it
         lights: (CH ? stLightUi(s, car, CH, sl => car.v?.mods?.slots?.[sl.slot]?.locked ? row(sl).replace('data-act="st-open"', `data-act="st-open" disabled title="${esc(T(ERR.save_mod_slot_locked))}"`) : row(sl)) : '') +
-          (CH && MMHQ.game?.tint ? '' : `<h4 class="st-gh">${esc(T('Window tint'))} <span class="st-only">${esc(T('Shown only'))}</span></h4><div class="st-chips">${GE_TINTS.map((t, i) => `<button type="button" class="st-chip${(E.tint[car.id] || 0) === i ? ' is-on' : ''}" data-act="ge-tint" data-tint="${i}">${esc(T(t))}</button>`).join('')}</div>`),
+          (CH && MMHQ.game?.tint ? '' : `<h4 class="st-gh">${esc(T('Window tint'))} <span class="st-only">${esc(T('Shown only'))}</span></h4><div class="st-chips">${GE_TINTS.map((t, i) => `<button type="button" class="st-chip${(E.tint[car.id] || 0) === i ? ' is-on' : ''}" data-act="ge-tint" data-tint="${i}">${esc(T(t))}</button>`).join('')}</div>${geTintNote()}`),
         plate: car.kind === 'car' && car.v.plateEdit && car.v.key ? `<h4 class="st-gh">${esc(T('Plate text'))}</h4><div class="st-plate">${gaPlateCtl(s.file, car.v, 'st-car')}</div>` : '',
         more: `<h4 class="st-gh">${PM_BADGE} ${esc(T('More tools'))}</h4><button type="button" class="st-row" data-act="st-exit" data-to="merge"><span class="st-row-n">${esc(T('Workbench: parts from other cars'))}</span><span class="st-row-v"></span>${ic('chevron-right')}</button>`,
       }[k] || '') + (k === 'car' && CH ? stHandUiHq(s, car, CH, X) : '') + (k === 'car' ? stArmorUi(s, car) : '');
@@ -29165,7 +29172,7 @@
     story: 'Play the story missions in the game.',
     oneoff: 'Do it in the game.',
     money: 'Spend the money in the game: buying things is what counts.',
-    hundred: 'Use the Completion tab for most of the way, then finish the rest in the game.',
+    hundred: 'Use the Completion tab for most of the way, then finish the rest in the game. Even at 100% on the checklist, this trophy pops from the game’s own records, so if it shows done but hasn’t popped, that is expected, not a bug: play on and it comes when the game next records the last step.',
     platinum: 'Earn every other trophy.',
     waink: 'Scan the WAiNK spots in the game.',
     gangs: 'Clear the gang operations in the game.',
@@ -29219,7 +29226,8 @@
         <div class="fact no"><svg class="mark" aria-hidden="true"><use href="#i-sign-danger"/></svg><div><h3>Trophy sites can flag save edits</h3><p>PSNProfiles’ rules list save editors as a reason to flag a trophy list, even when the game itself awarded the trophy. Sony’s terms forbid modifying game data, though no ban for single-player save edits has been reported. Never give your PSN login to a trophy service.</p></div></div>
         </div></details></div></div>`;
     const setBlock = `<section class="cp3-trset" aria-labelledby="cp3-tr-set"><div class="section-head"><h2 id="cp3-tr-set">Trophies you can set here</h2>
-        <p>Setting one puts its progress to the game’s own total in your save, then the game decides the trophy when you next play.</p></div>
+        <p>Setting one puts its progress to the game’s own total in your save, then the game decides the trophy when you next play.</p>
+        <p>${esc('So a trophy such as Fair Game can show done here while it has not popped in the game. That is expected, not a bug: the trophy comes from the game’s own records, usually the next time the real thing happens, such as the next hunt for Bret. Save Garage sets the save progress behind it, never the trophy.')}</p></div>
         <p class="cp3-sub">All of these are tested on a PS5 unless marked.</p>
         <ul class="cp3-list">${settable.map(t => trophyRow(s, t)).join('')}</ul></section>`;
     const A = data.awards, picked = !!draftOf(s.file).completion.awards;
