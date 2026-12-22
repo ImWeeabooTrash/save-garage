@@ -15323,6 +15323,15 @@
   // (the Pulsebike), as opposed to the oversized ground specials you only ever call with the app. Shown without
   // Experimental, since someone looking for the Rocket Bike looks for it among the Bikes (garage.py SPECIAL_VEHICLES)
   const gaClassSpecial = m => !!m && m.special && m.class === 'Bikes';
+  // whether a model is offered in Add a car at all, under the current Experimental and "only models seen in a game
+  // garage" switches: the one eligibility rule shared by the class nav's per-category counts (gaAddCar) and the list
+  // itself (gaFiltered), so a category never shows a count the list can't deliver. Without it the counts were built
+  // from a looser rule than the list, so with "only seen" on every garage_unseen-only class (Emergency, aircraft,
+  // military, the off-road classes) showed a count but an empty list (GitHub #744); the class filter and the search are
+  // applied on top of this, by the caller.
+  const gaPickable = (m, expOn, seen) => (gaClassSpecial(m)
+      || ((!m.special || expOn) && (expOn || (m.tag !== 'garage_unseen' && !gaBare(m) && !m.editionMissing))))
+    && (!seen || m.tag === 'garage_seen');
   // a pick the edit sends with "record": "none" (gaEdit: a police look, police spec, call or standout goes with its record)
   const gaSendsNone = a => a.record === 'none' && !a.police && !a.policeSpec && !a.slotModel && !a.standout;
   // POLICE SPEC on a car to add (garage.py POLICE SPEC, #155) goes with a car record, and never on an edition car, a
@@ -18535,9 +18544,10 @@
     // the game has no story-mode way to own them, so a car added from one spawns incomplete and can stop the save loading
     // special vehicles have their own section too, and are in the list with Experimental on (1.54.0: players looked for
     // the '92 Patriot here after 1.53.0 moved it to Special vehicles only). A drivable special bike (the Pulsebike) is
-    // the exception: it is listed in its Bikes group without Experimental (gaClassSpecial)
-    const vis = m => gaClassSpecial(m) || ((!m.special || expOn) && (expOn || m.tag !== 'garage_unseen'));
-    const browse = X.models.filter(vis);
+    // the exception: it is listed in its Bikes group without Experimental (gaClassSpecial). The per-category counts use
+    // the same eligibility as the list (gaPickable, honouring "only models seen in a game garage"), so a class never
+    // shows a count its list can't fill (GitHub #744: with "only seen" on, the garage_unseen-only classes showed empty)
+    const browse = X.models.filter(m => gaPickable(m, expOn, W.seen));
     const counts = {'': browse.length};
     for (const m of browse) counts[m.class] = (counts[m.class] || 0) + 1;
     const unseenHeld = !expOn && X.models.some(m => !m.special && m.tag === 'garage_unseen');
@@ -18806,7 +18816,7 @@
     const expOn = gaExpOn(file);
     const squash = t => t.replace(/[\s\u2010-\u2015-]+/g, '');
     const text = m => m.text + ' ' + (cls[m.class] ??= String(T(gaClass(m.class))).toLowerCase());
-    return X.models.filter(m => (gaClassSpecial(m) || ((!m.special || expOn) && (expOn || (m.tag !== 'garage_unseen' && !gaBare(m) && !m.editionMissing)))) && (!W.cls || m.class === W.cls) && (!W.seen || m.tag === 'garage_seen')
+    return X.models.filter(m => gaPickable(m, expOn, W.seen) && (!W.cls || m.class === W.cls)
       && words.every(w => { const t = text(m); return t.includes(w) || squash(t).includes(squash(w)); }));
   }
   // a search in Add a car that finds police or emergency looks (their words, or a look's name) points to their section
