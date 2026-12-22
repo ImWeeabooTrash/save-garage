@@ -5381,9 +5381,11 @@ def decrypt_note(info, news):
         # 1.59.4: waiting for GarlicSaves' free queue to reopen (or its limit to pass), the backup service busy too
         stage = 'waitClosed' if wait['why'] == 'closed' else 'waitLimited'
     pos = info.get('position') if service == 'garlic' and status is None else news.get('position')
+    svcs = wait.get('services') if wait is not None else None
     info.update(stage=stage, position=pos if stage == 'queue' and isinstance(pos, int) and pos > 0 else None,
                 pool=bool(news.get('by')) and 'pool' in str(news.get('by')),
-                waiting=wait.get('waiting') if wait is not None and isinstance(wait.get('waiting'), int) else None)
+                waiting=wait.get('waiting') if wait is not None and isinstance(wait.get('waiting'), int) else None,
+                services=[str(s) for s in svcs if s] if isinstance(svcs, (list, tuple)) and len(svcs) > 1 else None)
 
 
 def decrypt_info(slot, now=None):
@@ -5405,7 +5407,9 @@ def decrypt_info(slot, now=None):
     return {'stage': stage, 'position': pos, 'pool': pool, 'try': info.get('attempt') or 1,
             'tries': info.get('tries') or DECRYPT_TRIES, 'garlic': bool(info.get('garlic')),
             'waited': max(0, int(now - asked)) if asked is not None else None,
-            **({'waiting': info.get('waiting')} if state == 'running' and stage in ('waitClosed', 'waitLimited') else {})}
+            **({'waiting': info.get('waiting')} if state == 'running' and stage in ('waitClosed', 'waitLimited') else {}),
+            **({'services': info.get('services')} if state == 'running' and stage in ('waitClosed', 'waitLimited')
+               and info.get('services') else {})}
 
 
 def _decrypt_done(slot):
@@ -7219,6 +7223,14 @@ def crypto_kw(key, op, check=None, progress=True, report=None):
         if isinstance(w, dict) and w.get('why') in ('closed', 'limited'):
             # 1.59.4: waiting for GarlicSaves (its free queue closed, or its limit) with the backup service busy too
             entry['wait'] = {'why': w['why'], 'waiting': w['waiting'] if isinstance(w.get('waiting'), int) else None}
+            # 1.68.0 (velofreewait-168): the ordered fallback services the job cycles through (Velocity, then the Save
+            # Garage backup), and which one is being tried right now, so the page's service rail and words name it and
+            # don't read as idling on a closed GarlicSaves queue. Only present when there is more than one (a chain).
+            svcs = w.get('services')
+            if isinstance(svcs, (list, tuple)) and len(svcs) > 1:
+                entry['wait']['services'] = [str(s) for s in svcs if s]
+                if w.get('now'):
+                    entry['wait']['now'] = str(w['now'])
         again = info.get('backupIn')
         if isinstance(w, dict) and isinstance(again, int) and not isinstance(again, bool) and again >= 0:
             entry['backupIn'] = again           # 1.62.0: the busy backup is asked again in this many seconds
