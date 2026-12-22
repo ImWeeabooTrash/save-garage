@@ -10603,6 +10603,8 @@
 "These are NPC-only and other non-shop garments, so a piece can be experimental and may not show in the game yet. A forced NPC piece only applies when you turn on Try NPC-only clothes in Wear it now.": "这些是仅限 NPC 的服装以及其他非商店服装，因此某件可能是实验性的，可能尚未在游戏中显示。强制使用的 NPC 服装只有在“Wear it now”中开启“Try NPC-only clothes”时才会生效。",
 "Add any item": "添加任意物品",
 "Type or paste an item code (8 hex)": "输入或粘贴物品代码（8 位十六进制）",
+"Type or paste an item code (8 hex), or a whole line with its version": "Type or paste an item code (8 hex), or a whole line with its version",
+"Version (state)": "Version (state)",
 "Both characters": "两个角色",
 "Outerwear": "外套",
 "Previewed on the model.": "已在模型上预览。",

@@ -10600,6 +10600,8 @@
 "These are NPC-only and other non-shop garments, so a piece can be experimental and may not show in the game yet. A forced NPC piece only applies when you turn on Try NPC-only clothes in Wear it now.": "Đây là trang phục chỉ dành cho NPC và các món khác không có trong cửa hàng, nên một món có thể là thử nghiệm và có thể chưa hiển thị trong trò chơi. Một món NPC bị ép buộc chỉ áp dụng khi bạn bật «Try NPC-only clothes» trong «Wear it now».",
 "Add any item": "Thêm vật phẩm bất kỳ",
 "Type or paste an item code (8 hex)": "Nhập hoặc dán mã vật phẩm (8 hex)",
+"Type or paste an item code (8 hex), or a whole line with its version": "Type or paste an item code (8 hex), or a whole line with its version",
+"Version (state)": "Version (state)",
 "Both characters": "Cả hai nhân vật",
 "Outerwear": "Áo khoác",
 "Previewed on the model.": "Đã xem trước trên mô hình.",

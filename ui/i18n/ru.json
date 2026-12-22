@@ -10600,6 +10600,8 @@
 "These are NPC-only and other non-shop garments, so a piece can be experimental and may not show in the game yet. A forced NPC piece only applies when you turn on Try NPC-only clothes in Wear it now.": "Это одежда только для NPC и другие вещи, которых нет в магазине, поэтому предмет может быть экспериментальным и пока не отображаться в игре. Принудительно добавленный предмет NPC применяется, только когда включена опция «Try NPC-only clothes» в «Wear it now».",
 "Add any item": "Добавить любой предмет",
 "Type or paste an item code (8 hex)": "Введите или вставьте код предмета (8 hex)",
+"Type or paste an item code (8 hex), or a whole line with its version": "Type or paste an item code (8 hex), or a whole line with its version",
+"Version (state)": "Version (state)",
 "Both characters": "Оба персонажа",
 "Outerwear": "Верхняя одежда",
 "Previewed on the model.": "Предпросмотр на модели.",

@@ -10600,6 +10600,8 @@
 "These are NPC-only and other non-shop garments, so a piece can be experimental and may not show in the game yet. A forced NPC piece only applies when you turn on Try NPC-only clothes in Wear it now.": "Ce sont des vêtements réservés aux PNJ et d’autres qui ne sont pas en boutique, donc une pièce peut être expérimentale et ne pas encore apparaître dans le jeu. Une pièce de PNJ forcée ne s’applique que lorsque vous activez « Try NPC-only clothes » dans « Wear it now ».",
 "Add any item": "Ajouter n’importe quel article",
 "Type or paste an item code (8 hex)": "Saisis ou colle un code d’article (8 hex)",
+"Type or paste an item code (8 hex), or a whole line with its version": "Type or paste an item code (8 hex), or a whole line with its version",
+"Version (state)": "Version (state)",
 "Both characters": "Les deux personnages",
 "Outerwear": "Vêtements d’extérieur",
 "Previewed on the model.": "Aperçu sur le modèle.",

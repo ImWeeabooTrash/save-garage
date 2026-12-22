@@ -10600,6 +10600,8 @@
 "These are NPC-only and other non-shop garments, so a piece can be experimental and may not show in the game yet. A forced NPC piece only applies when you turn on Try NPC-only clothes in Wear it now.": "هذه ملابس خاصة بالشخصيات (NPC) وأخرى غير متوفرة في المتجر، لذا قد تكون القطعة تجريبية وقد لا تظهر في اللعبة بعد. لا تُطبَّق قطعة NPC المفروضة إلا عند تشغيل «Try NPC-only clothes» في «Wear it now».",
 "Add any item": "أضف أي عنصر",
 "Type or paste an item code (8 hex)": "اكتب أو الصق رمز عنصر (8 خانات ست عشرية)",
+"Type or paste an item code (8 hex), or a whole line with its version": "Type or paste an item code (8 hex), or a whole line with its version",
+"Version (state)": "Version (state)",
 "Both characters": "كلتا الشخصيتين",
 "Outerwear": "ملابس خارجية",
 "Previewed on the model.": "معاينة على النموذج.",

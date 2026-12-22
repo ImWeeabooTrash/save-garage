@@ -10600,6 +10600,8 @@
 "These are NPC-only and other non-shop garments, so a piece can be experimental and may not show in the game yet. A forced NPC piece only applies when you turn on Try NPC-only clothes in Wear it now.": "Dit zijn NPC-only en andere kledingstukken die niet in de winkel staan, dus een stuk kan experimenteel zijn en wordt mogelijk nog niet in de game getoond. Een geforceerd NPC-stuk wordt alleen toegepast als je „Try NPC-only clothes“ bij „Wear it now“ inschakelt.",
 "Add any item": "Een willekeurig item toevoegen",
 "Type or paste an item code (8 hex)": "Typ of plak een itemcode (8 hex)",
+"Type or paste an item code (8 hex), or a whole line with its version": "Type or paste an item code (8 hex), or a whole line with its version",
+"Version (state)": "Version (state)",
 "Both characters": "Beide personages",
 "Outerwear": "Bovenkleding",
 "Previewed on the model.": "Voorbeeld op het model.",

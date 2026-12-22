@@ -8145,7 +8145,7 @@
   const oeAnyNorm = v => String(v || '').trim().replace(/^0x/i, '').toLowerCase();
   const oeAnyModel = (who, id) => { const g = w3dItem(who, id); return !!(g && g.src && g.src.web); };
   function oeAnyPreview(who, v) {
-    const id = oeAnyNorm(v);
+    const id = OEV.r?.hash && OEV.text === String(v || '').trim() ? OEV.r.hash : oeAnyNorm(v);   // Boyley1996 (local change): a pasted line's item
     if (!/^[0-9a-f]{8}$/.test(id)) return '';
     const has = oeAnyModel(who, id);
     const pic = has ? w3ePic(who, id, 'w3e-anyinfo-pic') : `<span class="w3e-anyinfo-pic is-ph" aria-hidden="true">${ic('eyeoff')}</span>`;
@@ -8156,6 +8156,48 @@
     const box = $('[data-oe-addinfo]'); if (!box) return;
     const html = oeAnyPreview(S.wd.who, $('[data-oe="hash"]')?.value || '');
     box.innerHTML = html; box.hidden = !html;
+    oeVerLook();
+  }
+  // Boyley1996 (local change): Add any item reads a pasted line (a sheet row "Body piercing<TAB>name<TAB>800930D2
+  // <TAB>809A989F<TAB>4B2B0CC9", "809A989F 4B2B0CC9", "=KIT:STATE") as Custom hash does (GET /api/charlooks/hash: the
+  // item, the version the line names, the versions its drawing data lists), and shows a Version box like Custom hash's.
+  const OEV = {text: '', r: null, state: '', seq: 0, t: 0};
+  function oeVerHtml() {
+    const r = OEV.r, sts = Array.isArray(r?.states) ? r.states.filter(ahHex) : [];
+    if (!r?.hash) return '';
+    const line = r.how === 'line' ? `<p class="w3e-fine" data-no-i18n>${esc(`Read from the pasted line: item 0x${r.hash.toUpperCase()}${r.lineState ? `, version 0x${r.lineState.toUpperCase()}` : ''}.`)}</p>` : '';
+    if (sts.length < 2) return line;
+    const cur = sts.includes(OEV.state) ? OEV.state : AH_BASE;
+    return `${line}<label class="ga-sel w3e-ver"><span>${esc('Version (state)')}</span><select data-oe-ver>${sts.map(st => `<option value="${st}" ${st === cur ? 'selected' : ''}>${esc(ahStateName(r.hash, st))}</option>`).join('')}</select></label>
+      <p class="w3e-fine">${esc(`The game draws this piece in ${sts.length} versions. Pick the one to add; Base otherwise. Experimental.`)}</p>`;
+  }
+  function oeVerShow() { const box = $('[data-oe-verbox]'); if (box) { const h = oeVerHtml(); box.innerHTML = h; box.hidden = !h; } }
+  function oeVerLook() {
+    const v = String($('[data-oe="hash"]')?.value || '').trim(), who = S.wd.who;
+    clearTimeout(OEV.t);
+    if (!v || !['lucia', 'jason'].includes(who)) { OEV.text = ''; OEV.r = null; OEV.state = ''; oeVerShow(); return; }
+    if (v === OEV.text && OEV.r) { oeVerShow(); return; }
+    OEV.t = setTimeout(async () => {
+      const n = ++OEV.seq;
+      let r = null;
+      try { r = await api(`/api/charlooks/hash?who=${who}&part=piece&hash=${encodeURIComponent(v)}`); } catch { r = null; }
+      if (n !== OEV.seq) return;
+      OEV.text = v; OEV.r = r && r.hash ? r : null; OEV.state = OEV.r?.lineState || '';
+      oeVerShow();
+      const box = $('[data-oe-addinfo]'); if (box) { const html = oeAnyPreview(S.wd.who, v); box.innerHTML = html; box.hidden = !html; }
+    }, 250);
+  }
+  document.addEventListener('change', e => { if (e.target?.matches?.('[data-oe-ver]')) OEV.state = e.target.value; });
+  // Add any item's Add: the item code (from a pasted line) and the picked version, as [hash, state]
+  async function oeVerPick(who, v) {
+    let r = OEV.text === v ? OEV.r : null;
+    if (!r && /[0-9a-f]{8}[^0-9a-z]+(0x)?[0-9a-f]{8}/i.test(v)) {
+      try { const x = await api(`/api/charlooks/hash?who=${who}&part=piece&hash=${encodeURIComponent(v)}`); r = x?.hash ? x : null; } catch { r = null; }
+      if (r) OEV.state = r.lineState || '';
+    }
+    const st = r && Array.isArray(r.states) && r.states.includes(OEV.state) ? OEV.state : '';
+    OEV.text = ''; OEV.r = null; OEV.state = '';
+    return [r?.hash || v, st];
   }
   // a piece's status in an outfit (outfiteditor.py: UNOWNED and the evidence rules): 'ok'; 'add' (a catalogue item the
   // character lacks: saving adds it to the wardrobe); 'no' (won't show in the game: nothing shows the game giving it
@@ -11089,6 +11131,7 @@
   // look or custom hash ('hashes'): the engine then takes them out, and an exact "Put back" checks the copy without
   // them. Kept from when one is picked; one picked and taken off again before it was saved leaves its entry
   const ahHex = v => typeof v === 'string' && /^[0-9a-f]{8}$/.test(v) && v !== '00000000';
+  const AH_BASE = '44e21c90';                  // Boyley1996 (local change): a kit's base state
   const AH_PARTS = ['head', 'hair', 'haircolour', 'brows', 'beard', 'overlay', 'skin', 'tattoo', 'piece'];
   const ahHashOk = x => (Array.isArray(x) ? x : []).filter(h => Array.isArray(h) && (h.length === 2 || (h.length === 3 && h[1] === 'piece' && ahHex(h[2])))
     && ahHex(h[0]) && AH_PARTS.includes(h[1])).slice(0, 64).map(h => [...h]);
@@ -11159,7 +11202,7 @@
   }
   // a pick's custom hashes, checked as the engine takes them: {part, hash: 8 hex digits, slot (a piece), anyway}
   const ahList = x => (Array.isArray(x) ? x : []).filter(e => e && typeof e === 'object' && AH_PARTS.includes(e.part) && ahHex(e.hash))
-    .slice(0, 32).map(e => ({part: e.part, hash: e.hash, ...(e.part === 'piece' && ahHex(e.slot) ? {slot: e.slot} : {}), ...(e.anyway === true ? {anyway: true} : {})}));
+    .slice(0, 32).map(e => ({part: e.part, hash: e.hash, ...(e.part === 'piece' && ahHex(e.slot) ? {slot: e.slot} : {}), ...(e.anyway === true ? {anyway: true} : {}), ...(ahHex(e.state) && e.state !== AH_BASE ? {state: e.state} : {})}));
   const clCount = x => Object.keys(clEdit(x)).length;
   const clStaged = (file, who) => clEdit(draftOf(file).charLooks)[who] ? 1 : 0;
   const CL_NOW = {
@@ -11924,7 +11967,7 @@
   // 'cl-ah-x'), sent with experimental: true. The own look's copy is kept before the first one (as for a look), and the
   // hashes written are kept with it (ahRemember), so Put back takes them out again.
   const AH_PART_NAME = {head: 'Face (the head)', hair: 'Hairstyle', haircolour: 'Hair colour', brows: 'Brows', beard: 'Beard',
-    overlay: 'Make-up or a skin overlay', skin: 'Skin tone', tattoo: 'Tattoo', piece: 'A piece of the outfit worn'};
+    overlay: 'Make-up, skin overlays & NPC tattoos', skin: 'Skin tone', tattoo: 'Tattoo', piece: 'A piece of the outfit worn'};   // Boyley1996 (local change): NPC tattoos go here
   const ahParts = who => AH_PARTS.filter(p => p !== 'beard' || who === 'jason');
   // the outfit slots a piece can take (engine charlookshash.SLOTS)
   const AH_SLOTS = [['025dd593', 'Top'], ['f3c4b861', 'Shirt'], ['022bd537', 'Jacket'], ['106d71ba', 'Sweater or hoodie'],
@@ -11942,6 +11985,17 @@
   const AH_AFTER = {lucia: 'Custom hashes are in Lucia’s look. If the game doesn’t show them, shows them wrongly or loads her oddly, put her own look back in NPC swap and send the save again, or use your backup.',
     jason: 'Custom hashes are in Jason’s look. If the game doesn’t show them, shows them wrongly or loads him oddly, put his own look back in NPC swap and send the save again, or use your backup.'};
   const AH_BAD = 'That isn’t a hash. Type 0x and up to 8 hex digits, 8 hex digits, a whole number, or a name.';
+  // Boyley1996 (local change): a kit's versions (states, from its drawing data: GET /api/charlooks/hash 'states'),
+  // picked in a State box; base is what Save Garage wrote before. Names for the body piercings' versions as Kerosene
+  // Plus names them (read off NPCs in game); any other state shows by its hash.
+  const AH_STATE_NAMES = {'809a989f': {'44e21c90': 'Nipple Rings + Belly Bar #1', '77f86663': 'Very Small Nipple Rings + Belly Bar #1',
+    'a35a3d2a': 'Nipple Rings + Dangly Belly Bar #1', '5ca0afb4': 'Nipple Studs + Belly Ring #1', '4b2b0cc9': 'Nipple Studs + Nipple Rings + Dangly Belly Bar #1',
+    'acf15058': 'Nipple Bars + Belly Bar #1', 'ab378d89': 'Nipple Studs Only #1', 'f3fd1eff': 'Nipple Rings Only #1', 'd5ffe319': 'Nipple Rings Only #2',
+    'aeffa9b4': 'Belly Bar Only #1'}};
+  const ahStateName = (kit, st) => {
+    const n = AH_STATE_NAMES[kit]?.[st], h = '0x' + st.toUpperCase();
+    return st === AH_BASE ? `Base${n ? ' · ' + n : ''} (${h})` : n ? `${n} (${h})` : `Unnamed version (${h})`;
+  };
   const AHN = {};                                // hash -> what GET /api/charlooks/hash said ({name, cache, ...}), for the list
   const ahName = h => (AHN[h] && typeof AHN[h].name === 'string' && AHN[h].name) || '';
   function ahLookup(who, list) {                 // the names of picked hashes not looked up yet (a draft kept from before)
@@ -11959,7 +12013,7 @@
     return `<li class="ah-row"><span class="ah-row-part"><span>${esc(AH_PART_NAME[e.part])}</span>${slot ? ` <span aria-hidden="true">·</span> <span>${esc(slot)}</span>` : ''}</span>
         <code class="ah-row-hash" data-no-i18n>0x${esc(e.hash.toUpperCase())}</code>
         ${n ? `<span class="ah-row-name" data-no-i18n>${esc(n)}</span>` : `<span class="ah-row-name is-unknown">${esc('Unknown hash')}</span>`}
-        ${e.anyway ? `<span class="tag ah-anyway">${esc('Written anyway')}</span>` : ''}${draw ? `<span class="note ah-draw">${esc(draw)}</span>` : ''}
+        ${e.state ? `<span class="tag ah-state" data-no-i18n>${esc('Version: ' + ahStateName(e.hash, e.state))}</span>` : ''}${e.anyway ? `<span class="tag ah-anyway">${esc('Written anyway')}</span>` : ''}${draw ? `<span class="note ah-draw">${esc(draw)}</span>` : ''}
         ${x ? `<button type="button" class="btn small quiet" data-act="ns-ah-x" data-who="${who}" data-i="${i}" aria-label="${esc(T('Remove'))}: 0x${esc(e.hash.toUpperCase())}">${esc('Remove')}</button>` : ''}</li>`;
   }
   // what the typed hash is, from GET /api/charlooks/hash, and the Add button
@@ -11969,7 +12023,7 @@
     if (r.verdict === 'bad') return `<p class="note warn ah-res" role="status">${esc(AH_BAD)}</p>`;
     if (!r.hash) return `<p class="note warn ah-res" role="status">${esc('Save Garage couldn’t check this hash. Try again.')}</p>`;   // no answer (the web demo has none)
     const head = `<p class="ah-res-h"><code data-no-i18n>0x${esc(r.hash.toUpperCase())}</code> ${r.name ? `<b data-no-i18n>${esc(r.name)}</b>` : `<b class="is-unknown">${esc('Unknown hash')}</b>`}
-        ${r.how === 'decimal' ? `<span class="note">${esc('Read as a whole number.')}</span>` : r.how === 'name' ? `<span class="note">${esc('Read as a name the game hashes.')}</span>` : ''}</p>`;
+        ${r.how === 'line' ? `<span class="note" data-no-i18n>${esc(`Read from the pasted line${r.lineState ? ': version 0x' + r.lineState.toUpperCase() + ' picked below' : ''}.`)}</span>` : r.how === 'decimal' ? `<span class="note">${esc('Read as a whole number.')}</span>` : r.how === 'name' ? `<span class="note">${esc('Read as a name the game hashes.')}</span>` : ''}</p>`;
     let say = '', can = false;
     if (r.verdict === 'ok') {
       can = true;
@@ -11983,6 +12037,25 @@
       say = `<p class="note warn"><span>${esc('Save Garage knows this hash as another part, so it isn’t written on this one:')}</span> <b>${esc(AH_WHAT[r.what] || AH_WHAT.item)}</b></p>`;
     } else if (r.verdict === 'other_body') {
       say = `<p class="note warn">${esc(who === 'jason' ? 'This hash is made for Lucia’s body, so it isn’t written on Jason.' : 'This hash is made for Jason’s body, so it isn’t written on Lucia.')}</p>`;
+    }
+    // Boyley1996 (local change): where the game's drawing data puts this hash (GET /api/charlooks/hash 'where'),
+    // and a button that sets Part and Slot to that and checks it again
+    const w = r.where && typeof r.where === 'object' ? r.where : null;
+    if (w) {
+      const lbl = typeof w.label === 'string' && w.label ? w.label.charAt(0).toUpperCase() + w.label.slice(1) : 'a category not named yet';
+      const wp = AH_PARTS.includes(w.part) && ahParts(who).includes(w.part) ? w.part : '';
+      const ws = wp === 'piece' && ahHex(w.slot) ? w.slot : '';
+      const goes = wp ? AH_PART_NAME[wp] + (wp === 'piece' ? ' · ' + (ws ? AH_SLOTS.find(([k]) => k === ws)?.[1] || ws : 'No slot: beside the clothes') : '') : '';
+      const same = wp && wp === A.rPart && (wp !== 'piece' || (A.slot || '') === ws);
+      say = `<div class="note ah-where" data-no-i18n><p><b>${esc('Where the game puts it:')}</b> ${esc(lbl)} <code>0x${esc(String(w.category || '').toUpperCase())}</code></p>`
+        + (wp ? `<p>${esc(same ? '✓ Part and Slot already match: ' + goes : 'Pick: ' + goes)}</p>` + (same ? '' : `<div class="row"><button type="button" class="btn small" data-act="ns-ah-where" data-who="${who}" data-part="${wp}" data-slot="${ws}" ${on ? '' : 'disabled'}>${esc('Use this Part and Slot')}</button></div>`)
+          : `<p>${esc('No part of Custom hash takes this (a body shape, eyes, teeth or nails).')}</p>`) + `</div>` + say;
+    }
+    const sts = Array.isArray(r.states) ? r.states.filter(ahHex) : [];
+    if (can && sts.length > 1) {
+      const cur = sts.includes(A.state) ? A.state : AH_BASE;
+      say += `<label class="ah-f ah-f-state"><span>${esc('Version (state)')}</span><select data-ah-state data-who="${who}" ${on ? '' : 'disabled'}>${sts.map(st => `<option value="${st}" ${st === cur ? 'selected' : ''}>${esc(ahStateName(r.hash, st))}</option>`).join('')}</select></label>
+        <p class="note">${esc(`The game draws this hash in ${sts.length} versions. Pick the one to write; Base is what Save Garage writes otherwise. Experimental.`)}</p>`;
     }
     const add = can ? `<div class="row"><button type="button" class="btn small primary" data-act="ns-ah-add" data-who="${who}" ${on ? '' : 'disabled'}>${ic('plus')}<span>${esc('Add this hash')}</span></button></div>` : '';
     return `<div class="ah-res" role="status">${head}${say}${add}</div>`;
@@ -12059,7 +12132,7 @@
     try { r = await api(`/api/charlooks/hash?who=${who}&part=${part}&hash=${encodeURIComponent(t)}${part === 'piece' && A.slot ? '&slot=' + A.slot : ''}`); } catch { r = null; }
     if (!r || typeof r !== 'object') r = {refused: 'request_failed'};
     A.busy = false;
-    A.r = r; A.rWho = who; A.rPart = part; A.anyway = false;
+    A.r = r; A.rWho = who; A.rPart = part; A.anyway = false; A.state = typeof r?.lineState === 'string' && ahHex(r.lineState) ? r.lineState : '';
     if (r?.hash) AHN[r.hash] = r;
     wdRender(true);
     $('.ns-hash .ah-res button, .ns-hash .ah-res input')?.focus({preventScroll: true});
@@ -12587,10 +12660,11 @@
   // Custom hash's part and slot pickers, its box and its form (the rest is with Character looks, nsHashHtml)
   document.addEventListener('change', e => {
     const el = e.target;
-    if (!el.matches?.('[data-ah-part], [data-ah-slot], [data-ah-anyway]')) return;
+    if (!el.matches?.('[data-ah-part], [data-ah-slot], [data-ah-anyway], [data-ah-state]')) return;
     const A = S.wd.ah ||= {}, box = $(`#ah-hash-${CSS.escape(el.dataset.who || '')}`);
     if (box) A.text = box.value;
     if (el.dataset.ahAnyway !== undefined) { A.anyway = el.checked; return; }
+    if (el.dataset.ahState !== undefined) { A.state = el.value; return; }
     if (el.dataset.ahPart !== undefined) A.part = el.value; else A.slot = el.value;
     A.r = null;                                  // a check is for one part (and slot)
     wdRender(true);
@@ -12742,14 +12816,23 @@
       $(a === 'ns-f' ? `[data-act="ns-f"][data-f="${CSS.escape(W.nsF)}"]` : '[data-act="ns-more"]')?.focus({preventScroll: true});
       return;
     }
+    if (a === 'ns-ah-where') {                       // Boyley1996 (local change): Part and Slot from the drawing data
+      const A = S.wd.ah ||= {};
+      if (!ahParts(who).includes(b.dataset.part)) return;
+      A.part = b.dataset.part; A.slot = b.dataset.part === 'piece' ? (b.dataset.slot || '') : A.slot;
+      A.text = A.r?.hash || A.text;
+      await ahCheck(who);
+      return;
+    }
     if (a === 'ns-ah-add' || a === 'ns-ah-x') {      // 1.62.0 (anyhash-162): a custom hash into the pick, or out of it
       const A = S.wd.ah || {}, r = A.r;
       if (a === 'ns-ah-x') { await onCharLooks('cl-ah-x', {dataset: {who, i: b.dataset.i}}); $('.ns-hash .ah-list button, #ns-hash-h')?.focus({preventScroll: true}); return; }
       if (!wdExp() || !r?.hash || A.rWho !== who || !['ok', 'unknown'].includes(r.verdict)) return;
       if (r.verdict === 'unknown' && !A.anyway) { toast(T('Tick “Write it anyway” first: Save Garage doesn’t know this hash.')); $('[data-ah-anyway]')?.focus(); return; }
-      const e = {part: A.rPart, hash: r.hash, ...(A.rPart === 'piece' && r.slot ? {slot: r.slot} : {}), ...(r.verdict === 'unknown' ? {anyway: true} : {})};
+      const st = Array.isArray(r.states) && r.states.includes(A.state) && A.state !== AH_BASE ? A.state : '';
+      const e = {part: A.rPart, hash: r.hash, ...(A.rPart === 'piece' && r.slot ? {slot: r.slot} : {}), ...(r.verdict === 'unknown' ? {anyway: true} : {}), ...(st ? {state: st} : {})};
       await onCharLooks('cl-ah-add', {dataset: {who}, ahEntry: e});
-      A.r = null; A.text = ''; A.anyway = false;
+      A.r = null; A.text = ''; A.anyway = false; A.state = '';
       wdRender(true);
       $('.ns-hash .ah-list')?.scrollIntoView({block: 'nearest'});
       $('[data-ah-hash]')?.focus({preventScroll: true});
@@ -14005,9 +14088,10 @@
           ${kits.length ? `<div class="w3e-adv-sec"><h5>How each piece is worn</h5><p class="w3e-fine">Some pieces can be worn more than one way, like a jacket open or closed. Leave these as they are unless you know what you need.</p>
             <ul class="w3e-states">${stateRows}</ul></div>` : ''}
           <div class="w3e-adv-sec w3e-anyitem" data-oe-anyitem><h5>Add any item</h5><div class="callout danger w3e-force-warn" role="alert"><strong>${esc(T('Warning: forcing a piece the game did not give you'))}</strong><div>${esc(T('This can make the outfit not show in the game, load a default look or a wrong skin, not carry to a console, or in rare cases stop a save loading. It is best effort from community data, it changes the bytes in your save, and it is not tested on a console. Keep a backup first.'))}</div></div><p class="w3e-fine">For codes (hashes) from other tools. Add the code to an outfit above, not the one your character is wearing right now. It shows as "other" when Save Garage does not list the item by name, which is normal. The check says if the game can show it; a piece with an untested way of wearing needs the allow-untested option below turned on.</p>
-            <div class="w3e-adv-row"><input type="text" class="in" data-oe="hash" aria-label="${esc(T('Add any item'))}" placeholder="${esc(T('Type or paste an item code (8 hex)'))}" autocomplete="off" spellcheck="false" maxlength="10" data-no-i18n${W3E.code ? ` value="${esc(W3E.code)}"` : ''}>
+            <div class="w3e-adv-row"><input type="text" class="in" data-oe="hash" aria-label="${esc(T('Add any item'))}" placeholder="${esc(T('Type or paste an item code (8 hex), or a whole line with its version'))}" autocomplete="off" spellcheck="false" maxlength="300" data-no-i18n${W3E.code ? ` value="${esc(W3E.code)}"` : ''}>
               <button type="button" class="btn small" data-act="oe-add-hash">${ic('plus')}<span>Add</span></button></div>
-            <div class="w3e-anyinfo" data-oe-addinfo${oeAnyPreview(who, W3E.code) ? '' : ' hidden'}>${oeAnyPreview(who, W3E.code)}</div></div>
+            <div class="w3e-anyinfo" data-oe-addinfo${oeAnyPreview(who, W3E.code) ? '' : ' hidden'}>${oeAnyPreview(who, W3E.code)}</div>
+            <div class="w3e-anyver" data-oe-verbox${oeVerHtml() && OEV.text === String(W3E.code || '').trim() ? '' : ' hidden'}>${OEV.text === String(W3E.code || '').trim() ? oeVerHtml() : ''}</div></div>
           <div class="w3e-adv-sec"><h5>Copy and reset</h5><div class="w3e-adv-row">
             ${others.length ? `<label class="ga-sel"><span>Duplicate to</span><select data-oe="dup"><option value="">${esc(T('Choose an empty outfit'))}</option>${others.map(sl => `<option value="${sl.slot}">${esc(`Outfit ${c.slots.indexOf(sl) + 1}`)}</option>`).join('')}</select></label>` : ''}
             ${saves.length ? `<label class="ga-sel"><span>Copy to another save</span><select data-oe="copy"><option value="">${esc(T('Choose a save'))}</option>${saves.map(z => `<option value="${esc(z.file)}">${esc(z.subtitle || z.inner || z.file)}</option>`).join('')}</select></label>` : ''}</div>
@@ -14036,7 +14120,7 @@
     }
     return head + ndCard(s, who, sel) + o;     // 1.60.0 (npcdress): who is dressed, the model picker, Wear it now
   }
-  async function oeAddHash(s, who, slot, hash) {
+  async function oeAddHash(s, who, slot, hash, pickState) {
     const c = oeChar(s.file, who);
     let st = null;
     try { const r = await api(`/api/equip?file=${encodeURIComponent(s.file)}&who=${who}&hash=${encodeURIComponent(hash)}`); st = r.item?.state; hash = r.item?.hash || hash; }
@@ -14057,7 +14141,7 @@
     if (np?.who?.length && !np.who.includes(who)) { toast(T(NPC_WRONG_OE[np.who[0]])); return; }
     const known = oeKitInfo(c, id);
     const seen = [c.current, ...c.slots].flatMap(x => x?.kits || []).find(k => k.id === id);
-    const state = seen?.state || c.shown?.[id]?.[0] || st || c.modelStates?.[id] || c.guessStates?.[id] || '44e21c90';   // unknown: BASE, which the check flags as unverified
+    const state = (ahHex(pickState) ? pickState : '') || seen?.state || c.shown?.[id]?.[0] || st || c.modelStates?.[id] || c.guessStates?.[id] || '44e21c90';   // unknown: BASE, which the check flags as unverified (Boyley1996 local change: a picked version first)
     const t = oeNow(s.file, who, c, slot) || {kits: [], label: c.labels.find(l => l.name === 'Outfit')?.hash || 'cbe62f7c', flag: 0};
     if (t.kits.some(k => k[0] === id)) return;
     // forceunlock-165: forcing a piece the game hasn't given (an NPC/try-on/unknown code) no longer needs the
@@ -14198,7 +14282,7 @@
       toast(T('Code copied. Press Add to wear both.'), 'info');
       return;
     }
-    else if (a === 'oe-add-hash') { const v = $('[data-oe="hash"]')?.value.trim(); W3E.code = ''; if (v) await oeAddHash(s, who, sel, v); return; }
+    else if (a === 'oe-add-hash') { const v = $('[data-oe="hash"]')?.value.trim(); W3E.code = ''; if (v) await oeAddHash(s, who, sel, ...(await oeVerPick(who, v))); return; }
     else if (a === 'oe-bare') {                               // Remove all clothing: the game's bare (Nudist) look (barePreset)
       const bare = c.barePreset; if (!bare) return;
       oeSet(s.file, who, sel, {kits: bare.kits.map(k => [...k]), label: bare.label, flag: 0});
@@ -29947,6 +30031,7 @@
   // [name, where to find them when it isn't GitHub, what they did]
   const PEOPLE = [
     ['bacedgod', '', 'the export for Garlic Manager on a jailbroken PS5, and the first Xbox save loaded on a PS5.'],
+    ['Boyley1996', '', 'the Custom hash versions: picking the exact version (state) of a piece, the hash checker that says what a hash is and where it goes, pasting a whole line, NPC tattoos and body piercings, and the extra drawing data so almost any clothing piece, tattoo or piercing can be written.'],
     ['DKSus17', '', 'the Standout vehicles: their recipes, the PS5 tests and his own photos of them.'],
     ['drip.zk', '', 'the original donor save for Dre’Quan’s Widebody Dubsta.'],
     ['HelloMoon-1', '', 'PS5 Pro send-back support, the PS5 menu names in every language, troubleshooting for players in China, safer send-backs, reusing a download, saves on this computer, the transfer diagnostic, the save-padding fix, and the plate and spot-picker ideas.'],
