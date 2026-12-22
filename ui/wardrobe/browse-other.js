@@ -57,9 +57,11 @@ const icon = (name, cls = '') => `<svg class="icon${cls ? ' ' + cls : ''}" aria-
 // pure: build the catalogue for one character from a parsed manifest (host.models3d().manifest). Every garment the
 // manifest holds for that character, body and face pieces included, each with its raw slot and whether a 3D file is
 // there. Exported for the tests (they mock a tiny manifest).
-// names is the optional shipped names index (npcNames(), item_id hex -> {name, cat}); when a garment carries no
-// friendly g.n, its real item name is taken from there, and the hash still shows as the small secondary line. Without
-// an index (as the tests call it) the name falls back to the hash, exactly as before.
+// names is the optional shipped names index (npcNames(), item_id hex -> {name, cat}). npcnameflip-168: the curated
+// human name from that index wins (nm), because a garment's own g.n is the raw model code (garment_s01_... ) for
+// thousands of NPC pieces and reads worse than the shipped name; g.n is the fallback when the index has no entry, and
+// the hash (id) is the last resort. The hash still shows as the small secondary line. Without an index (as the tests
+// call it) the name falls back to g.n, then the hash, exactly as before.
 export function catalogFrom(manifest, who, names) {
   const items = manifest && manifest.items && manifest.items[who] ? manifest.items[who] : {};
   const idx = names && typeof names === 'object' ? names : null;
@@ -70,7 +72,7 @@ export function catalogFrom(manifest, who, names) {
     const gn = typeof g.n === 'string' && g.n ? g.n : '';
     const nm = idx && idx[id] && typeof idx[id].name === 'string' && idx[id].name ? idx[id].name : '';
     out.push({id, who, slot: String(g.slot || ''), filter: filterOf(g.slot), body: g.body === true,
-      name: gn || nm || id, hasModel: !!(g.src && g.src.web)});
+      name: nm || gn || id, hasModel: !!(g.src && g.src.web)});
   }
   out.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.id < b.id ? -1 : 1));
   return out;
@@ -151,10 +153,21 @@ export function create(ctx = {}) {
     const rows = Math.ceil(list.length / cols);
     return {cols, tileW, rowH, rows, height: rows * rowH};
   }
+  // npcthumbsheet-168: a sprite-sheet thumbnail (data.js thumbOf returns {sheet, x, y, w, h, sw, sh}) must be placed to
+  // its single cell, exactly as browse.js's picHtml does, or background-size:cover showed the whole montage sheet in
+  // every tile (Discord 1.68.0: "the images do not show correctly"). Needs the sheet's own pixel size (sw, sh); without
+  // it the cell can't be placed, so the tile falls back to the clean placeholder below rather than a garbled sheet.
+  function spriteStyle(th) {
+    if (!(th.sw > 0 && th.sh > 0)) return '';
+    const size = `background-size: ${th.sw * (100 / Math.max(1, th.w))}% ${th.sh * (100 / Math.max(1, th.h))}%;`;
+    const pos = `background-position: ${th.sw > th.w ? (th.x / (th.sw - th.w)) * 100 : 0}% ${th.sh > th.h ? (th.y / (th.sh - th.h)) * 100 : 0}%;`;
+    return size + pos;
+  }
   function tileHtml(e) {
     const th = e.hasModel ? thumb(e.id, e.who) : null;
+    const sprite = th && th.sheet ? spriteStyle(th) : '';
     const pic = th && th.url ? `<span class="wdx-oc-pic"><img src="${esc(th.url)}" alt="" loading="lazy" decoding="async" draggable="false" width="256" height="256"></span>`
-      : th && th.sheet ? `<span class="wdx-oc-pic"><span class="wdx-oc-cell" style="background-image: url(&quot;${esc(th.sheet)}&quot;)"></span></span>`
+      : sprite ? `<span class="wdx-oc-pic"><span class="wdx-oc-cell" style="background-image: url(&quot;${esc(th.sheet)}&quot;); ${sprite}"></span></span>`
         : `<span class="wdx-oc-pic wdx-is-ph">${icon(e.hasModel ? 'cube' : 'eyeoff', 'wdx-oc-ic')}</span>`;
     const no3d = e.hasModel ? '' : `<span class="wdx-oc-pill">${icon('eyeoff')}<span>No 3D</span></span>`;
     return `<button type="button" class="wdx-oc-tile${previewId === e.id ? ' wdx-is-preview' : ''}" role="gridcell" data-wdx-oc-try data-wdx-id="${esc(e.id)}" data-wdx-who="${esc(e.who)}" title="${esc(tr('Try on'))}: ${esc(e.name)}" data-no-i18n>
@@ -277,7 +290,7 @@ export function create(ctx = {}) {
     el.insertAdjacentHTML('beforeend', `<div class="wdx-oc" data-wdx-oc-root hidden>
       <p class="wdx-oc-intro">Every clothing item in the game, other characters’ pieces included. Try one on, or paste any item code below. Some have no 3D model yet. You can force a piece the game did not give you, so please read the warning below.</p>
       <p class="wdx-oc-intro wdx-oc-hint">These are NPC-only and other non-shop garments, so a piece can be experimental and may not show in the game yet. A forced NPC piece only applies when you turn on Try NPC-only clothes in Wear it now.</p>
-      <div class="wdx-oc-chars" role="group" aria-label="Character">${CHARS.map(([k, l]) => `<button type="button" class="wdx-oc-charb" data-wdx-oc-char="${k}" aria-pressed="false">${esc(l)}</button>`).join('')}</div>
+      <div class="wdx-oc-chars" data-wdx-oc-chars role="group" aria-label="Character">${CHARS.map(([k, l]) => `<button type="button" class="wdx-oc-charb" data-wdx-oc-char="${k}" aria-pressed="false">${esc(l)}</button>`).join('')}</div>
       <div class="wdx-oc-search">${icon('search', 'wdx-oc-sicon')}
         <input type="search" class="wdx-oc-q" data-wdx-oc-q placeholder="Search every piece" aria-label="Search every piece" autocomplete="off" spellcheck="false" enterkeyhint="search">
         <button type="button" class="wdx-oc-qx" data-wdx-oc-qx aria-label="Clear the search" hidden>${icon('x')}</button>

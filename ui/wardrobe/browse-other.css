@@ -35,10 +35,14 @@
    whole add box) must keep its own height and never shrink; otherwise, in a bounded host (the classic Outfit editor's
    picker, capped at min(66vh, 36rem), and the new Wardrobe side panel), the add box and intros shrank the windowed
    grid's scroller to a zero height, so no tiles showed and nothing scrolled. The scroller takes whatever height is
-   left, with a floor of 8rem so at least one row is always visible and scrollable; a host too short for that then
-   scrolls as a whole (the classic picker body already does, overflow:auto). */
+   left; a host too short for that then scrolls as a whole (the classic picker body already does, overflow:auto). */
 .wdx .wdx-oc-intro, .wdx .wdx-oc-chars, .wdx .wdx-oc-search, .wdx .wdx-oc-filters, .wdx .wdx-oc-add { flex: 0 0 auto; }
-.wdx .wdx-oc-scroll { position: relative; flex: 1 1 auto; min-block-size: 8rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+/* gridroom-168 (Discord 1.68.0: "you cannot see the NPC clothes"): the two intros plus the add box and its red
+   warning fill most of a bounded host, so an 8rem floor left the grid a single clipped row that looked hidden. A
+   20rem floor keeps several rows of tiles visible and scrollable; when the whole host is shorter than the chrome
+   plus this floor, the catalogue scrolls as a whole (above) so every row and the add box stay reachable. A tall host
+   (the new Wardrobe's full panel) lets the grid flex past this floor as before, so nothing shrinks there. */
+.wdx .wdx-oc-scroll { position: relative; flex: 1 1 auto; min-block-size: 20rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .wdx .wdx-oc-space { position: relative; inline-size: 100%; }
 .wdx .wdx-oc-row { position: absolute; inset-inline: 0; display: grid; grid-template-columns: repeat(var(--wdx-oc-cols, 3), 1fr); gap: 8px; }
 .wdx .wdx-oc-empty, .wdx .wdx-oc-loading { padding: var(--sg-space-4); color: var(--sg-text-2); text-align: center; }
