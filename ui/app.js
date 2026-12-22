@@ -3135,7 +3135,8 @@
   }
   // where the downloads are kept on this computer, and its folder button (state.savesFolder, loopback only)
   const savesWhere = st => onThisComputer() && st?.savesFolder ? `<div class="saves-where"><p class="note"><span>Every download is kept in this folder, from every PS5, also after a restart:</span>
-      <code dir="ltr" data-no-i18n>${esc(st.savesFolder)}</code></p><div class="row">${folderButton('')}</div></div>` : '';
+      <code dir="ltr" data-no-i18n>${esc(st.savesFolder)}</code>
+      <span>This is Save Garage’s own folder, not your browser’s Downloads folder, so a downloaded save does not appear in Downloads. Click Open the folder below to see it.</span></p><div class="row">${folderButton('')}</div></div>` : '';
   // the Connect and Download steps with no save open: the downloads already on this computer are safe and one click away
   // (1.57.0: after a restart, players saw an empty step and thought their saves were gone)
   const savesSafe = st => onThisComputer() && st?.savesHere && !st.hasSession && !returnFile
@@ -5044,7 +5045,7 @@
     // the Autosave, said plainly where it is chosen: edits to it were the ones players lost (1.52.0), a manual save keeps them
     const autoNote = isAuto(s) && !st.localEdit && home ? `<div class="callout autosave-head" role="note"><strong>This is the Autosave.</strong>
         <span>The game writes over the Autosave as soon as it saves again, so edits to it are easy to lose.</span>
-        <span>For edits that stick, save to a manual slot in the game, download again and edit that save.</span></div>` : '';
+        <span>${(st.slots || []).some(x => !isAuto(x)) ? 'For edits that stick, pick one of your manual saves under Choose a save below, then make your edits on that one.' : 'For edits that stick, save to a manual slot in the game (pause menu, then Game, then Save), download again and edit that save.'}</span></div>` : '';
     const otherWays = !st.localEdit && onThisComputer() ? `<details class="other-save" data-keep="otherSave" ${S.keep.otherSave ? 'open' : ''}><summary>${ic('chevron-down')}Open another save</summary>${openLocal()}</details>${downloadOut()}` : '';
     const multi = (st.slots || []).length > 1;     // a file opened on its own is the only save: no row to choose from
     const row = `<div class="saves" role="group" aria-label="Choose a save">${manualFirst(sortedSlots(st)).map(x => `
@@ -17071,7 +17072,9 @@
   function autosaveNote(file) {
     if (file !== AUTOSAVE) return '';
     const manual = (S.state?.slots || []).some(x => x.file !== AUTOSAVE);
-    return `<div class="callout info autosave-tip">Manual saves don’t have this limit. In the game, make a manual save (pause menu, Game, Save), then open that save here and pick the same changes.${manual
+    return `<div class="callout info autosave-tip">Manual saves don’t have this limit. ${manual
+      ? 'Pick one of your manual saves from the Choose a save list and make the same changes there, or use Copy these edits to a manual save below.'
+      : 'In the game, make a manual save (pause menu, Game, Save), then download again and pick the same changes there.'}${manual
       ? ` <button class="btn small" data-act="copy-open-manual">${ic('copy')}Copy these edits to a manual save</button>` : ''}</div>`;
   }
   // 1.61.0 (qol_161 item 5, about 8 players a scan: edited the Autosave, then lost it when the game saved again): the first
@@ -17090,7 +17093,7 @@
     return S.autoHint;
   }
   const autoHint = st => `<div class="callout info autosave-hint" role="note"><strong>Tip: a manual save is safer to edit and load.</strong>
-      <span>The game writes over the Autosave as soon as it saves again, so edits to it are easy to lose. In the game, make a manual save (pause menu, Game, Save), then open that save here and make your edits. Load it from Load Game.</span>
+      <span>The game writes over the Autosave as soon as it saves again, so edits to it are easy to lose. ${(st.slots || []).some(x => !isAuto(x)) ? 'Pick one of your manual saves from the Choose a save list and edit that one, or use Copy these edits to a manual save below.' : 'In the game, make a manual save (pause menu, Game, Save), then download again and edit that save.'} Load it from Load Game.</span>
       <div class="row">${(st.slots || []).some(x => !isAuto(x)) ? `<button class="btn small" data-act="copy-open-manual">${ic('copy')}Copy these edits to a manual save</button>` : ''}<button class="btn small quiet" data-act="auto-hint-ok">Got it</button></div></div>`;
   // the whole save after the Wardrobe and Garage picks: what they add, the size, and the Autosave's limit
   function editSize(file) {
