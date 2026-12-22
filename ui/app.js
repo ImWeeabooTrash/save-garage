@@ -13455,7 +13455,8 @@
       <div class="ic-out" role="status" aria-live="polite">${icCard(s, who, IC.r)}</div>`;
   }
   function icCard(s, who, r) {
-    if (IC.error) return `<div class="callout danger"><p>${esc(IC.error === 'bad_code' ? 'That isn’t an item code. Use 8 hexadecimal digits, with or without 0x, or an internal name.' : 'Couldn’t look this code up.')}</p></div>`;
+    if (IC.error) return `<div class="callout danger"><p>${esc(IC.error === 'incomplete_code' ? 'This code looks incomplete. An item code is 8 hexadecimal digits, with or without 0x, like 0x0DB60FAF. Check you copied the whole code.'
+      : IC.error === 'bad_code' ? 'That isn’t an item code. Use 8 hexadecimal digits, with or without 0x, or an internal name.' : 'Couldn’t look this code up.')}</p></div>`;
     if (!r) return '';
     const hex = `<span class="fig" data-no-i18n>0x${esc(r.hash.toUpperCase())}</span>`;
     const internal = r.internal ? `<p class="note"><span>Internal name:</span> <code data-no-i18n>${esc(r.internal)}</code></p>` : '';
