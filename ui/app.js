@@ -4856,6 +4856,14 @@
     const q = S.state?.queueWait || {};
     return `${q.minutes == null ? 'Save Garage keeps waiting until you cancel.' : `Save Garage stops waiting after ${q.minutes} minutes.`} You can change this on the Sign in step, under Advanced options.`;
   };
+  // 1.68.0 (velofreewait-168): in a free wait the save-crypto fallback is an ordered chain (Velocity, then the Save
+  // Garage backup). The engine sends the services it cycles through (c.wait.services) so the words name them and the
+  // card doesn't read as idling on a closed GarlicSaves queue. The sentence is translated; the service names are proper
+  // nouns kept as they are (data-no-i18n), the same as the GarlicSaves -> Velocity -> Save Garage rail above.
+  const SVC_CYCLE_NOTE = 'Save Garage is trying its other save services in turn and cycling back to the first, so your save still gets done.';
+  const cycleNote = svc => Array.isArray(svc) && svc.length > 1
+    ? `<div class="detail svc-cycle"><span>${esc(T(SVC_CYCLE_NOTE))}</span> <span data-no-i18n>(${esc(svc.join(', '))})</span></div>`
+    : '';
   // awake-161 (GitHub #380): while a job or a background decrypt runs, the engine keeps the computer from sleeping
   // (state.awake, true only when the OS took it); said on each waiting card so a player leaving it overnight knows
   const AWAKE_NOTE = 'Save Garage keeps this computer awake while it waits.';
@@ -4909,7 +4917,8 @@
     const again = i.try > 1 ? `<p class="detail">${esc(`Retrying (try ${i.try} of ${i.tries}): the copy that came back was damaged, so Save Garage asked again.`)}</p>` : '';
     const garlic = !i.stage || DEC_GARLIC.includes(i.stage);
     const live = garlic ? gsLine() : '';
-    const waitNote = i.stage === 'waitClosed' || i.stage === 'waitLimited' ? `<p class="detail">${esc(waitLimitNote())}</p>` : '';
+    const freeWaiting = i.stage === 'waitClosed' || i.stage === 'waitLimited';
+    const waitNote = freeWaiting ? `${cycleNote(i.services)}<p class="detail">${esc(waitLimitNote())}</p>` : '';
     const slow = s.decryptStale ? `<p class="dec-slow"><strong>This is taking much longer than usual.</strong>${garlic ? ` <span>${esc(DEC_SLOW[decGarlic() || 'unknown'])}</span>` : ''}
       <span>Press Try again below to ask for it again from the start, or leave it waiting.</span></p>` : '';
     const others = !st.localEdit && (st.slots || []).some(x => x.file !== s.file && !pendingDec(x));
@@ -31887,7 +31896,7 @@
         : c.eta != null ? `About ${ago(c.eta)} to go` : '';
       // the service rail (pipelineanim-166): which crypt service has it now, and the hand-off animated when it switches
       const rail = cryptoRail((job.id ?? '') + ':' + key, c.at);
-      return `<div class="detail crypto">${rail}${slot ? `${slotTag(slot)} ` : ''}<span>${esc(who)}</span>${where ? ` · <span>${esc(where)}</span>` : ''} · <span class="m">${esc(ago(c.elapsed || 0))}</span>${c.service === 'both' && !waiting ? `<div><strong>${esc(tryingWho)}</strong> <span>The first good result is used.</span></div>` : ''}${waiting && busyAgain ? `<div>${esc(busyAgain)}</div>` : ''}${waiting ? `<div><span>The first good result is used.</span> <span>${esc(waitLimitNote())}</span></div>` : ''}${c.service === 'bothWorker' ? `<div><strong>Trying your PS5 too</strong> <span>The first good result is used.</span></div>` : ''}</div>`;
+      return `<div class="detail crypto">${rail}${slot ? `${slotTag(slot)} ` : ''}<span>${esc(who)}</span>${where ? ` · <span>${esc(where)}</span>` : ''} · <span class="m">${esc(ago(c.elapsed || 0))}</span>${c.service === 'both' && !waiting ? `<div><strong>${esc(tryingWho)}</strong> <span>The first good result is used.</span></div>` : ''}${waiting && busyAgain ? `<div>${esc(busyAgain)}</div>` : ''}${waiting ? `${cycleNote(c.wait && c.wait.services)}<div><span>The first good result is used.</span> <span>${esc(waitLimitNote())}</span></div>` : ''}${c.service === 'bothWorker' ? `<div><strong>Trying your PS5 too</strong> <span>The first good result is used.</span></div>` : ''}</div>`;
     }).join('');
     // GitHub #253: a save that has waited a while in GarlicSaves' queue: whose wait it is, and that it keeps its place
     const long = list.some(([, c]) => (c.wait || ['queued', 'pending', 'limited'].includes(c.status) && c.service !== 'backup' && c.service !== 'worker')
