@@ -10679,5 +10679,9 @@
 "This character is wearing a saved outfit, not their own worn clothes, so there was no active outfit to add this garment to. Take the saved outfit off in the game, save, then download again.": "이 캐릭터는 입고 있는 자신의 옷이 아니라 저장된 복장을 착용하고 있어서, 이 의상을 추가할 활성 복장이 없었습니다. 게임에서 저장된 복장을 벗고 저장한 다음 다시 다운로드하세요.",
 "This isn’t one of the items Save Garage can add yet, so nothing was written.": "아직 Save Garage가 추가할 수 있는 항목이 아니므로 아무것도 기록되지 않았습니다.",
 "This save has no eye kit on this character to change, so nothing was written.": "이 세이브에는 이 캐릭터에서 바꿀 수 있는 눈 키트가 없어서 아무것도 기록되지 않았습니다.",
-"This save’s look cache has no free space left to add this, so nothing was written. It can fill up when a lot of looks are stored.": "이 세이브의 외형 캐시에 이것을 추가할 여유 공간이 없어서 아무것도 기록되지 않았습니다. 많은 외형이 저장되어 있으면 가득 찰 수 있습니다."
+"This save’s look cache has no free space left to add this, so nothing was written. It can fill up when a lot of looks are stored.": "이 세이브의 외형 캐시에 이것을 추가할 여유 공간이 없어서 아무것도 기록되지 않았습니다. 많은 외형이 저장되어 있으면 가득 찰 수 있습니다.",
+"Fuel level": "Fuel level",
+"Fill up": "Fill up",
+"Repair and clean write the car’s record the way the game’s own repair does, the dirt off. The fuel level sets how full the tank is. Fuel can only be set on a car that is out in the world, not one parked in a garage or one you just added, and the game uses it up as you drive, so there is no unlimited fuel. Experimental, not tested on a console.": "Repair and clean write the car’s record the way the game’s own repair does, the dirt off. The fuel level sets how full the tank is. Fuel can only be set on a car that is out in the world, not one parked in a garage or one you just added, and the game uses it up as you drive, so there is no unlimited fuel. Experimental, not tested on a console.",
+"Turn on Experimental to repair, set the fuel level and clean this car. Not tested on a console.": "Turn on Experimental to repair, set the fuel level and clean this car. Not tested on a console."
 }

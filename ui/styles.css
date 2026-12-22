@@ -2551,6 +2551,13 @@ button.w3e-wpic { cursor: pointer; }
 .ga-part-pill { display: inline-flex; align-items: center; min-height: 1.4rem; padding: .08rem .52rem; border-radius: var(--sg-radius-pill);
   background: var(--sg-surface-sunken); border: 1px solid var(--sg-line-1); color: var(--sg-text-2); font-size: .75rem; font-weight: 500; }
 .ga-picks .ga-plate-err { grid-column: 1 / -1; }
+/* CONDITION: the fuel LEVEL control (a slider 0 to 100 percent and a Fill up button; experimental) */
+.ga-fuel { display: grid; gap: .3rem; margin-top: .5rem; }
+.ga-fuel-top { display: flex; align-items: center; justify-content: space-between; gap: .35rem; }
+.ga-fuel-top .ga-mod-st { color: var(--sg-text-2); font-variant-numeric: tabular-nums; }
+.ga-fuel-row { display: flex; align-items: center; gap: .55rem; }
+.ga-fuel-row input[type="range"] { flex: 1 1 auto; min-width: 0; accent-color: var(--sg-sun-gold); }
+.ga-fuel-row input[type="range"]:disabled { opacity: .5; cursor: not-allowed; }
 .ga-picks .ga-bulletproof { grid-column: 1 / -1; }
 .ga-ed .ga-bulletproof { flex-basis: 100%; }
 .ga-bulletproof .ga-mod-sec-head { justify-content: flex-start; gap: .4rem .8rem; }
