@@ -114,23 +114,35 @@ def _active(st):
             and len(st['ptr']) == 2 and all(v == '%08x' % WORN for _, v in st['ptr'].values()))
 
 
+def _free_slots(st):
+    """How many EMPTY second-zone render-cache slots the active record still has (the per-character budget a merge can
+    fill). None when the record can't be read; the placement only ever fills these holes (_place_cache)."""
+    try:
+        cache = st['cache'][1]
+    except (TypeError, KeyError, IndexError):
+        return None
+    hi = min(L.CACHE_A + L.CACHE_B, len(cache))
+    return sum(1 for i in range(L.CACHE_A, hi) if cache[i] == L.EMPTY_ENTRY)
+
+
 def read(b):
-    """{who: {'on': bool (the active outfit is worn, so a piece can go on), 'worn': [kit], 'offer': [{hash, label}]}}."""
+    """{who: {'on': bool (the active outfit is worn, so a piece can go on), 'worn': [kit], 'offer': [{hash, label}],
+    'free': int (empty render-cache slots left for merged NPC pieces), 'cap': int (CACHE_B, the per-character budget)}}."""
     out = {}
     try:
         t = fl.Save(b).text(L.LOOKS)
     except Exception:
         t = None
     for who in WHO:
-        on, worn = False, []
+        on, worn, free = False, [], None
         if t is not None:
             try:
                 st = L.worn_state(t, who)
             except fl.FeatureError:
                 st = None
             if st and _active(st):
-                on, worn = True, [k for k, _ in st['kits'][1]]
-        out[who] = {'on': on, 'worn': worn,
+                on, worn, free = True, [k for k, _ in st['kits'][1]], _free_slots(st)
+        out[who] = {'on': on, 'worn': worn, 'free': free, 'cap': L.CACHE_B,
                     'offer': [{'hash': h, 'label': d['label']} for h, d in PIECES.items() if d['who'] == who]}
     return out
 

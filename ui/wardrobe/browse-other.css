@@ -9,10 +9,18 @@
    add-by-code fold) keeps its height; the windowed tile grid takes everything left over as ONE smooth vertical
    scroll, with no nested scroll strips. The tiles use the same studio booth and metric as browse.css so both tabs
    match. */
-.wdx .wdx-oc { display: flex; flex-direction: column; gap: var(--sg-space-3); block-size: 100%; min-block-size: 0; }
+/* onescroll-168 (owner: the tile grid had its own inner scrollbar, so the panel scrolled twice): the panel root is the
+   ONE scroll region now. The chrome and the windowed tile grid share it, so the whole NPC-clothes view scrolls as one
+   smooth list with a single scrollbar, like any long list. browse-other.js virtualises the grid against this scroller
+   (it measures how far the grid's own top has passed the panel's viewport top), so the rows stay windowed. */
+.wdx .wdx-oc {
+  display: flex; flex-direction: column; gap: var(--sg-space-3); block-size: 100%; min-block-size: 0;
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--sg-night-700) transparent; -webkit-overflow-scrolling: touch;
+}
 .wdx .wdx-oc[hidden] { display: none; }
 
-/* the non-scroll chrome keeps its height; the grid below gets the rest */
+/* the chrome scrolls WITH the grid (not a fixed header): it simply leads the one scroll region */
 .wdx .wdx-oc-top { flex: 0 0 auto; display: flex; flex-direction: column; gap: var(--sg-space-3); min-inline-size: 0; }
 .wdx .wdx-oc-lead { margin: 0; color: var(--sg-text-2); font-size: .9em; line-height: 1.45; }
 
@@ -79,8 +87,25 @@
 .wdx .wdx-oc-addtxt { display: flex; flex-direction: column; gap: 1px; min-inline-size: 0; font-variant-numeric: tabular-nums; }
 .wdx .wdx-oc-sub { font-size: .78em; color: var(--sg-text-2); }
 
-/* the windowed tile grid: the hero, the one scroll region of the panel */
-.wdx .wdx-oc-scroll { position: relative; flex: 1 1 auto; min-block-size: 12rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+/* npcwearmerge-168: the render-cache merge tray. How many worn NPC pieces will be written with their render data, and
+   how many more the character's look cache can hold. A quiet sunken strip; when the budget is full it takes the
+   project's caution tint, so a dropped piece is never silent. */
+.wdx .wdx-oc-wear { display: grid; gap: .25rem; padding: .55rem .7rem; border: 1px solid var(--sg-line-1); border-radius: var(--sg-radius-md); background: var(--sg-surface-sunken); }
+.wdx .wdx-oc-wear[hidden] { display: none; }
+.wdx .wdx-oc-wear[data-wdx-tone="warn"] { border-color: color-mix(in oklab, var(--sg-sign-yellow-text) 45%, var(--sg-line-1)); }
+.wdx .wdx-oc-wear-h { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: .86em; font-weight: 600; color: var(--sg-text-1); }
+.wdx .wdx-oc-wear-h .icon { inline-size: 1rem; block-size: 1rem; flex: none; color: var(--sg-text-3); }
+.wdx .wdx-oc-wear-budget { margin: 0; font-size: .8em; color: var(--sg-text-2); font-variant-numeric: tabular-nums; }
+.wdx .wdx-oc-wear-list { margin: 0; font-size: .78em; color: var(--sg-text-1); line-height: 1.4; }
+.wdx .wdx-oc-wear-line, .wdx .wdx-oc-wear-note, .wdx .wdx-oc-wear-other { margin: 0; font-size: .78em; color: var(--sg-text-2); line-height: 1.4; }
+.wdx .wdx-oc-wear-note { color: var(--sg-text-3); }
+.wdx .wdx-oc-wear-other { color: var(--sg-text-3); font-variant-numeric: tabular-nums; }
+.wdx .wdx-oc-wear-warn { display: flex; gap: .4rem; align-items: flex-start; margin: 0; font-size: .8em; line-height: 1.4; color: var(--sg-sign-yellow-text); }
+.wdx .wdx-oc-wear-warn .icon { inline-size: 1rem; block-size: 1rem; flex: none; margin-block-start: .1rem; }
+
+/* the windowed tile grid: the hero of the panel. It no longer scrolls on its own (the panel root does); it just holds
+   the full-list height so the shared scrollbar spans every tile. */
+.wdx .wdx-oc-grid { position: relative; flex: 0 0 auto; min-block-size: 0; }
 .wdx .wdx-oc-space { position: relative; inline-size: 100%; }
 .wdx .wdx-oc-row { position: absolute; inset-inline: 0; display: grid; grid-template-columns: repeat(var(--wdx-oc-cols, 3), minmax(0, 1fr)); gap: 12px; }
 .wdx .wdx-oc-empty, .wdx .wdx-oc-loading { padding: var(--sg-space-4); color: var(--sg-text-2); text-align: center; }
