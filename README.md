@@ -155,7 +155,7 @@ detail for each area is in [What you can change](#what-you-can-change).
   Sexyy Red or Valentina on Lucia, other characters' looks on Lucia or Jason, and Lucia's or Jason's own look back.
 - Barber, Story hairstyles, Tattoos and the nail salon; **Fix Lucia's look** after a story hairstyle; **Add by item
   code** in Tools & hair.
-- **Fursuit** (experimental): Jason's Mascot or Chase fursuit in your own colours, part by part, with its expression,
+- **Fursuit** (experimental): Jason's Mascot fursuit in your own colours, part by part, with the Mascot's or Chase's head,
   in its own 3D view. Not tested on a console yet; the colours stay until he changes clothes in the game.
 
 **Money, guns and stats**

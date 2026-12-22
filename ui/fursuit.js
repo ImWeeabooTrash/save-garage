@@ -1,31 +1,28 @@
 // Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-// The Wardrobe's Fursuit part (engine/fursuit.py, experimental): Jason's Mascot suit, or Chase's, in any colours, with the Wardrobe's
+// The Wardrobe's Fursuit part (engine/fursuit.py, experimental): Jason's Mascot suit in any colours, with the Wardrobe's
 // 3D view (ui/wardrobe/viewer.js) wearing it as it is coloured. The page (app.js, fsHost) hands over the save's reading
 // and the draft; nothing here writes a save. Colours are rows of one 256-colour palette (ui/fursuit-data.js).
 import {SWATCH, SHADE, LIGHT as PALE, ZONES, HEADS as PAINT} from './fursuit-data.js';
 
 export const BASE = '44e21c90';
 export const ZONED = '86d1eaad';                       // the head made for three tints; its eyeballs are one flat colour
-export const CHASE = {head: 'c69879c5', body: '408405aa', hands: '31e1a092'};
+export const CHASE = 'c69879c5';                       // his head; his suit, paws and tail don't show on a console (engine/fursuit.py)
 export const KIT = {head: 'b6f2da7a', body: '6df7e091', hands: 'ecd49679', feet: '37d14207', tail: '918a3c27'};
 export const PARTS = ['head', 'body', 'hands', 'tail', 'feet'];
 const NAME = {head: 'Head', body: 'Body', hands: 'Handpaws', feet: 'Footpaws', tail: 'Tail'};
-export const BASES = {head: [[KIT.head, 'Mascot'], [CHASE.head, 'Chase'], [ZONED, 'Three colours (no iris)']], body: [[KIT.body, 'Mascot'], [CHASE.body, 'Chase']],
-  hands: [[KIT.hands, 'Mascot'], [CHASE.hands, 'Chase']]};
+export const BASES = {head: [[KIT.head, 'Mascot'], [CHASE, 'Chase'], [ZONED, 'Three colours (no iris)']]};
 // what each tint colours, and what that is (engine/fursuit.py, COLOUR ZONES)
 const PLACES = {
   [KIT.head]: [['Whole-head tint', 'Tints the whole head in one colour, eyes too.']],
   [ZONED]: [['Crown, muzzle and eyeballs', 'Colours the top of the head, the muzzle, the ears and the eyeballs.'], ['Cheeks and neck', 'Colours the cheeks, jaw and neck.'], ['Face patches and eyelids', 'Colours the patches around the eyes and the eyelids.']],
   [KIT.body]: [['Main fur', 'Colours most of the body fur.'], ['Arms and legs', 'Colours the fur on the arms and legs.'], ['Belly', 'Colours the belly.']],
-  [CHASE.body]: [['Main fur', 'Colours most of the body fur.'], ['Belly and markings', 'Colours the belly and the lighter markings.'], ['Arms and legs', 'Colours the fur on the arms and legs.']],
   [KIT.hands]: [['Glove fur', 'Colours the fur on the back of the handpaws.'], ['Palm pads', 'Colours the pads on the palms.'], ['Fingertips', 'Colours the tips of the fingers.']],
-  [CHASE.hands]: [['Glove fur', 'Colours the fur on the back of the handpaws.'], ['Pads', 'Colours the pads on the palms and fingers.'], ['Underside', 'Colours the fur on the palms, between the pads.']],
   [KIT.feet]: [['Foot fur', 'Colours the fur on the footpaws.'], ['Toe pads', 'Colours the pads under the toes.'], ['Soles', 'Colours the soles.']],
   [KIT.tail]: [['Tail fur', 'Colours most of the tail.'], ['Tail stripe', 'Colours the stripe and tip of the tail.']]};
-PLACES[CHASE.head] = PLACES[KIT.head];
+PLACES[CHASE] = PLACES[KIT.head];
 export const kitOf = (p, v) => (BASES[p]?.some(b => b[0] === v?.kit) ? v.kit : KIT[p]);
 export const placesOf = kit => PLACES[kit];
-export const painted = kit => kit === KIT.head || kit === CHASE.head;
+export const painted = kit => kit === KIT.head || kit === CHASE;
 export const FACES = [[BASE, 'Neutral'], ['6d70155c', 'Unimpressed'], ['773228e0', 'Surprised'], ['c7ed4a55', 'Worried'], ['d9e5ee46', 'Angry'],
   ['56b0e7de', 'Smug'], ['4020babe', 'Sleepy'], ['910fdc9b', 'Focused'], ['04400361', 'No ears']];
 const NO_EARS = '04400361';
@@ -66,18 +63,17 @@ for (let n = 0; n < 255; n++) SORTED[groupOf(n)].push(n);
 for (const g of GROUPS) SORTED[g].sort((a, b) => lum(b) - lum(a));
 
 // the colours the game has each piece in; a painted head has its paint instead
-const STOCK = {[KIT.body]: [0, 0, 0], [CHASE.body]: [57, 6, 0], [KIT.hands]: [0, 0, 0], [CHASE.hands]: [0, 0, 6], [KIT.feet]: [0, 0, 0], [KIT.tail]: [0, 0], [ZONED]: [0, 0, 0]};
+const STOCK = {[KIT.body]: [0, 0, 0], [KIT.hands]: [0, 0, 0], [KIT.feet]: [0, 0, 0], [KIT.tail]: [0, 0], [ZONED]: [0, 0, 0]};
 const shown = (parts, p) => parts[p]?.rows || STOCK[kitOf(p, parts[p])] || null;
-const bodyOf = parts => { const [a, b, c] = shown(parts, 'body'); return kitOf('body', parts.body) === CHASE.body ? [a, c, b] : [a, b, c]; };   // main, limbs, belly
+const bodyOf = parts => shown(parts, 'body');                      // main, limbs, belly
 // what a part takes from the body's main, limb and belly colours
 export function matched([main, limbs, belly], kit) {
-  return {[KIT.head]: [main], [CHASE.head]: [main], [ZONED]: [main, belly, limbs], [KIT.body]: [main, limbs, belly], [CHASE.body]: [main, belly, limbs], [KIT.hands]: [limbs, belly, belly],
-    [CHASE.hands]: [limbs, limbs, belly], [KIT.feet]: [limbs, belly, belly], [KIT.tail]: [main, belly]}[kit];
+  return {[KIT.head]: [main], [CHASE]: [main], [ZONED]: [main, belly, limbs], [KIT.body]: [main, limbs, belly], [KIT.hands]: [limbs, belly, belly],
+    [KIT.feet]: [limbs, belly, belly], [KIT.tail]: [main, belly]}[kit];
 }
-const own = (c, head) => ({head: head || {kit: ZONED, state: BASE, rows: matched(c, ZONED)}, ...Object.fromEntries(['body', 'hands', 'feet', 'tail'].map(p => [p, {rows: matched(c, KIT[p])}]))});
+const own = (c, head) => ({head: head || {kit: KIT.head, state: BASE, rows: matched(c, KIT.head)}, ...Object.fromEntries(['body', 'hands', 'feet', 'tail'].map(p => [p, {rows: matched(c, KIT[p])}]))});
 export const PRESETS = [['Mascot', {head: {kit: KIT.head, state: BASE}, body: {}, hands: {}, feet: {}, tail: {}}],
-  ['Chase', {head: {kit: CHASE.head, state: 'd9e5ee46'}, body: {kit: CHASE.body}, hands: {kit: CHASE.hands}, feet: {}, tail: {rows: [57, 6]}}],
-  ['Fox', own([57, 0, 6], {kit: CHASE.head, state: BASE})], ['Arctic', own([6, 5, 8])], ['Midnight', own([144, 0, 172])], ['Bubblegum', own([112, 101, 6])]];
+  ['Fox', own([57, 0, 6], {kit: CHASE, state: BASE})], ['Arctic', own([6, 5, 8])], ['Midnight', own([144, 0, 172])], ['Bubblegum', own([112, 101, 6])]];
 
 // a pick as the engine takes it, or null when it isn't one
 export function clean(x) {
@@ -201,7 +197,7 @@ export function create(root, host) {
       const old = mat.map;
       if (!old) continue;
       let k = mat.userData.fsPaint;
-      if (stock && id === CHASE.head) { if (k) mat.map = k.old; continue; }   // its model has the game's own picture
+      if (stock && id === CHASE) { if (k) mat.map = k.old; continue; }   // its model has the game's own picture
       if (!k) {
         const c = document.createElement('canvas');
         c.width = m.W; c.height = m.H;
@@ -214,7 +210,7 @@ export function create(root, host) {
       }
       mat.map = k.t;
       const g = k.c.getContext('2d', {willReadFrequently: true});
-      if (paint) paintInto(g, m, stock ? null : parts.head.rows, id === CHASE.head ? null : k.detail);
+      if (paint) paintInto(g, m, stock ? null : parts.head.rows, id === CHASE ? null : k.detail);
       else colourInto(g, m, shown(parts, part), part === 'body' || part === 'hands' ? null : k.detail);
       k.t.needsUpdate = true;
     }
@@ -264,8 +260,8 @@ export function create(root, host) {
     const bus = {on: () => () => {}, emit(n, d) { if (n === 'error') console.error('Fursuit 3D:', d); }};
     host.css('viewer.css');
     return m.create({bus, host: {...host.models, npcLook: () => null}, t: T, css: host.css, prefs: {get: (k, d) => (k === 'armsOut' ? false : d), set() {}}, paint,
-        // Chase's suit and paws and the three-colour head are the Mascot models in another texture
-        data: {item: id => { const g = host.models.models3d()?.manifest?.items?.jason?.[id === CHASE.head ? id : KIT[partAt[id]]];
+        // the three-colour head is the Mascot's model in another texture
+        data: {item: id => { const g = host.models.models3d()?.manifest?.items?.jason?.[id === CHASE ? id : KIT[partAt[id]]];
           return g && partAt[id] ? {part: g.slot || '', m3d: {web: g.src?.web || null, hd: g.src?.hd || null, hdp: g.src?.hdp || null, tint: null, layer: g.layer || '', hides: g.hides || []}} : null; }}});
   }
   async function startView() {
@@ -295,8 +291,7 @@ export function create(root, host) {
     const at = rows?.[ui.zone], sel = v?.rows ? at : -1;
     const tabs = PARTS.map(k => `<button type="button" class="ga-pill${k === p ? ' is-on' : ''}" data-fs-part="${k}" aria-pressed="${k === p}">${esc(T(NAME[k]))}</button>`).join('');
     const base = !v || !BASES[p] ? '' : `<label class="fs-field"><span>${esc(T('Base'))}</span><select data-fs-base${dis}>${BASES[p].map(([k, n]) => `<option value="${k}"${kit === k ? ' selected' : ''}>${esc(T(n))}</option>`).join('')}</select></label>`;
-    const about = !v ? '' : kit === CHASE.body ? 'Chase’s suit never showed up on an Xbox, so it can’t be saved there. It isn’t tested on other systems. The Mascot suit in the same colours is the safe pick.'
-      : kit === ZONED ? 'This head has no iris in the game: its eyeballs are one flat colour.' : painted(kit) ? '' : p === 'tail' || p === 'feet' ? 'Mascot and Chase have the same one, in other colours.' : '';
+    const about = !v ? '' : kit === ZONED ? 'This head has never been seen on a console, so it may not show up. It also has no iris: its eyeballs are one flat colour.' : '';
     const face = p !== 'head' || !v ? '' : `<label class="fs-field"><span>${esc(T('Expression'))}</span><select data-fs-face${dis}>${FACES.map(([k, n]) => `<option value="${k}"${v.state === k ? ' selected' : ''}>${esc(T(n))}</option>`).join('')}</select></label>`;
     const zones = !v ? `<p class="note">${esc(T('This part is off.'))}</p>`
       : `<div class="fs-zones" role="group" aria-label="${esc(T('Places to colour'))}">${places.map(([n], i) => `<button type="button" class="fs-zone${i === ui.zone ? ' is-on' : ''}" data-fs-zone="${i}" aria-pressed="${i === ui.zone}">${rows ? chip(hexOf(rows[i])) : ''}<span>${esc(T(n))}</span></button>`).join('')}</div>
@@ -361,13 +356,13 @@ export function create(root, host) {
   function onChange(e) {
     const el = e.target, d = el.dataset;
     if ('fsWear' in d) { set(el.checked ? now() : null); show('all'); }
-    else if ('fsHas' in d) { change(x => { if (el.checked) x.parts[ui.part] = {...(ui.part === 'head' ? {kit: ZONED, state: BASE} : {}), rows: matched(bodyOf(x.parts), ui.part === 'head' ? ZONED : KIT[ui.part])}; else delete x.parts[ui.part]; }); show(ui.part); }
+    else if ('fsHas' in d) { change(x => { if (el.checked) x.parts[ui.part] = {...(ui.part === 'head' ? {kit: KIT.head, state: BASE} : {}), rows: matched(bodyOf(x.parts), KIT[ui.part])}; else delete x.parts[ui.part]; }); show(ui.part); }
     else if ('fsBase' in d) {                           // each base keeps the colours it was given
       change(x => {
         const v = x.parts[ui.part], was = kitOf(ui.part, v), next = el.value;
         kept[was] = {rows: v.rows};
         v.kit = next;
-        const r = next in kept ? kept[next].rows : painted(next) ? null : v.rows || next === ZONED ? matched(ui.part === 'body' ? (was === CHASE.body ? [v.rows[0], v.rows[2], v.rows[1]] : v.rows) : bodyOf(x.parts), next) : null;
+        const r = next in kept ? kept[next].rows : painted(next) ? null : matched(bodyOf(x.parts), next);
         if (r) v.rows = r; else delete v.rows;
       });
       show(ui.part);

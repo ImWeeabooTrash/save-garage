@@ -114,20 +114,24 @@ class Write(unittest.TestCase):
             back, _ = F.apply(out, edit({**FOX, 'head': {'kit': kit}}))                  # and the game's own paint again
             self.assertEqual(F.colour_of(entries(back)[kit]), ('fcef23e3', (255, 255, 255)))
 
-    def test_chase_pieces(self):
-        chase = {'body': {'kit': '408405aa'}, 'head': {'kit': 'c69879c5', 'state': 'd9e5ee46'}, 'hands': {'kit': '31e1a092', 'rows': [1, 2, 3]}, 'tail': {'rows': [57, 6]}}
-        out, _ = F.apply(save(), edit(chase))
-        e = entries(out)
-        self.assertEqual(F.colour_of(e['408405aa'])[1], (57, 6, 0))
-        self.assertEqual(F.colour_of(e['31e1a092']), (F.PALETTE, (1, 2, 3)))
-        self.assertNotIn('6df7e091', e)
-        self.assertEqual(F.read(out)['parts']['hands'], {'kit': '31e1a092', 'state': F.BASE, 'rows': [1, 2, 3]})
-        two, _ = F.apply(out, edit())                                                       # back to the Mascot pieces
-        self.assertFalse({'408405aa', '31e1a092'} & set(entries(two)))
-        with self.assertRaises(fl.FeatureError) as x:
-            F.apply(save(), {**edit(chase), 'xbox': True})
-        self.assertEqual(str(x.exception), 'not_shown')
-        F.apply(save(), {**edit(), 'xbox': True})
+    def test_chase_pieces_are_refused(self):
+        """His suit, paws and tail are never written, on any platform and in a saved outfit slot too; his head is."""
+        slot = '%08x' % sorted(outfiteditor.O.OUTFIT_SLOTS)[0]
+        self.assertEqual(F.NOT_SHOWN, {'body': '408405aa', 'hands': '31e1a092', 'tail': '7fe398da'})
+        for part, kit in F.NOT_SHOWN.items():
+            for more in ({}, {'slot': slot}):
+                with self.subTest(part=part, more=more), self.assertRaises(fl.FeatureError) as x:
+                    F.apply(save(), edit({**FOX, part: {'kit': kit}}, **more))
+                self.assertEqual(str(x.exception), 'not_shown')
+        self.assertIn('c69879c5', entries(F.apply(save(), edit({**FOX, 'head': {'kit': 'c69879c5'}}))[0]))
+
+    def test_chase_pieces_come_off(self):
+        """A save that has them on (from another part of the app): the Mascot pieces take their place."""
+        b = save(extra_kits=F.NOT_SHOWN.values())
+        self.assertEqual(F.read(b), {'on': True, 'problem': None, 'parts': {}})
+        out, _ = F.apply(b, edit())
+        self.assertFalse(set(F.NOT_SHOWN.values()) & {k for k, _ in state(out)['kits'][1]})
+        self.assertEqual(F.apply(out, edit()), (out, []))
 
     def test_read(self):
         b = save()
@@ -180,7 +184,7 @@ class Write(unittest.TestCase):
     def test_server_takes_the_edit(self):
         """POST /api/patch keeps only the edit kinds it knows (app.patch_edits)."""
         import app
-        self.assertEqual(app.patch_edits({'fursuit': edit()})['fursuit'], {**edit(), 'xbox': False})
+        self.assertEqual(app.patch_edits({'fursuit': edit()})['fursuit'], edit())
         with self.assertRaises(ValueError):
             app.patch_edits({'fursuit': 'on'})
 
@@ -192,7 +196,7 @@ class Write(unittest.TestCase):
                 ('bad_request', b, edit({'body': {'rows': [0, 0, 256]}})), ('bad_request', b, edit({'body': {'rows': [0, 0]}})), ('bad_request', b, edit({'body': {}, 'head': {'rows': [1, 2]}})),
                 ('bad_request', b, edit({'body': {'rows': [0, 0, True]}})), ('bad_request', b, edit({'body': {'kit': 'ecd49679'}})), ('bad_request', b, edit({'body': {}, 'head': {'rows': [1, 2, 3]}})),
                 ('bad_request', b, edit({'body': {}, 'head': {'kit': '408405aa'}})), ('bad_request', b, edit({'body': {}, 'head': {'state': '12345678'}})),
-                ('bad_request', b, {**edit(), 'lucia': {}}), ('bad_request', b, edit(slot='nope')), ('not_offered', b, edit(slot='12345678')),
+                ('bad_request', b, {**edit(), 'lucia': {}}), ('bad_request', b, {**edit(), 'xbox': True}), ('bad_request', b, edit(slot='nope')), ('not_offered', b, edit(slot='12345678')),
                 ('no_active_outfit', save(ptr=M.SAVED), edit()), ('npc_look_on', save(extra_kits=[look]), edit())]:
             with self.subTest(want=want, e=e), self.assertRaises(fl.FeatureError) as x:
                 F.apply(src, e)

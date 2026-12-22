@@ -6236,8 +6236,7 @@ def patch_edits(body):
     if body.get('fursuit'):                     # Jason's fursuit in the player's colours (fursuit.py, experimental)
         if not isinstance(body['fursuit'], dict):
             raise ValueError('fursuit must be an object')
-        plat = STATE.get('platform')
-        edits['fursuit'] = {**body['fursuit'], 'xbox': bool(STATE.get('xboxCloudSession')) or (isinstance(plat, dict) and str(plat.get('source')).lower() == 'xbox')}
+        edits['fursuit'] = body['fursuit']
     if body.get('nails'):                       # the nail salon: keep one manicure/pedicure, or take them off (nails.py, experimental)
         if not isinstance(body['nails'], dict):
             raise ValueError('nails must be an object')

@@ -7328,7 +7328,7 @@
   const fsReview = x => (fsEdit(x) ? [{label: 'Fursuit (Jason)', value: '', newValue: 'On, in your colours'}] : []);
   const fsStage = () => wd3Intro('palette', 'Colour a fursuit for Jason and wear it in the game. The 3D view shows every colour as you pick it.')
     + `<div class="bb-head">${riskTag('experimental')}</div><div data-fursuit-host></div>
-      <p class="note">${esc('Not tested on a console yet, so the colours may not show in the game. They stay while he keeps the suit on: once he changes clothes in the game, the suit goes back to the game’s own colours. Keep a backup of your save.')}</p>`;
+      <p class="note">${esc('Not tested on a console yet, so the colours may not show in the game. The colours live only on the outfit he has on now: once he changes clothes in the game, the suit goes back to the game’s own colours, and a change of outfit indoors can take the head off too. Keep a backup of your save.')}</p>`;
   function fsHost() {
     const file = () => slotOf(S.slot)?.file || '', css = ocatCtx().css;
     return {T, esc, css, ver: m3dVer(), models: nw3Host(), read: () => S.items[file()]?.fursuit || null, exp: () => wdExp() || !!fsStaged(file()), expText: WD_EXP_GO,

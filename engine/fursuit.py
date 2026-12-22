@@ -8,8 +8,7 @@ WHAT IT WRITES
   where the chosen colours go: 1a5e6fbf (ped_tint_garment_vibrant) is a 256-colour palette and a tint is its row.
 
 COLOUR ZONES (the pieces' own colour textures: neither red nor blue is tint 0, red is tint 1, blue is tint 2)
-  body 6df7e091 (Mascot): main fur, arms and legs, belly; body 408405aa (Chase): main fur, belly and markings, arms and
-  legs; hands ecd49679 (Mascot): glove fur, palm pads, fingertips; hands 31e1a092 (Chase): glove fur, pads, underside;
+  body 6df7e091: main fur, arms and legs, belly; hands ecd49679: glove fur, palm pads, fingertips;
   feet: foot fur, toe pads, soles; tail: tail fur, tail stripe; head 86d1eaad: crown, muzzle and eyeballs, cheeks and
   neck, face patches and eyelids. That head's eyeballs are one flat patch of its first tint: it has no iris.
   The heads b6f2da7a (Mascot) and c69879c5 (Chase) are painted. They take ONE tint, over the whole head: in the game,
@@ -22,9 +21,11 @@ COLOUR ZONES (the pieces' own colour textures: neither red nor blue is tint 0, r
 THE HEAD'S EXPRESSION is the StateName of the head's kit (HEAD_STATES: the head's own states in the game's wardrobe
   table; the last one is the model without ears).
 
-CHASE'S PIECES: the suit 408405aa never showed on an Xbox (tryonpieces NOT SHOWN), so it is refused there ('not_shown', the
-  top-level 'xbox' flag app.py sets) and unproven elsewhere. His tail 7fe398da is the Mascot tail in other colours, so it
-  is written as that. His head did show on an Xbox, his paws did with the head on; 86d1eaad has not been seen on a console.
+CHASE'S PIECES: only his head c69879c5 can be worn; it showed on Jason on an Xbox and on a PS5. His suit 408405aa, paws
+  31e1a092 and tail 7fe398da are refused on every platform ('not_shown'): the suit never showed on an Xbox (tryonpieces NOT
+  SHOWN), and on a PS5 none of the three rendered and the game deleted them from the saved outfit when it saved (GitHub
+  #297, #706). His colours on the Mascot pieces are the page's Fox preset. The head 86d1eaad has not been seen on a console,
+  so it is never a default.
 
 SAFETY (as npcwear.py)
   * an entry goes into an empty second-zone place, or after the last one when there is none, as the working community
@@ -36,7 +37,7 @@ SAFETY (as npcwear.py)
 EDIT SHAPE (savedit 'fursuit'): {'experimental': True, 'jason': {'parts': {'body': {'rows': [0-255, 0-255, 0-255]},
   'kit': hex | absent, 'head': {'kit': hex, 'state': hex, 'rows': [3], or [1] on a painted head, | None}, ...}, 'slot': hex | absent}}.
   rows None: the game's own colours. The body is always worn; the other parts can be left out. Refused: experimental_off,
-  bad_request, looks_layout, no_active_outfit, npc_look_on (an NPC look is on), verify_failed; for the slot, outfiteditor's.
+  bad_request, not_shown, looks_layout, no_active_outfit, npc_look_on (an NPC look is on), verify_failed; for the slot, outfiteditor's.
 """
 import json
 import re
@@ -57,17 +58,17 @@ LABEL = '3cb9fd4b'                                             # the game's name
 ZONED = '86d1eaad'                                             # the head made for tints; the other two are painted
 HEADS = ('b6f2da7a', 'c69879c5', ZONED)
 KIT = {'body': '6df7e091', 'head': HEADS[0], 'hands': 'ecd49679', 'feet': '37d14207', 'tail': '918a3c27'}
-KITS = {**{p: (k,) for p, k in KIT.items()}, 'head': HEADS, 'body': ('6df7e091', '408405aa'), 'hands': ('ecd49679', '31e1a092')}
+KITS = {**{p: (k,) for p, k in KIT.items()}, 'head': HEADS}
 PARTS = ('head', 'hands', 'body', 'feet', 'tail')              # the order the game's own outfit has them in
 STATE = {'feet': '1e2f0834'}                                   # the others are BASE
 TINTS = {'body': 3, 'head': 3, 'hands': 3, 'feet': 3, 'tail': 2}
-NOT_ON_XBOX = '408405aa'
+NOT_SHOWN = {'body': '408405aa', 'hands': '31e1a092', 'tail': '7fe398da'}      # Chase's, on any platform (CHASE'S PIECES)
 # the head's states, in the order the game's table has them
 HEAD_STATES = ('44e21c90', '6d70155c', '773228e0', 'c7ed4a55', 'd9e5ee46', '56b0e7de', '4020babe', '910fdc9b', '04400361')
-SUIT = frozenset(k for x in KITS.values() for k in x)
+SUIT = frozenset(k for x in KITS.values() for k in x) | frozenset(NOT_SHOWN.values())   # what comes off for the new suit
 ENTRIES = fursuitdata.ENTRIES
 COLOUR = re.compile(rb'"\$0x5ecf9331":\{"\$data":"0x([0-9a-f]{8})"\},"\$0xc4d75d79":(\d+),"\$0xf4fb3dec":(\d+),"\$0xab5d2a85":(\d+),')
-assert set(ENTRIES) == SUIT and all(len(COLOUR.findall(e)) == 1 for e in ENTRIES.values())
+assert set(ENTRIES) == SUIT - set(NOT_SHOWN.values()) and all(len(COLOUR.findall(e)) == 1 for e in ENTRIES.values())
 
 
 def tints(part, kit):
@@ -118,9 +119,9 @@ def read(b):
         return {'on': False, 'problem': 'npc_look_on', 'parts': {}}
     parts = {}
     for k, s in kits:
-        if k not in SUIT:
+        part = next((p for p, x in KITS.items() if k in x), None)
+        if part is None:
             continue
-        part = next(p for p, x in KITS.items() if k in x)
         c = colour_of(st['cache'][1][ids.index(k)]) if k in ids else None
         rows = list(c[1][:tints(part, k)]) if c and c[0] == PALETTE and c != stock(k) else None
         parts[part] = {'kit': k, 'state': s, 'rows': rows}
@@ -134,7 +135,7 @@ def _norm(edit):
     if edit.get('experimental') is not True:
         raise fl.FeatureError('experimental_off')
     c = edit.get(WHO)
-    if set(edit) - {'experimental', WHO, 'xbox'} or not isinstance(edit.get('xbox', False), bool):
+    if set(edit) - {'experimental', WHO}:
         raise fl.FeatureError('bad_request')
     if not isinstance(c, dict) or set(c) - {'parts', 'slot'} or not isinstance(c.get('parts'), dict):
         raise fl.FeatureError('bad_request', WHO)
@@ -149,10 +150,10 @@ def _norm(edit):
         if not isinstance(p, dict) or set(p) - ({'rows', 'kit', 'state'} if part == 'head' else {'rows', 'kit'}):
             raise fl.FeatureError('bad_request', part)
         kit, state, rows = p.get('kit', KIT[part]), p.get('state', STATE.get(part, BASE)), p.get('rows')
+        if kit == NOT_SHOWN.get(part):
+            raise fl.FeatureError('not_shown', kit)
         if kit not in KITS[part] or (part == 'head' and state not in HEAD_STATES):
             raise fl.FeatureError('bad_request', part)
-        if kit == NOT_ON_XBOX and edit.get('xbox'):
-            raise fl.FeatureError('not_shown', kit)
         colour = stock(kit)
         if rows is not None:
             if not (isinstance(rows, list) and len(rows) == tints(part, kit)
