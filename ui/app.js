@@ -4711,15 +4711,15 @@
         </section>
         <details class="other-save adv st3-fold" data-keep="webGetSave" ${S.keep.webGetSave ? 'open' : ''}><summary>${ic('chevron-down')}How do I get a decrypted save?</summary><div class="adv-body">
           <ul class="how">
-            <li><strong>Save Garage app (easiest).</strong> Download the free Save Garage app from <a href="https://savegarage.dev" target="_blank" rel="noopener">savegarage.dev</a>, download your save from your PS5 with it, and it keeps a decrypted copy on your computer that you can upload here.</li>
-            <li><strong>GarlicSaves.</strong> If you decrypt your save through GarlicSaves, upload the decrypted file it gives you.</li>
-            <li><strong>Jailbroken PS5.</strong> Copy the decrypted save off the console over FTP, then upload it here.</li>
+            <li><strong>Save Garage app (easiest).</strong><span>Download the free Save Garage app from <a href="https://savegarage.dev" target="_blank" rel="noopener">savegarage.dev</a>, download your save from your PS5 with it, and it keeps a decrypted copy on your computer that you can upload here.</span></li>
+            <li><strong>GarlicSaves.</strong><span>If you decrypt your save through GarlicSaves, upload the decrypted file it gives you.</span></li>
+            <li><strong>Jailbroken PS5.</strong><span>Copy the decrypted save off the console over FTP, then upload it here.</span></li>
           </ul></div></details>
         <details class="other-save adv st3-fold" data-keep="webPutBack" ${S.keep.webPutBack ? 'open' : ''}><summary>${ic('chevron-down')}How do I put the edited save back?</summary><div class="adv-body">
           <ul class="how">
-            <li><strong>PS5.</strong> Use the Save Garage app on a computer: Download your save, open the edited file you got here, then Send back over Data Transfer.</li>
-            <li><strong>Xbox Series.</strong> Use the Save Garage app on a Windows PC: choose Xbox Series, then put the edited save in its slot through your Xbox cloud saves.</li>
-            <li><strong>VIctory or Whiplash (PC).</strong> Replace the save file in your game's save folder with the edited one, following that tool's own steps.</li>
+            <li><strong>PS5.</strong><span>Use the Save Garage app on a computer: Download your save, open the edited file you got here, then Send back over Data Transfer.</span></li>
+            <li><strong>Xbox Series.</strong><span>Use the Save Garage app on a Windows PC: choose Xbox Series, then put the edited save in its slot through your Xbox cloud saves.</span></li>
+            <li><strong>VIctory or Whiplash (PC).</strong><span>Replace the save file in your game's save folder with the edited one, following that tool's own steps.</span></li>
           </ul>
           <p class="note">Keep a copy of your original save first.</p></div></details>
       </div>`;
