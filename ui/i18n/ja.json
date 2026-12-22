@@ -10600,6 +10600,8 @@
 "These are NPC-only and other non-shop garments, so a piece can be experimental and may not show in the game yet. A forced NPC piece only applies when you turn on Try NPC-only clothes in Wear it now.": "これらはNPC専用や、ショップにないその他の衣類です。実験的な場合があり、まだゲーム内に表示されないことがあります。強制したNPCの衣類は、「Wear it now」で「Try NPC-only clothes」をオンにしたときにのみ適用されます。",
 "Add any item": "任意のアイテムを追加",
 "Type or paste an item code (8 hex)": "アイテムコードを入力または貼り付け（16進8桁）",
+"Type or paste an item code (8 hex), or a whole line with its version": "Type or paste an item code (8 hex), or a whole line with its version",
+"Version (state)": "Version (state)",
 "Both characters": "両方のキャラクター",
 "Outerwear": "アウター",
 "Previewed on the model.": "モデルでプレビュー中。",
